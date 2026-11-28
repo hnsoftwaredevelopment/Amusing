@@ -37,3 +37,34 @@ Bij het openen van Betaling, Bevestiging of Afhaken wordt alleen de datum van di
 ## Praktijkakkoord 26 november 2026
 
 De gebruiker heeft de volledige huidige dev-uitvoering goedgekeurd, inclusief de gecombineerde status-/datumkolommen en de datumvoorstellen. KAN-113 is klaar voor merge via PR62. De wijzigingen zijn op dev gepubliceerd; merge en productiepublicatie zijn nog niet uitgevoerd. Alle code is gecommit en gepusht. Het overige werk in KAN-146 (onder meer verdere rol-/boekingsafspraken) blijft apart staan. Volgende geplande uitvoeringsstap: KAN-114; vandaag wordt geen nieuw ticket gestart.
+
+## Definitieve afspraken en betaalrechten - 28 november 2026
+
+De bovenstaande kolommen en dialogen zijn inmiddels via PR62 gemerged en op productie gepubliceerd. Herbert heeft de resterende afspraken vastgesteld:
+
+- Alleen Beheerrollen penningmeester en Administrator (codewaarde admin) mogen betalingen wijzigen. Overige rollen zien dezelfde bedragen, datums en rode signalering zonder betaalbewerkknop. Andere inschrijvingsacties houden hun bestaande rechten.
+- Er komt geen boekhoud- of transactieregister. Ontvangen bedrag is het laatst door de penningmeester ingevoerde eindtotaal, met de daarbij ingevoerde datum. Een correctie vervangt de vorige waarde; bedragen worden niet opgeteld. Bij terugbetaling kan ook een lager totaal of nul met datum worden vastgelegd.
+- Te betalen blijft afkomstig uit de laatste oorspronkelijke/bijgewerkte nota. Een gewijzigde inschrijving overschrijft niet het geregistreerde ontvangen bedrag of de datum. Verschillen blijven rood, ook als het ontvangen bedrag hoger is dan de nieuwe nota.
+- De bestaande betalingsdialoog blijft behouden; de eerder voorgestelde checkbox is achterhaald door de geaccepteerde bedrag-/datumweergave.
+
+De server leest bij iedere betaalwijziging de actuele Beheerrol opnieuw binnen de transactie. Een nog openstaand formulier geeft dus geen recht op opslaan nadat een rol is ingetrokken. Manipuleren van het scherm of een andere actie gebruiken geeft evenmin schrijfrecht op betaalvelden. De ongebruikte oudere betaalstatusmethode met een onbeschermde en vast op amusing gerichte query is verwijderd; de gedeelde service met rechtencontrole is de betaalwijzigingsroute.
+
+De nieuwe regressietest is eerst uitgevoerd op de oude code en faalde doordat een algemene rol een betaling kon opslaan. Na herstel worden alle overige rollen afgewezen; admin en penningmeester kunnen totale bedragen vervangen, inclusief nul, en een rolwijziging wordt direct afgedwongen. De controle gebruikt een geïsoleerde tijdelijke database, zonder productie-/dev-gegevens te corrigeren of mail te versturen. KAN-163 en KAN-164 volgen respectievelijk uitvoering en verificatie van het resterende deel van KAN-146.
+
+## Verificatie en nieuwe dev-publicatie - 28 november 2026
+
+- Beheer: 155 tests geslaagd, 22 bestaande databasegebonden skips. De 19 financiële unitcontroles omvatten de rolmatrix, bedragen en termijnsignalering.
+- Vier gerichte geïsoleerde tests geslaagd, nul skips: onbevoegde writes zonder wijziging/auditregel, beide toegestane rollen, intrekken van rechten, totaalcorrectie inclusief nul, datumbehoud, bescherming van andere velden en beide grids met hoger/lager/gelijk nieuw factuurbedrag. De ontvangen waarde wordt niet door een gewijzigde nota vervangen.
+- Dev.beheer: DLL-SHA256 `0d05720efdfcaba192163bb5dd28c9bcb255e9ad78d0acd2aeb965eca9db1ef8`, nieuwe PID 143879 en HTTP 200. Backup `/home/groups/svp/dev.beheer.amusing-hengelo.nl/www/Amusing_backup_20261128-175653`. Configuratie behouden; geen databaseverversing of migratie.
+- Browsercontrole in beide overzichten: admin en penningmeester hebben een werkende betaalactie; algemeen ziet het bedrag zonder die actie. In het fictieve koor is 80 vervangen door 35 met de gewijzigde datum, waarna database en UI overeenkomen. De controle wacht expliciet op het laden van de groepsinschrijvingen. Alle fixtures zijn opgeruimd en er zijn geen mails aangevraagd.
+- Handleiding: betaalrechten, laatste totaalcorrectie en actuele screenshots toegevoegd. Nog steeds twaalf pagina's; alle pagina's gerenderd en visueel beoordeeld. PDF-SHA256 `129a60e8c96de36771153906dedc5b4b49b2ef5b6fd4f843cb6a4493f86bb253`. De PDF is op dev bijgewerkt en via de ingelogde download bytegelijk gecontroleerd. De Markdown en afbeeldingen zijn naar Obsidian gespiegeld nadat is gecontroleerd dat er geen eigen tekstwijzigingen van Herbert waren.
+
+[PR 68](https://github.com/hnsoftwaredevelopment/Amusing/pull/68) bevat het resterende werk. Eigen review van de servicecontrole, beide gridtemplates, de dialoog en regressies geeft geen blokkerende bevindingen. Gebruikersacceptatie en productiepublicatie zijn nog open; productie en dev.mijn zijn in deze stap niet gewijzigd.
+
+## Reviewaanvullingen vóór productiepublicatie
+
+CodeRabbit meldde drie punten op PR68. De geldige dialoograce is opgelost: registratie en betaalrechten worden eerst samen geladen, daarna wordt de volledige dialoog in één synchroon blok bijgewerkt. Een ouder verzoek kan de meest recente selectie niet overschrijven; sluiten of opslaan annuleert nog lopende openingen. Twee gerichte tests controleren dat er geen onvolledige of verouderde registratie wordt gepubliceerd en dat annuleren werkt.
+
+De browserhulp zoekt bij een verloren INSERT-respons ontbrekende fixture-ID's op via de vooraf gegenereerde unieke namen. Zowel de gerelateerde data als accountverwijdering houden de identiteitscontrole. Offline tests controleren de verloren-ID-route en doorlopende accountopruiming na een fout bij kooropruiming.
+
+De hoofdletteropmerking is niet van toepassing op de actuele inlogroute: CustomAuthenticationService.ValidateUserAsync voert al Trim().ToLowerInvariant() uit voordat LoginModel.Role bij Signin.cshtml.cs aankomt. De browsercontrole gebruikt aanvullend Penningmeester als opgeslagen rolwaarde. De volledige Beheer-suite telt na deze aanvulling 157 geslaagde tests en 22 bestaande databasegebonden skips.

@@ -4,6 +4,14 @@ using Xunit;
 namespace Beheer.Tests;
 public class RegistrationFinancialTests
 {
+ [Theory]
+ [InlineData("admin",true)] [InlineData("penningmeester",true)]
+ [InlineData(" ADMIN ",true)] [InlineData("Penningmeester",true)]
+ [InlineData("algemeen",false)] [InlineData("contactpersoon",false)]
+ [InlineData("vrijwilligers",false)] [InlineData("pr",false)]
+ [InlineData("",false)] [InlineData(null,false)] [InlineData("admin,algemeen",false)]
+ public void OnlyKnownFinancialRolesCanEditPayments(string? role,bool allowed)
+  =>Assert.Equal(allowed,RegistrationEditService.MayEditPayments(role));
  [Fact]public void CombinedStatusColumnsShowNoOrTheirStoredValue()
  {
   var row=new RegistrationFinancialFields();Assert.Equal("Nee",row.BetaaldTekst);Assert.Equal("Nee",row.BevestigdTekst);Assert.Equal("Nee",row.AfgehaaktTekst);

@@ -99,7 +99,7 @@
  <GridColumn Field="Genre" HeaderText="Genre" Width="120" />
  <GridColumn Field="TeBetalen" HeaderText="Te betalen (€)" Format="N2" Width="130" TextAlign="TextAlign.Right" />
   <GridColumn Field="Factuurdatum" HeaderText="Factuurdatum" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="125"><Template Context="row"><Amusing.Components.RegistrationInvoiceDate Row="@((RegistrationModel)row)" /></Template></GridColumn>
- <GridColumn Field="BetaaldBedrag" HeaderText="Betaald" Format="N2" TextAlign="TextAlign.Right" Width="110"><Template Context="row"><button type="button" class="btn btn-link p-0 @(((RegistrationModel)row).AfwijkendBetaaldBedrag?"text-danger fw-semibold":"")" title="Betaaldatum en bedrag wijzigen" @onclick="() => EditRegistrationAsync((RegistrationModel)row,RegistrationEditAction.Payment)">@(((RegistrationModel)row).BetaaldTekst)</button></Template></GridColumn>
+ <GridColumn Field="BetaaldBedrag" HeaderText="Betaald" Format="N2" TextAlign="TextAlign.Right" Width="110"><Template Context="row"><Amusing.Components.RegistrationPaymentAmount Row="@((RegistrationModel)row)" Edit="() => EditRegistrationAsync((RegistrationModel)row,RegistrationEditAction.Payment)" /></Template></GridColumn>
  <GridColumn Field="Betaaldatum" HeaderText="Betaaldatum" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="125" />
  <GridColumn Field="Bevestigingsdatum" HeaderText="Bevestigd" Width="100"><Template Context="row"><button class="btn btn-link p-0" @onclick="() => EditRegistrationAsync((RegistrationModel)row,RegistrationEditAction.Confirmation)">@(((RegistrationModel)row).BevestigdTekst)</button></Template></GridColumn>
  <GridColumn Field="AcapellaBattle" HeaderText="AcapellaBattle" Width="120" />

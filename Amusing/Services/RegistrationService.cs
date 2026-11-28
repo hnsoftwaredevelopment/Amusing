@@ -113,27 +113,6 @@ public class RegistrationService(GenericDataService dataService)
         return result.FirstOrDefault();
     }
 
-    public async Task UpdatePaymentStatusAsync(uint festivalId, uint groupId, DateTime? paymentDateTime)
-    {
-        Dictionary<string, object> parameters = new()
-        {
-            { "@FestivalId", festivalId },
-            { "@GroupId", groupId },
-            { "@Paid", paymentDateTime ?? (object)DBNull.Value }
-        };
-
-        try
-        {
-            await _dataService.ExecuteNonQueryAsync(QueryDefinitions.UpdatePaymentStatus, parameters);
-        }
-        catch (Exception ex)
-        {
-            // Write error to db in the future
-            Console.WriteLine($"[UpdatePaymentStatusAsync] Error updating payment status: {ex.Message}");
-        }
-        return;
-    }
-
     public async Task UpdateDropOutStatusAsync(uint festivalId, uint groupId, DateOnly? afgehaaktDate)
     {
         Dictionary<string, object> parameters = new()

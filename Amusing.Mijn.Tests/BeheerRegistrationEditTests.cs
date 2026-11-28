@@ -6,6 +6,46 @@ using Amusing.Mijn.Services;
 namespace Amusing.Mijn.Tests;
 public partial class LoginTests
 {
+ [DatabaseFact] public async Task BeheerPaymentRightsUseCurrentRoleAndReplaceTheRegisteredTotal()
+ {
+  await ReadyChoir();
+  await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"025-betaald-bedrag.sql")));
+  await new ChoirEnrollments(source,new FixedFestivalClock()).RegisterAsync(42,1,ValidEnrollment(),default);
+  await Execute("INSERT INTO ah_beheer(user_id,username,role,PasswordHash) VALUES(42,'paymentbeheer','algemeen',@hash)",originalHash);
+  var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:DefaultConnection",Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")}}).Build();
+  var service=new beheer::Amusing.Services.RegistrationEditService(config,new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(),new HttpContextAccessor()));
+  var original=(await service.ReadAsync(2027,1))!;
+  var paid=original with{Paid=new DateTime(2026,11,28),PaidAmount=80m};
+  foreach(var role in new[]{"algemeen","contactpersoon","vrijwilligers","pr"})
+  {
+   await Execute($"UPDATE ah_beheer SET role='{role}' WHERE user_id=42");
+   Assert.False(await service.CanManagePaymentsAsync());
+   Assert.Equal(original,await service.ReadAsync(2027,1));
+   await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.SaveAsync(original,paid,Action.Payment));
+   Assert.Equal(original,await service.ReadAsync(2027,1));
+  }
+  await using var audit=source.CreateCommand("SELECT COUNT(*) FROM mijn_audit_log WHERE actor_type='beheer' AND changed_fields LIKE '%Paid%'");
+  Assert.Equal(0,Convert.ToInt32(await audit.ExecuteScalarAsync()));
+  await Execute("UPDATE ah_beheer SET role='penningmeester' WHERE user_id=42");
+  Assert.True(await service.CanManagePaymentsAsync());
+  Assert.Null(await service.SaveAsync(original,paid,Action.Payment));
+  var correction=paid with{PaidAmount=30m,Paid=new DateTime(2026,11,29)};
+  Assert.Null(await service.SaveAsync(paid,correction,Action.Payment));
+  Assert.Equal(30m,(await service.ReadAsync(2027,1))!.PaidAmount);
+  Assert.Equal(correction.Paid,(await service.ReadAsync(2027,1))!.Paid);
+  var refunded=correction with{PaidAmount=0m,Paid=new DateTime(2026,11,30)};
+  Assert.Null(await service.SaveAsync(correction,refunded,Action.Payment));
+  Assert.Equal(0m,(await service.ReadAsync(2027,1))!.PaidAmount);
+  await Execute("UPDATE ah_beheer SET role='admin' WHERE user_id=42");
+  Assert.True(await service.CanManagePaymentsAsync());
+  var received=refunded with{PaidAmount=125m,Paid=new DateTime(2026,12,1)};
+  Assert.Null(await service.SaveAsync(refunded,received,Action.Payment));
+  Assert.Equal(125m,(await service.ReadAsync(2027,1))!.PaidAmount);
+  await Execute("UPDATE ah_beheer SET role='algemeen' WHERE user_id=42");
+  await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.SaveAsync(received,refunded,Action.Payment));
+  Assert.Equal(received,await service.ReadAsync(2027,1));
+  Assert.Null(await service.SaveAsync(received,received with{Inside=2,Outside=0},Action.Details));
+ }
  [Fact]public void RegistrationActionsCannotChangeEachOthersFields()
  {
   var original=new beheer::Amusing.Services.RegistrationEdit(1,2,"test",null,null,null,null,1,1,false,false,false);

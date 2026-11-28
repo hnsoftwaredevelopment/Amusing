@@ -86,27 +86,29 @@ De velden **Eigenlijke naam** en **Bijzonderheden** kun je in Excel voor je eige
 
 # 3. Betaling en status bijwerken
 
-Werk in **Beheer > Inschrijvingen** of bij het koor onder **Beheer > Groepen > Inschrijvingen**. Controleer altijd koornaam én editie voordat je opslaat.
+Open **Beheer > Inschrijvingen** of **Beheer > Groepen > Inschrijvingen**. Controleer koornaam én editie.
+
+Alleen de **penningmeester** en **Administrator** mogen betalingen wijzigen. Andere rollen kunnen de bedragen en datums bekijken.
 
 ## Betaling vastleggen of corrigeren
 
 1. Klik in de kolom **Betaald** op **Nee**, het bedrag of de bestaande betalingsaanduiding.
-2. Controleer de betaaldatum. Bij een nieuwe registratie staat vandaag als voorstel klaar.
-3. Vul het werkelijk betaalde bedrag in en kies **Opslaan**.
-4. Controleer het resultaat in de tabel. Een oude betaling kan als betaald bekend zijn terwijl het bedrag nog onbekend is.
-5. Een fout herstellen? Open dezelfde dialoog, corrigeer datum en bedrag of maak ze leeg volgens de getoonde velden. Gebruik **Annuleren** als je niets wilt veranderen.
+2. Controleer de betaaldatum; bij nieuwe invoer wordt vandaag voorgesteld.
+3. Vul het laatst bekende ontvangen **totaalbedrag** en de bijbehorende datum in. Kies **Opslaan**; het nieuwe totaal vervangt het vorige en wordt niet erbij opgeteld.
+4. Controleer de tabel. Oude betalingen kunnen een onbekend bedrag hebben.
+5. Een correctie of terugbetaling? Open dezelfde dialoog en vul het nieuwe eindbedrag en de datum in. Volledig terugbetaald: vul 0 in. Gebruik **Annuleren** om niets te wijzigen.
 
 ![De betalingsdialoog; controleer de gegevens voordat je opslaat.](afbeeldingen/beheer-betaling.png)
 
 ## Bevestigen en afhaken
 
-Klik op de waarde onder **Bevestigd** of **Afgehaakt**. Vul de juiste datum in en sla op. Een ingevulde datum betekent Ja; zonder datum toont de tabel **Nee**. Maak de datum leeg om een foutieve status terug te draaien.
+Klik onder **Bevestigd** of **Afgehaakt**, vul de datum in en sla op. De tabel toont die datum of **Nee**. Maak de datum leeg om een foutieve status terug te draaien.
 
 ## Rode signalen en overige wijzigingen
 
-Een rode **Factuurdatum** signaleert een verstreken betaaltermijn bij een nog openstaande betaling. Een rood bedrag onder **Betaald** wijkt af van het te betalen bedrag. Controleer de feiten; een rode kleur is geen automatische boeking of herinnering.
+Een rode **Factuurdatum** signaleert een verstreken betaaltermijn met een openstaand bedrag. Een rood bedrag onder **Betaald** wijkt af van het te betalen bedrag. De kleur verstuurt geen herinnering.
 
-Via het **potlood** pas je de beschikbaarheid en optredenvoorkeuren aan. Aantal deelnemers en podiumsoort wijzig je via Mijn, omdat deze gevolgen hebben voor de deelnamekosten. Beschikbaarheid blijft afzonderlijk wijzigbaar na betaling of bevestiging, binnen de festivaltijden.
+Via het **potlood** wijzig je beschikbaarheid en optredenvoorkeuren. Deelnemersaantal en podiumsoort wijzig je via Mijn. Een nieuwe nota wijzigt het te betalen bedrag; het geregistreerde ontvangen totaal blijft behouden.
 
 ---
 

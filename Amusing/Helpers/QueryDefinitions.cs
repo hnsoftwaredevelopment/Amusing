@@ -1593,12 +1593,6 @@ public static class QueryDefinitions
           AND per.email <> '';";
     #endregion
 
-    public static readonly string UpdatePaymentStatus = @"
-                    UPDATE amusing.ah_inschrijvingen 
-                    SET Betaald = @Paid 
-                    WHERE festival_id = @FestivalId
-                    AND zanggroep_id = @GroupId;";
-
     public static readonly string UpdateDropOutStatus = @"
                     UPDATE amusing.ah_inschrijvingen 
                     SET afgehaakt = @DropOut 
