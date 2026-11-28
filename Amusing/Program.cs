@@ -230,6 +230,15 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/handleiding.pdf", (bool? downloaden, IWebHostEnvironment environment, HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "private, no-cache";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    return Results.File(Path.Combine(environment.ContentRootPath, "Documentation", "Handleiding-Amusing.pdf"),
+        "application/pdf", fileDownloadName: downloaden == true ? "Handleiding-Amusing.pdf" : null,
+        enableRangeProcessing: true);
+}).RequireAuthorization();
+
 app.MapGet("/api/mobile/current-performances", async (MobilePlanningService mobilePlanningService) =>
 {
     var planning = await mobilePlanningService.GetCurrentPlanningAsync();

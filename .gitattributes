@@ -3,6 +3,9 @@
 ###############################################################################
 * text=auto
 
+# Preserve published manual bytes; never normalize PDF streams as text.
+Amusing/Documentation/*.pdf binary
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

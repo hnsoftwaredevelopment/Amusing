@@ -386,3 +386,7 @@ SynfusionLicense.txt
 # Versioned source release records
 !docs/releases/
 !docs/releases/**
+
+# Local manual renders and delivery copy; the published PDF is versioned separately.
+/output/pdf/
+/tmp/pdfs/

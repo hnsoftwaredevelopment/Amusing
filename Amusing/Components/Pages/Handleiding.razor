@@ -1,0 +1,17 @@
+@page "/Handleiding"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Handleiding - Amusing Beheer</PageTitle>
+<section class="manual-page" aria-labelledby="manual-title">
+    <h1 id="manual-title">Handleiding</h1>
+    <p>Stap voor stap werken met Amusing Beheer en koren helpen via Mijn Amusing.</p>
+    <p>Met screenshots, uitleg over inschrijvingen, wachtlijst, nota's en mailings,
+        en tips voor Chromebook en tablet. Versie 28 november 2026.</p>
+    <div class="manual-actions">
+        <a class="btn btn-primary" href="/handleiding.pdf" target="_blank" rel="noopener">PDF bekijken <span class="visually-hidden">(nieuw tabblad)</span></a>
+        <a class="btn btn-outline-primary" href="/handleiding.pdf?downloaden=true" download>PDF downloaden</a>
+    </div>
+    <p class="mt-3">Op een tablet opent de PDF soms in een aparte app. Je kunt hem ook downloaden en later lezen of afdrukken.</p>
+    <iframe class="manual-preview" src="/handleiding.pdf" title="Handleiding Amusing als PDF">
+    </iframe>
+</section>
