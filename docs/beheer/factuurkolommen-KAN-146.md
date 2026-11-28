@@ -60,3 +60,11 @@ De nieuwe regressietest is eerst uitgevoerd op de oude code en faalde doordat ee
 - Handleiding: betaalrechten, laatste totaalcorrectie en actuele screenshots toegevoegd. Nog steeds twaalf pagina's; alle pagina's gerenderd en visueel beoordeeld. PDF-SHA256 `129a60e8c96de36771153906dedc5b4b49b2ef5b6fd4f843cb6a4493f86bb253`. De PDF is op dev bijgewerkt en via de ingelogde download bytegelijk gecontroleerd. De Markdown en afbeeldingen zijn naar Obsidian gespiegeld nadat is gecontroleerd dat er geen eigen tekstwijzigingen van Herbert waren.
 
 [PR 68](https://github.com/hnsoftwaredevelopment/Amusing/pull/68) bevat het resterende werk. Eigen review van de servicecontrole, beide gridtemplates, de dialoog en regressies geeft geen blokkerende bevindingen. Gebruikersacceptatie en productiepublicatie zijn nog open; productie en dev.mijn zijn in deze stap niet gewijzigd.
+
+## Reviewaanvullingen vóór productiepublicatie
+
+CodeRabbit meldde drie punten op PR68. De geldige dialoograce is opgelost: registratie en betaalrechten worden eerst samen geladen, daarna wordt de volledige dialoog in één synchroon blok bijgewerkt. Een ouder verzoek kan de meest recente selectie niet overschrijven; sluiten of opslaan annuleert nog lopende openingen. Twee gerichte tests controleren dat er geen onvolledige of verouderde registratie wordt gepubliceerd en dat annuleren werkt.
+
+De browserhulp zoekt bij een verloren INSERT-respons ontbrekende fixture-ID's op via de vooraf gegenereerde unieke namen. Zowel de gerelateerde data als accountverwijdering houden de identiteitscontrole. Offline tests controleren de verloren-ID-route en doorlopende accountopruiming na een fout bij kooropruiming.
+
+De hoofdletteropmerking is niet van toepassing op de actuele inlogroute: CustomAuthenticationService.ValidateUserAsync voert al Trim().ToLowerInvariant() uit voordat LoginModel.Role bij Signin.cshtml.cs aankomt. De browsercontrole gebruikt aanvullend Penningmeester als opgeslagen rolwaarde. De volledige Beheer-suite telt na deze aanvulling 157 geslaagde tests en 22 bestaande databasegebonden skips.

@@ -17,7 +17,7 @@ php -r '$pw=trim(stream_get_contents(STDIN)); echo password_hash($pw, PASSWORD_B
  if(!$festival){throw 'No future edition available'}
  $null=Sql "INSERT INTO ah_inschrijvingen(festival_id,zanggroep_id,aantal_deelnemers,podiumsoort,ingeschreven,wachtlijst,beschikbaar_van,beschikbaar_tot) VALUES($festival,$group,20,'A',NOW(),0,'12:00','17:00');"
  $null=npx.cmd --yes --package @playwright/cli playwright-cli --session=payment-roles open https://dev.beheer.amusing-hengelo.nl/login
- foreach($role in @('admin','penningmeester','algemeen')){
+ foreach($role in @('admin','Penningmeester','algemeen')){
   $null=Sql "UPDATE ah_beheer SET role='$role' WHERE user_id=$admin AND username='$username';"
   $fixture=@{username=$username;password=$password;name=$name;group=$group;role=$role}|ConvertTo-Json -Compress
   $code=@'
@@ -64,7 +64,13 @@ async page => {
  'Eindtotaal en datum opgeslagen; geen mail aangevraagd.'
 }finally{
  try{try{$null=npx.cmd --yes --package @playwright/cli playwright-cli --session=payment-roles close}
- finally{try{if($group){$null=Sql "DELETE FROM mijn_audit_log WHERE group_id=$group;DELETE FROM ah_inschrijvingen WHERE zanggroep_id=$group;DELETE FROM ah_zanggroepen WHERE zanggroep_id=$group AND naam='$name';"}}
- finally{if($admin){$null=Sql "DELETE FROM user_log WHERE user_id=$admin;DELETE FROM ah_beheer WHERE user_id=$admin AND username='$username';"}}}}
+ finally{try{
+  if(!$group){$group=Sql "SELECT zanggroep_id FROM ah_zanggroepen WHERE naam='$name';"}
+  if($group){$null=Sql "DELETE FROM mijn_audit_log WHERE group_id=$group AND EXISTS(SELECT 1 FROM ah_zanggroepen WHERE zanggroep_id=$group AND naam='$name');DELETE FROM ah_inschrijvingen WHERE zanggroep_id=$group AND EXISTS(SELECT 1 FROM ah_zanggroepen WHERE zanggroep_id=$group AND naam='$name');DELETE FROM ah_zanggroepen WHERE zanggroep_id=$group AND naam='$name';"}
+ }
+ finally{
+  if(!$admin){$admin=Sql "SELECT user_id FROM ah_beheer WHERE username='$username';"}
+  if($admin){$null=Sql "DELETE FROM user_log WHERE user_id=$admin AND EXISTS(SELECT 1 FROM ah_beheer WHERE user_id=$admin AND username='$username');DELETE FROM ah_beheer WHERE user_id=$admin AND username='$username';"}
+ }}}
  finally{Remove-Item -LiteralPath $runtime -ErrorAction SilentlyContinue}
 }

@@ -69,14 +69,17 @@
  private string from="",until="";
  private int inside,outside;
  private bool battle,busy,paymentEditable;
+ private readonly RegistrationDialogOpening opening=new();
  private string? message;
  private string Title=>action switch{RegistrationEditAction.Payment=>"Betaling",RegistrationEditAction.Confirmation=>"Bevestiging",RegistrationEditAction.Cancellation=>"Afhaken",_=>"Inschrijving wijzigen"};
  private IEnumerable<TimeSpan> EndOptions=>current is not null && FestivalAvailability.TryTime(from,out var start)?current.Window.Ends(start):[];
  public async Task OpenAsync(uint festival,uint group,RegistrationEditAction selectedAction=RegistrationEditAction.Details)
  {
   if(busy)return;
-  current=await Service.ReadAsync(festival,group);message=null;action=selectedAction;
-  paymentEditable=action!=RegistrationEditAction.Payment || await Service.CanManagePaymentsAsync();
+  await opening.LoadAsync(()=>Service.ReadAsync(festival,group),Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>
+  {
+  if(busy)return;
+  current=target;message=null;action=selectedAction;paymentEditable=editable;
   if(current is not null)
   {
    var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam")));
@@ -85,14 +88,16 @@
    inside=current.Inside;outside=current.Outside;battle=current.Battle;
    from=FestivalAvailability.Format(current.From);until=FestivalAvailability.Format(current.Until);
   }
+  });
   StateHasChanged();
  }
  private void AdjustUntil(){if(FestivalAvailability.TryTime(until,out var end) && !EndOptions.Contains(end))until=EndOptions.Select(FestivalAvailability.Format).FirstOrDefault()??"";}
  private void ClearPayment(){paid=null;amount=null;}
- private void Close()=>current=null;
+ private void Close(){opening.Cancel();current=null;}
  private async Task SaveAsync()
  {
   if(busy || current is null || (action==RegistrationEditAction.Payment && !paymentEditable))return;
+  opening.Cancel();
   var edited=current;
   switch(action)
   {
