@@ -29,3 +29,15 @@ Gebruikersacceptatie van de handleiding en productiepublicatie volgen na beoorde
 - Shift+F10 opent het variabelenmenu in de geteste desktopbrowser. Dit is geen claim dat alle fysieke Chromebook-/Android-gebaren zijn getest; de alternatieven blijven daarom beschreven.
 - PDF-SHA256: `86486042f91d2876bf45ee533544d0cb7145b30f3703d4fede6ebe6e20939f74`. Geen testmails verstuurd; tijdelijke accounts, oefenkoor en inschrijving zijn opgeruimd.
 - [PR 66](https://github.com/hnsoftwaredevelopment/Amusing/pull/66) bevat bron, screenshots, PDF, beheerpagina en herbruikbare hulpen. Gebruikersacceptatie blijft open; Jira KAN-109, KAN-116 en KAN-117 gaan naar Ready to test.
+
+## Productiepublicatie 28 november 2026
+
+Herbert heeft de handleiding en publicatie goedgekeurd. PR 66 is gemerged als `3315d7319055eaeeafe9ebd14e6a890b4bfacea5`. De samengevoegde applicatiebron is gelijk aan de op dev gecontroleerde en gebouwde versie.
+
+Beheer is gepubliceerd om 14:56 CET met DLL-SHA256 `01dc05a323573dcdf0464e3476e58dd536d824639cf9408b6f67d072665f7b10`, nieuwe PID 142011 en backup `/var/backups/amusing-kan109.5OAP6k`. Alle appsettings-checksums zijn behouden; productie gebruikt nog database amusing. Er zijn geen databasemigraties uitgevoerd en Mijn is niet opnieuw gepubliceerd.
+
+De productie-browsercontrole met een tijdelijk Beheeraccount slaagt: menu en pagina, anonieme blokkering, inline-PDF, downloadbestandsnaam, byte-range en bytegelijke download, bereikbare knoppen bij 390 pixels schermbreedte. Ook Shift+F10 is gecontroleerd. Het account en tijdelijke bestanden zijn opgeruimd, er is geen mail verstuurd. Geen unhandled exceptions of fail-meldingen in het servicejournal sinds publicatie.
+
+CodeQL en GitGuardian zijn geslaagd. CodeRabbit was nog bezig en is bij de merge geannuleerd; de eigen review en uitgevoerde controles zijn vastgelegd op PR 66. KAN-109, KAN-116 en KAN-117 kunnen nu naar Gereed.
+
+De Markdown in Obsidian is de werkplek voor tekstcorrecties van Herbert. Bij een nieuwe PDF eerst die wijzigingen vergelijken en overnemen in de repository; overschrijf zijn bewerkte tekst niet blind met een oudere repositorykopie. Bouw en controleer daarna de PDF en publiceer de goedgekeurde versie. De afbeeldingen staan ook in Obsidian onder afbeeldingen.
