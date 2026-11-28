@@ -72,6 +72,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Documentation\Handleiding-Amusing.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Amusing.Mobile.Shared\Amusing.Mobile.Shared.csproj" />
     <ProjectReference Include="..\Amusing.Facturatie\Amusing.Facturatie.csproj" />
   </ItemGroup>
