@@ -26,5 +26,18 @@ public partial class LoginTests
    Assert.Equal(150m,row.TeBetalen);Assert.Equal(75m,row.BetaaldBedrag);Assert.True(row.AfwijkendBetaaldBedrag);Assert.True(row.IsOverdue(new(2026,11,13)));
    Assert.Equal(new DateTime(2026,11,2),row.Betaaldatum);Assert.Equal(new DateTime(2026,11,3),row.Bevestigingsdatum);Assert.Equal(new DateTime(2026,11,4),row.Afhaakdatum);
   }
+  foreach(var total in new[]{50,75,200})
+  {
+   var json=System.Text.Json.JsonSerializer.Serialize(new{IssuedOn="2026-11-10",PaymentDueOn="2026-11-12",Amount=new{TotaalInclBtw=total}});
+   await Execute("UPDATE mijn_inschrijfmail SET nota_gegevens=@hash WHERE soort='nota'",json);
+   main=Assert.Single(await service.GetRegistrationsByFestivalIdAsync(2027));
+   group=Assert.Single(await service.GetGroupRegistrationsByGroupIdAsync(1));
+   foreach(var row in new beheer::Amusing.Models.RegistrationFinancialFields[]{main,group})
+   {
+    Assert.Equal((decimal)total,row.TeBetalen);Assert.Equal(75m,row.BetaaldBedrag);
+    Assert.Equal(new DateTime(2026,11,2),row.Betaaldatum);
+    Assert.Equal(total!=75,row.AfwijkendBetaaldBedrag);
+   }
+  }
  }
 }

@@ -1,0 +1,14 @@
+@using Amusing.Models
+<AuthorizeView Roles="admin,penningmeester" Context="paymentAuthorization">
+    <Authorized>
+        <button type="button" class="btn btn-link p-0 @WarningClass" title="Betaaldatum en bedrag wijzigen" @onclick="Edit">@Row.BetaaldTekst</button>
+    </Authorized>
+    <NotAuthorized>
+        <span class="@WarningClass">@Row.BetaaldTekst</span>
+    </NotAuthorized>
+</AuthorizeView>
+@code {
+    [Parameter, EditorRequired] public RegistrationFinancialFields Row { get; set; } = default!;
+    [Parameter] public EventCallback Edit { get; set; }
+    private string WarningClass => Row.AfwijkendBetaaldBedrag ? "text-danger fw-semibold" : "";
+}
