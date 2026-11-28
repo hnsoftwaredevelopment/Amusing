@@ -68,3 +68,15 @@ CodeRabbit meldde drie punten op PR68. De geldige dialoograce is opgelost: regis
 De browserhulp zoekt bij een verloren INSERT-respons ontbrekende fixture-ID's op via de vooraf gegenereerde unieke namen. Zowel de gerelateerde data als accountverwijdering houden de identiteitscontrole. Offline tests controleren de verloren-ID-route en doorlopende accountopruiming na een fout bij kooropruiming.
 
 De hoofdletteropmerking is niet van toepassing op de actuele inlogroute: CustomAuthenticationService.ValidateUserAsync voert al Trim().ToLowerInvariant() uit voordat LoginModel.Role bij Signin.cshtml.cs aankomt. De browsercontrole gebruikt aanvullend Penningmeester als opgeslagen rolwaarde. De volledige Beheer-suite telt na deze aanvulling 157 geslaagde tests en 22 bestaande databasegebonden skips.
+
+## Productiepublicatie - 28 november 2026
+
+Op expliciet akkoord van Herbert is PR68 gemerged als `79877229be329dcc78512ed32023a425c3fcc231`. De samengevoegde applicatiebron is vergeleken met de op dev gecontroleerde publicatie en is gelijk. De geldige CodeRabbit-bevindingen zijn hersteld, de onterechte claimnormalisatiebevinding is met de aanroepketen onderbouwd, en alle drie reviewthreads zijn afgehandeld. CodeQL (C#, JavaScript/TypeScript en Python) en GitGuardian zijn geslaagd.
+
+Beheer is op productie gestart om 18:22 CET met DLL-SHA256 `9fb5c5e7b52764a6878b2194320ba706f49c75f36619339d5d3bfb9470dd8204`, nieuwe PID 145959 en backup `/var/backups/amusing-kan146.jTMCRM`. Alle appsettings-checksums zijn behouden. De veilige configuratiecontrole bevestigt database amusing, productie-mailinstellingen en ingeschakeld wachtwoordherstel. Geen migratie, databaseverversing of nieuwe Mijn-publicatie.
+
+De productie-browsercontrole heeft in beide overzichten de betaalactie voor admin en Penningmeester gecontroleerd en de afwezigheid ervan voor algemeen. Hiervoor zijn alleen tijdelijke Beheeraccounts gebruikt; bestaande inschrijvingen en betalingen zijn uitsluitend bekeken. In het kooroverzicht is rekening gehouden met meerdere historische inschrijvingen. Tijdelijke accounts en lokale testbestanden zijn opgeruimd. Er zijn geen echte betalingen aangepast en geen testmails aangevraagd.
+
+De PDF is in productie ingelogd bekeken en gedownload; het bestand is bytegelijk aan de gecontroleerde bron (SHA256 `129a60e8c96de36771153906dedc5b4b49b2ef5b6fd4f843cb6a4493f86bb253`). Anonieme toegang wordt geweigerd en byte-rangeverzoeken werken. Beide download-/bekijkknoppen passen op een smal scherm. Geen unhandled exceptions of fail-meldingen geconstateerd in het servicejournal na publicatie.
+
+KAN-146, KAN-163 en KAN-164 zijn hiermee gereed voor afsluiting. Het toekomstige instelbare rollenbeheer blijft afzonderlijk als lage-prioriteitswens onder KAN-258 staan.
