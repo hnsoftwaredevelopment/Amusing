@@ -40,9 +40,12 @@ async page => {
  }else if(!await row.getByText('35,00',{exact:true}).isVisible())throw new Error('Readonly amount missing');
  await page.goto(base+'/Maintenance-Groups?groupId='+f.group);
  await page.getByRole('tab',{name:'Inschrijvingen',exact:true}).waitFor();await page.waitForTimeout(1800);
+ await page.waitForFunction(name=>Array.from(document.querySelectorAll('input')).some(input=>input.value===name),f.name);
  await page.getByRole('tab',{name:'Inschrijvingen',exact:true}).click();await page.waitForTimeout(600);
  const groupPayment=page.getByTitle('Betaaldatum en bedrag wijzigen',{exact:true});
- if(await groupPayment.count()!==(allowed?1:0))throw new Error('Incorrect group payment action for '+f.role);
+ if(allowed)await groupPayment.waitFor({state:'visible'});
+ else await page.getByText('35,00',{exact:true}).waitFor();
+ if(await groupPayment.count()!==(allowed?1:0))throw new Error('Incorrect group payment action for '+f.role+'; count='+await groupPayment.count());
  if(allowed){await groupPayment.click();await page.locator('#registration-amount').waitFor();await page.getByRole('button',{name:'Annuleren',exact:true}).click();}
  else if(!await page.getByText('35,00',{exact:true}).isVisible())throw new Error('Group readonly amount missing');
  return {role:f.role,bothGrids:true,editable:allowed};
