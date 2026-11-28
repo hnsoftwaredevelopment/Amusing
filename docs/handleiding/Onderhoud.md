@@ -20,3 +20,12 @@ De huidige versie heeft twaalf pagina's en vijf screenshots met fictieve gegeven
 - De echte testomgeving blijft donkerrood. Alleen de documentafbeeldingen gebruiken de productiepresentatie, zoals gevraagd door Herbert.
 
 Gebruikersacceptatie van de handleiding en productiepublicatie volgen na beoordeling op dev.beheer.
+
+## Resultaat 28 november 2026
+
+- Release-build: geslaagd, nul waarschuwingen en fouten. De twaalf PDF-pagina's zijn gerenderd en visueel gecontroleerd, inclusief de laatst aangepaste variabele; twaalf bladwijzers en drie weblinks zijn aanwezig. Wegwijzer en hoofdstukpagina's komen overeen.
+- Dev.beheer gepubliceerd met DLL-SHA256 `01dc05a323573dcdf0464e3476e58dd536d824639cf9408b6f67d072665f7b10`, nieuwe PID 141557, HTTP 200 en behoud van de configuratie. Backup: `/home/groups/svp/dev.beheer.amusing-hengelo.nl/www/Amusing_backup_20261128-144753`. Geen databaseverversing of productiepublicatie.
+- De ingelogde browsercontrole met een tijdelijk account slaagt: anonieme PDF-aanvraag wordt naar inloggen geleid, inline-PDF geeft 200, byte-range geeft 206, downloadbestandsnaam klopt, download is bytegelijk aan de lokale gecontroleerde PDF en beide knoppen passen bij 390 pixels schermbreedte.
+- Shift+F10 opent het variabelenmenu in de geteste desktopbrowser. Dit is geen claim dat alle fysieke Chromebook-/Android-gebaren zijn getest; de alternatieven blijven daarom beschreven.
+- PDF-SHA256: `86486042f91d2876bf45ee533544d0cb7145b30f3703d4fede6ebe6e20939f74`. Geen testmails verstuurd; tijdelijke accounts, oefenkoor en inschrijving zijn opgeruimd.
+- [PR 66](https://github.com/hnsoftwaredevelopment/Amusing/pull/66) bevat bron, screenshots, PDF, beheerpagina en herbruikbare hulpen. Gebruikersacceptatie blijft open; Jira KAN-109, KAN-116 en KAN-117 gaan naar Ready to test.
