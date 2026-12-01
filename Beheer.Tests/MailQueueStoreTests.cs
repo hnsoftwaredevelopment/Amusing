@@ -192,6 +192,89 @@ public class MailQueueStoreTests : IAsyncLifetime
         Assert.Single(await Store.CampaignsAsync());
         Assert.Equal(2,(await Store.MessagesAsync(submission.CampaignId!)).Count);
     }
+    [QueueDatabaseFact]
+    public async Task WorkerRechecksSendFlagBetweenMessagesAndResumes()
+    {
+        var id = Guid.NewGuid();
+        await Store.EnqueueAsync(id, 22, "Worker regression", 1, [Message("one"), Message("two")]);
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationManager();
+        configuration["MailQueue:Enabled"] = "true";
+        configuration["MailQueue:SendEnabled"] = "false";
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var transport = new FakeTransport(new(MailOutcome.Accepted), async () =>
+        {
+            entered.TrySetResult();
+            await release.Task;
+        });
+        using var worker = new MailQueueWorker(Store, transport,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<MailQueueWorker>.Instance,
+            configuration, new TestHostEnvironment());
+        await worker.StartAsync(CancellationToken.None);
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            Assert.Equal(0, Volatile.Read(ref transport.Calls));
+            configuration["MailQueue:SendEnabled"] = "true";
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+
+            configuration["MailQueue:SendEnabled"] = "false";
+            release.TrySetResult();
+            await WaitForAcceptedAsync(1);
+            // Allow at least one subsequent polling interval while disabled.
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            Assert.Equal(1, Volatile.Read(ref transport.Calls));
+            Assert.Single(await Store.MessagesAsync(id.ToString("N")),
+                message => message.State == QueueState.Waiting);
+
+            configuration["MailQueue:SendEnabled"] = "true";
+            await WaitForAcceptedAsync(2);
+            Assert.Equal(2, Volatile.Read(ref transport.Calls));
+        }
+        finally
+        {
+            release.TrySetResult();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await worker.StopAsync(timeout.Token);
+        }
+
+        async Task WaitForAcceptedAsync(int count)
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            while ((await Store.MessagesAsync(id.ToString("N"), timeout.Token))
+                .Count(message => message.State == QueueState.Accepted) != count)
+                await Task.Delay(100, timeout.Token);
+        }
+    }
+
+    [QueueDatabaseFact]
+    public async Task DevelopmentWorkerNeverSendsEvenWhenEnabled()
+    {
+        var id = Guid.NewGuid();
+        await Store.EnqueueAsync(id, 22, "Development", 1, [Message()]);
+        var configuration = new Microsoft.Extensions.Configuration.ConfigurationManager();
+        configuration["MailQueue:Enabled"] = "true";
+        configuration["MailQueue:SendEnabled"] = "true";
+        configuration["Amusing:EnvironmentName"] = "Production";
+        var transport = new FakeTransport(new(MailOutcome.Accepted));
+        using var worker = new MailQueueWorker(Store, transport,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<MailQueueWorker>.Instance,
+            configuration, new TestHostEnvironment { EnvironmentName = "Development" });
+        await worker.StartAsync(CancellationToken.None);
+        await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(0, transport.Calls);
+        Assert.Equal(QueueState.Waiting, (await Store.MessagesAsync(id.ToString("N"))).Single().State);
+    }
+
+    private sealed class TestHostEnvironment : Microsoft.Extensions.Hosting.IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Production";
+        public string ApplicationName { get; set; } = "Beheer.Tests";
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; }
+            = new Microsoft.Extensions.FileProviders.NullFileProvider();
+    }
+
     private sealed class TestClock:TimeProvider
     {
         private DateTimeOffset _now=new(2026,11,22,12,0,0,TimeSpan.Zero);

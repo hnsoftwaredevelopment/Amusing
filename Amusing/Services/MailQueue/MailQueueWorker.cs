@@ -5,12 +5,13 @@ public sealed class MailQueueWorker(MailQueueStore store, IQueueMailTransport tr
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if(!MailQueueEnvironment.MaySend(configuration,environment.EnvironmentName)) return;
+        if (!environment.IsProduction()) return;
         using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));
         try
         {
             do
             {
+                if (!MailQueueEnvironment.MaySend(configuration, environment.EnvironmentName)) continue;
                 try { await store.ProcessNextAsync(transport,stoppingToken); }
                 catch(Exception ex) when(!stoppingToken.IsCancellationRequested)
                 { logger.LogError("Mailwachtrij kon niet worden verwerkt ({ErrorType}).",ex.GetType().Name); }
