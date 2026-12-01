@@ -561,8 +561,8 @@
   <data name="MobielNummer" xml:space="preserve">
     <value>Mobile number</value>
   </data>
-  <data name="MusiciEnDirigentenMogenInVerbandMet" xml:space="preserve">
-    <value>For scheduling reasons, musicians and conductors may participate in no more than two choirs.</value>
+  <data name="PlanningMeerdereKoren" xml:space="preserve">
+    <value>Is the musician or conductor linked to more than two choirs? Coordinate with each other. The festival schedule cannot accommodate this.</value>
   </data>
   <data name="NeemContactOpMetDeOrganisatieAls" xml:space="preserve">
     <value>Contact the organisers if you want to take part again.</value>
@@ -788,9 +788,6 @@
   </data>
   <data name="WijzigingenOpslaan" xml:space="preserve">
     <value>Save changes</value>
-  </data>
-  <data name="MaximaalTweeKoren">
-    <value>Musicians and conductors may be linked to no more than two choirs. Remove an existing link before adding this role.</value>
   </data>
   <data name="InschrijvenVoorEditie">
     <value>Register for Amusing {0}</value>

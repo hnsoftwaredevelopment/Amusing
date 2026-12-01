@@ -20,7 +20,6 @@ public sealed partial class ChoirPeople
         }
         if (role == FirstContactTransfer && roles.Any(r => r.Person == target && r.Role == "contactpersoon1")) return PeopleResult.Invalid;
         if(roles.Any(r=>r.Person==target && r.Role==role)) return PeopleResult.Done;
-        if (await AtChoirLimitAsync(connection,tx,target,group,role,ct)) return PeopleResult.ChoirLimit;
         if (Exclusive(role) && roles.Any(r => r.Role == role)) return PeopleResult.RoleOccupied;
         if (Exclusive(role) || role == FirstContactTransfer)
         {
@@ -89,9 +88,9 @@ public sealed partial class ChoirPeople
 
     public async Task<List<RoleInvitation>> IncomingAsync(uint actor,CancellationToken ct)
     {
-        await using var cmd=source.CreateCommand("SELECT i.id,i.group_id,g.naam,i.role_name,i.expires_at FROM mijn_role_invitations i JOIN ah_zanggroepen g ON g.zanggroep_id=i.group_id WHERE i.person_id=@actor AND i.accepted_at IS NULL AND i.cancelled_at IS NULL AND i.expires_at>UTC_TIMESTAMP(6) ORDER BY i.created_at DESC");
+        await using var cmd=source.CreateCommand("SELECT i.id,i.group_id,g.naam,i.role_name,i.expires_at,("+PlanningWarningSql+") FROM mijn_role_invitations i JOIN ah_zanggroepen g ON g.zanggroep_id=i.group_id WHERE i.person_id=@actor AND i.accepted_at IS NULL AND i.cancelled_at IS NULL AND i.expires_at>UTC_TIMESTAMP(6) ORDER BY i.created_at DESC");
         Add(cmd,"@actor",actor);await using var reader=await cmd.ExecuteReaderAsync(ct);var list=new List<RoleInvitation>();
-        while(await reader.ReadAsync(ct)) list.Add(new(reader.GetString(0),reader.GetFieldValue<uint>(1),reader.GetString(2),reader.GetString(3),DateTime.SpecifyKind(reader.GetDateTime(4),DateTimeKind.Utc)));
+        while(await reader.ReadAsync(ct)) list.Add(new(reader.GetString(0),reader.GetFieldValue<uint>(1),reader.GetString(2),reader.GetString(3),DateTime.SpecifyKind(reader.GetDateTime(4),DateTimeKind.Utc),reader.GetBoolean(5)));
         return list;
     }
     public async Task<PeopleResult> AcceptAsync(uint actor,string invitation,CancellationToken ct)
@@ -142,7 +141,6 @@ public sealed partial class ChoirPeople
             await AuditAsync(connection,tx,"FirstContactTransferred",actor,group,issuer,role,ct);
         }
         else if (Exclusive(role) && roles.Any(r => r.Role == role && r.Person != actor)) return PeopleResult.RoleOccupied;
-        if (await AtChoirLimitAsync(connection,tx,actor,group,role,ct)) return PeopleResult.ChoirLimit;
         if(!roles.Any(r=>r.Person==actor && r.Role==role))
         {
             await using var cmd=connection.CreateCommand();cmd.Transaction=tx;cmd.CommandText="INSERT INTO ah_personen_rollen(persoon_id,zanggroep_id,rol) VALUES(@actor,@group,@role)";
