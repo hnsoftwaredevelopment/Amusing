@@ -13,7 +13,7 @@ public static class ChoirPeopleEndpoints
             var form=await context.Request.ReadFormAsync(context.RequestAborted);
             var result=await people.InviteAsync(Actor(context),(uint)id,form["email"].ToString(),form["role"].ToString(),context.RequestAborted);
             if(result==PeopleResult.Forbidden) return Results.Forbid();
-            var status = result switch { PeopleResult.Done => "invited", PeopleResult.UnknownAccount => "unknown", PeopleResult.RoleOccupied => "occupied", PeopleResult.ChoirLimit => "limit", _ => "invalid" };
+            var status = result switch { PeopleResult.Done => "invited", PeopleResult.UnknownAccount => "unknown", PeopleResult.RoleOccupied => "occupied", _ => "invalid" };
             return Results.LocalRedirect($"/koor/{id}/personen?status={status}");
         }).RequireAuthorization();
         app.MapPost("/koor/{id:long}/personen/uitnodiging-intrekken",async(long id,HttpContext context,ChoirPeople people,IAntiforgery csrf)=>
@@ -39,7 +39,7 @@ public static class ChoirPeopleEndpoints
         {
             if(!await ValidCsrf(context,csrf)) return Results.BadRequest();
             var result=await people.AcceptAsync(Actor(context),id,context.RequestAborted);
-            return Results.LocalRedirect("/account/uitnodigingen?status="+(result==PeopleResult.Done?"accepted":result==PeopleResult.ChoirLimit?"limit":"unavailable"));
+            return Results.LocalRedirect("/account/uitnodigingen?status="+(result==PeopleResult.Done?"accepted":"unavailable"));
         }).RequireAuthorization();
     }
     private static uint Actor(HttpContext context)=>uint.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);

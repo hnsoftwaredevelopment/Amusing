@@ -63,21 +63,25 @@ public partial class LoginTests
         Assert.Equal(PeopleResult.Unavailable, await service.AcceptAsync(43,invitation.Id,default));
     }
 
-    [DatabaseFact] public async Task MusicianLimitRemainsButConductorCanJoinFifthChoir()
+    [DatabaseFact] public async Task MusiciansAndConductorsCanJoinMultipleChoirsWithPlanningWarning()
     {
         await Execute("UPDATE ah_personen SET actief=1 WHERE persoon_id=43; INSERT INTO ah_personen_rollen VALUES(43,2,'dirigent')");
         var service = new ChoirPeople(source);
-        await service.InviteAsync(42,1,"inactive@example.invalid","muzikant",default);
-        var invitation = (await service.IncomingAsync(43,default)).Single();
-        await Execute("INSERT INTO ah_zanggroepen(zanggroep_id,naam) VALUES(3,'Derde koor'); INSERT INTO ah_personen_rollen VALUES(43,3,'muzikant')");
-        Assert.Equal(PeopleResult.ChoirLimit, await service.AcceptAsync(43,invitation.Id,default));
-        await Execute("INSERT INTO ah_zanggroepen(zanggroep_id,naam) VALUES(4,'Vierde koor'),(5,'Vijfde koor'); INSERT INTO ah_personen_rollen VALUES(43,4,'dirigent'),(43,5,'dirigent')");
-        Assert.Equal(PeopleResult.Done, await service.InviteAsync(42,1,"inactive@example.invalid","dirigent",default));
-        var conductor = Assert.Single(await service.IncomingAsync(43,default), x => x.Role == "dirigent");
-        Assert.Equal(PeopleResult.Done, await service.AcceptAsync(43,conductor.Id,default));
-        await Execute("DELETE FROM ah_personen_rollen WHERE persoon_id=43 AND zanggroep_id IN (4,5)");
-        await Execute("DELETE FROM ah_personen_rollen WHERE zanggroep_id=3; INSERT INTO ah_personen_rollen VALUES(43,2,'muzikant')");
-        Assert.Equal(PeopleResult.Done, await service.AcceptAsync(43,invitation.Id,default));
+        foreach (var role in new[] { "muzikant", "dirigent" })
+            Assert.Equal(PeopleResult.Done, await service.InviteAsync(42,1,"inactive@example.invalid",role,default));
+
+        Assert.All(await service.IncomingAsync(43,default), invitation => Assert.False(invitation.PlanningWarning));
+        // Two roles in the same other choir still count as one choir.
+        await Execute("INSERT INTO ah_personen_rollen VALUES(43,2,'muzikant')");
+        Assert.All(await service.IncomingAsync(43,default), invitation => Assert.False(invitation.PlanningWarning));
+
+        await Execute("INSERT INTO ah_zanggroepen(zanggroep_id,naam) VALUES(3,'Derde koor'),(4,'Vierde koor'),(5,'Vijfde koor'); INSERT INTO ah_personen_rollen VALUES(43,3,'muzikant'),(43,4,'dirigent'),(43,5,'muzikant')");
+        var incoming = await service.IncomingAsync(43,default);
+        Assert.Equal(2,incoming.Count);
+        Assert.All(incoming, invitation => Assert.True(invitation.PlanningWarning));
+        Assert.All(await service.OutgoingAsync(42,1,default), invitation => Assert.True(invitation.PlanningWarning));
+        foreach (var invitation in incoming)
+            Assert.Equal(PeopleResult.Done, await service.AcceptAsync(43,invitation.Id,default));
     }
     [DatabaseFact] public async Task WebInvitationRequiresCsrfAndRecipientConfirmation()
     {

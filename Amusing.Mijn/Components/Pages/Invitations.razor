@@ -16,7 +16,7 @@
         <p role="status" class="@(Status == "accepted" ? "success" : "error")">
             @(Status == "accepted"
                 ? T("DeUitnodigingIsVerwerktGaNaarMijn")
-                : Status == "limit" ? T("MaximaalTweeKoren") : T("DezeUitnodigingIsNietMeerBeschikbaarVraag"))
+                : T("DezeUitnodigingIsNietMeerBeschikbaarVraag"))
         </p>
     }
     @if (invitations.Count == 0)
@@ -32,9 +32,9 @@
             {
                 <p>@T("DoorDezeUitnodigingAanTeNemenVervang")</p>
             }
-            @if (invitation.Role == "dirigent")
+            @if (invitation.PlanningWarning)
             {
-                <p>@T("MusiciEnDirigentenMogenInVerbandMet")</p>
+                <p>@T("PlanningMeerdereKoren")</p>
             }
             <p>@T("GeldigTot") <time datetime="@invitation.ExpiresAt.ToString("O")">@FormatExpiry(invitation.ExpiresAt)</time>.</p>
             <form method="post" action="/account/uitnodigingen/@invitation.Id/accepteren" data-enhance="false">

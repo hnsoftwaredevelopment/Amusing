@@ -11,9 +11,9 @@ public sealed partial class ChoirPeople
 
         await using var cmd = connection.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText = """
+        cmd.CommandText = $"""
             SELECT i.id,COALESCE(NULLIF(CONCAT_WS(' ',NULLIF(p.voornaam,''),NULLIF(p.tussenvoegsel,''),NULLIF(p.achternaam,'')),''),p.email,''),
-                i.role_name,i.expires_at,COALESCE(p.actief,0)=1 AND NULLIF(w.hash,'') IS NOT NULL
+                i.role_name,i.expires_at,COALESCE(p.actief,0)=1 AND NULLIF(w.hash,'') IS NOT NULL, ({PlanningWarningSql})
             FROM mijn_role_invitations i
             LEFT JOIN ah_personen p ON p.persoon_id=i.person_id
             LEFT JOIN ah_personen_wachtwoorden w ON w.id=p.persoon_id
@@ -25,7 +25,7 @@ public sealed partial class ChoirPeople
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
             invitations.Add(new(reader.GetString(0), reader.GetString(1), reader.GetString(2),
-                DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc), reader.GetBoolean(4)));
+                DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc), reader.GetBoolean(4), reader.GetBoolean(5)));
         return invitations;
     }
 

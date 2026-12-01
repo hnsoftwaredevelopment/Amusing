@@ -1,34 +1,20 @@
 using System.Data.Common;
 using MySqlConnector;
 namespace Amusing.Mijn.Services;
-public enum PeopleResult { Done,Forbidden,Invalid,LastContact,Unavailable,UnknownAccount,RoleOccupied,ChoirLimit }
+public enum PeopleResult { Done,Forbidden,Invalid,LastContact,Unavailable,UnknownAccount,RoleOccupied }
 public sealed record ChoirPerson(uint Id,string Name,string? Email,string? Phone,string? Mobile,List<string> Roles);
 public sealed record ChoirRoster(string Name,bool CanManage,List<ChoirPerson> People);
-public sealed record RoleInvitation(string Id,uint GroupId,string GroupName,string Role,DateTime ExpiresAt);
-public sealed record OutgoingRoleInvitation(string Id, string Name, string Role, DateTime ExpiresAt, bool AccountActive);
+public sealed record RoleInvitation(string Id,uint GroupId,string GroupName,string Role,DateTime ExpiresAt,bool PlanningWarning);
+public sealed record OutgoingRoleInvitation(string Id, string Name, string Role, DateTime ExpiresAt, bool AccountActive,bool PlanningWarning);
 public sealed partial class ChoirPeople(MySqlDataSource source, IHttpContextAccessor? supportContext = null, IConfiguration? configuration = null, ILogger<ChoirPeople>? logger = null)
 {
     public const string FirstContactTransfer = "overdracht_contactpersoon1";
     private static bool Exclusive(string role) => role is "contactpersoon1" or "penningmeester";
-    private static async Task<bool> AtChoirLimitAsync(DbConnection connection, DbTransaction tx, uint person, uint group, string role, CancellationToken ct)
-    {
-        if (role != "muzikant") return false;
-        await using (var personLock = connection.CreateCommand())
-        {
-            personLock.Transaction = tx;
-            personLock.CommandText = "SELECT persoon_id FROM ah_personen WHERE persoon_id=@person FOR UPDATE";
-            Add(personLock,"@person",person);
-            await personLock.ExecuteScalarAsync(ct);
-        }
-        await using var count = connection.CreateCommand();
-        count.Transaction = tx;
-        count.CommandText = "SELECT zanggroep_id FROM ah_personen_rollen WHERE persoon_id=@person AND rol IN ('dirigent','muzikant') AND zanggroep_id<>@group FOR UPDATE";
-        Add(count,"@person",person); Add(count,"@group",group);
-        var groups = new HashSet<uint>();
-        await using var reader = await count.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct)) groups.Add(reader.GetFieldValue<uint>(0));
-        return groups.Count >= 2;
-    }
+    private const string PlanningWarningSql = """
+        i.role_name IN ('dirigent','muzikant') AND
+        (SELECT COUNT(DISTINCT r.zanggroep_id) FROM ah_personen_rollen r
+         WHERE r.persoon_id=i.person_id AND r.rol IN ('dirigent','muzikant') AND r.zanggroep_id<>i.group_id) >= 2
+        """;
     public static readonly IReadOnlyDictionary<string,string> Roles=new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(new Dictionary<string,string>
     {
         ["contactpersoon1"]="Eerste contactpersoon",["contactpersoon2"]="Tweede contactpersoon",

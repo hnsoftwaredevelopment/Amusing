@@ -19,7 +19,6 @@ else
             "unknown" => T("DitEmailadresIsNietGekoppeldAanEen"),
             "occupied" => T("DezeRolIsAlBezetOfEr"),
             "cancelled" => T("DeUitnodigingIsIngetrokken"),
-            "limit" => T("MaximaalTweeKoren"),
             "removed"=>T("DeRolIsVerwijderd"),
             "last"=>T("ErMoetAltijdEenEersteContactpersoonBlijven"),
             _=>T("ControleerHetEmailadresEnKiesEenGeldige")})</p>
@@ -51,7 +50,7 @@ else
             <section class="profile-card person-card">
                 <h2>@T("PersoonKoppelenAanKoor")</h2>
                 <p>@T("OmIemandAanJeKoorTeKoppelen")</p>
-                <p>@T("MusiciEnDirigentenMogenInVerbandMet") <a href="https://amusing-hengelo.nl/deelnemer-aanmelden/" target="_blank" rel="noopener">@T("Deelnamevoorwaarden")</a></p>
+                <p>@T("PlanningMeerdereKoren") <a href="https://amusing-hengelo.nl/deelnemer-aanmelden/" target="_blank" rel="noopener">@T("Deelnamevoorwaarden")</a></p>
         <form method="post" action="/koor/@Id/personen/uitnodigen" data-enhance="false">
             <AntiforgeryToken/>
             <label for="invite-email">@T("Emailadres")</label><input id="invite-email" name="email" type="email" maxlength="80" required/>
@@ -68,6 +67,10 @@ else
                     <div class="pending-invitation">
                         <p><strong>@(string.IsNullOrWhiteSpace(invitation.Name) ? T("AccountNietBeschikbaar") : invitation.Name)</strong> · @RoleLabel(invitation.Role)</p>
                         <p>@(!invitation.AccountActive ? T("AccountNietBeschikbaar") : invitation.ExpiresAt <= DateTime.UtcNow ? T("UitnodigingVerlopen") : T("WachtOpAanvaarding"))</p>
+                        @if (invitation.PlanningWarning && invitation.AccountActive && invitation.ExpiresAt > DateTime.UtcNow)
+                        {
+                            <p role="status">@T("PlanningMeerdereKoren")</p>
+                        }
                         <form method="post" action="/koor/@Id/personen/uitnodiging-intrekken" data-enhance="false">
                             <AntiforgeryToken /><input type="hidden" name="invitation" value="@invitation.Id" />
                             <button type="submit" class="secondary">@T("UitnodigingIntrekken")</button>

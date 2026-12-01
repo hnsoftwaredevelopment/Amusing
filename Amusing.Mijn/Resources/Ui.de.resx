@@ -561,8 +561,8 @@
   <data name="MobielNummer" xml:space="preserve">
     <value>Mobilnummer</value>
   </data>
-  <data name="MusiciEnDirigentenMogenInVerbandMet" xml:space="preserve">
-    <value>Leitet diese Person mehrere Chöre? Sprecht euch untereinander ab. Die Festivalplanung kann darauf keine Rücksicht nehmen.</value>
+  <data name="PlanningMeerdereKoren" xml:space="preserve">
+    <value>Ist der Musiker oder Chorleiter mit mehr als zwei Chören verbunden? Sprecht euch untereinander ab. Die Festivalplanung kann darauf keine Rücksicht nehmen.</value>
   </data>
   <data name="NeemContactOpMetDeOrganisatieAls" xml:space="preserve">
     <value>Wende dich an die Organisation, wenn du wieder teilnehmen möchtest.</value>
@@ -788,9 +788,6 @@
   </data>
   <data name="WijzigingenOpslaan" xml:space="preserve">
     <value>Änderungen speichern</value>
-  </data>
-  <data name="MaximaalTweeKoren">
-    <value>Musiker dürfen mit höchstens zwei Chören verbunden sein.</value>
   </data>
   <data name="InschrijvenVoorEditie">
     <value>Für Amusing {0} anmelden</value>
