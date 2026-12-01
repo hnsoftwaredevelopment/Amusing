@@ -562,7 +562,7 @@
     <value>Mobilnummer</value>
   </data>
   <data name="MusiciEnDirigentenMogenInVerbandMet" xml:space="preserve">
-    <value>Musiker und Chorleiter dürfen aus Planungsgründen an höchstens zwei Chören teilnehmen.</value>
+    <value>Leitet diese Person mehrere Chöre? Sprecht euch untereinander ab. Die Festivalplanung kann darauf keine Rücksicht nehmen.</value>
   </data>
   <data name="NeemContactOpMetDeOrganisatieAls" xml:space="preserve">
     <value>Wende dich an die Organisation, wenn du wieder teilnehmen möchtest.</value>
@@ -790,7 +790,7 @@
     <value>Änderungen speichern</value>
   </data>
   <data name="MaximaalTweeKoren">
-    <value>Musiker und Chorleiter dürfen mit höchstens zwei Chören verbunden sein. Entferne zuerst eine bestehende Verknüpfung, bevor du diese Rolle hinzufügst.</value>
+    <value>Musiker dürfen mit höchstens zwei Chören verbunden sein.</value>
   </data>
   <data name="InschrijvenVoorEditie">
     <value>Für Amusing {0} anmelden</value>

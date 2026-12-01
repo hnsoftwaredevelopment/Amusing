@@ -562,7 +562,7 @@
     <value>Mobiel nummer</value>
   </data>
   <data name="MusiciEnDirigentenMogenInVerbandMet" xml:space="preserve">
-    <value>Musici en dirigenten mogen in verband met de planning aan maximaal twee koren deelnemen.</value>
+    <value>Dirigeert deze dirigent meerdere koren? Stem dit samen af. De festivalplanning kan hier geen rekening mee houden.</value>
   </data>
   <data name="NeemContactOpMetDeOrganisatieAls" xml:space="preserve">
     <value>Neem contact op met de organisatie als je opnieuw wilt deelnemen.</value>
@@ -790,7 +790,7 @@
     <value>Wijzigingen opslaan</value>
   </data>
   <data name="MaximaalTweeKoren">
-    <value>Een musicus of dirigent mag aan maximaal twee koren gekoppeld zijn. Verwijder eerst een bestaande koppeling voordat je deze rol toevoegt.</value>
+    <value>Een musicus mag aan maximaal twee koren gekoppeld zijn.</value>
   </data>
   <data name="InschrijvenVoorEditie">
     <value>Inschrijven voor Amusing {0}</value>

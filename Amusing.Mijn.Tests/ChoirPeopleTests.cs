@@ -63,7 +63,7 @@ public partial class LoginTests
         Assert.Equal(PeopleResult.Unavailable, await service.AcceptAsync(43,invitation.Id,default));
     }
 
-    [DatabaseFact] public async Task MusicianAndConductorCountDistinctChoirsAtInvitationAndAcceptance()
+    [DatabaseFact] public async Task MusicianLimitRemainsButConductorCanJoinFifthChoir()
     {
         await Execute("UPDATE ah_personen SET actief=1 WHERE persoon_id=43; INSERT INTO ah_personen_rollen VALUES(43,2,'dirigent')");
         var service = new ChoirPeople(source);
@@ -71,7 +71,11 @@ public partial class LoginTests
         var invitation = (await service.IncomingAsync(43,default)).Single();
         await Execute("INSERT INTO ah_zanggroepen(zanggroep_id,naam) VALUES(3,'Derde koor'); INSERT INTO ah_personen_rollen VALUES(43,3,'muzikant')");
         Assert.Equal(PeopleResult.ChoirLimit, await service.AcceptAsync(43,invitation.Id,default));
-        Assert.Equal(PeopleResult.ChoirLimit, await service.InviteAsync(42,1,"inactive@example.invalid","dirigent",default));
+        await Execute("INSERT INTO ah_zanggroepen(zanggroep_id,naam) VALUES(4,'Vierde koor'),(5,'Vijfde koor'); INSERT INTO ah_personen_rollen VALUES(43,4,'dirigent'),(43,5,'dirigent')");
+        Assert.Equal(PeopleResult.Done, await service.InviteAsync(42,1,"inactive@example.invalid","dirigent",default));
+        var conductor = Assert.Single(await service.IncomingAsync(43,default), x => x.Role == "dirigent");
+        Assert.Equal(PeopleResult.Done, await service.AcceptAsync(43,conductor.Id,default));
+        await Execute("DELETE FROM ah_personen_rollen WHERE persoon_id=43 AND zanggroep_id IN (4,5)");
         await Execute("DELETE FROM ah_personen_rollen WHERE zanggroep_id=3; INSERT INTO ah_personen_rollen VALUES(43,2,'muzikant')");
         Assert.Equal(PeopleResult.Done, await service.AcceptAsync(43,invitation.Id,default));
     }

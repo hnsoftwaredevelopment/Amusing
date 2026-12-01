@@ -12,7 +12,7 @@ public sealed partial class ChoirPeople(MySqlDataSource source, IHttpContextAcce
     private static bool Exclusive(string role) => role is "contactpersoon1" or "penningmeester";
     private static async Task<bool> AtChoirLimitAsync(DbConnection connection, DbTransaction tx, uint person, uint group, string role, CancellationToken ct)
     {
-        if (role is not ("muzikant" or "dirigent")) return false;
+        if (role != "muzikant") return false;
         await using (var personLock = connection.CreateCommand())
         {
             personLock.Transaction = tx;
