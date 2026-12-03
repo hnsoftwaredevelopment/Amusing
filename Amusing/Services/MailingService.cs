@@ -26,6 +26,7 @@ public record MailingSendResult(int Requested, int Sent, int Failed, IReadOnlyLi
 public class MailingService : IParticipationInvoiceSender
 {
     private readonly EmailSettings _emailSettings;
+    private readonly Amusing.Mail.SharedMailBudget? _budget;
     private readonly IMailingLogger _logger;
     private readonly GenericDataService _dataService;
     private readonly FieldMappingService _mappingService;
@@ -34,10 +35,11 @@ public class MailingService : IParticipationInvoiceSender
         GenericDataService dataService,
         EmailSettings emailSettings,
         FieldMappingService mappingService,
-        IMailingLogger logger)
+        IMailingLogger logger, Amusing.Mail.SharedMailBudget? budget = null)
     {
         _emailSettings = emailSettings;
         _logger = logger;
+        _budget = budget;
         _dataService = dataService;
         _mappingService = mappingService;
     }
@@ -71,17 +73,26 @@ public class MailingService : IParticipationInvoiceSender
 
     #region Send Mail Core
 
-    private async Task<string?> SendMimeMessageAsync(MimeMessage message)
+    private async Task<string?> SendMimeMessageAsync(MimeMessage message, bool account = false)
     {
         try
         {
             using var client = new SmtpClient();
             var secureOption = _emailSettings.EnableSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
 
-            await client.ConnectAsync(_emailSettings.SmtpHost, _emailSettings.SmtpPort, secureOption);
-            await client.AuthenticateAsync(_emailSettings.SmtpUser, _emailSettings.SmtpPass);
-            await client.SendAsync(message);
-            await client.DisconnectAsync(true);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            await client.ConnectAsync(_emailSettings.SmtpHost, _emailSettings.SmtpPort, secureOption, timeout.Token);
+            await client.AuthenticateAsync(_emailSettings.SmtpUser, _emailSettings.SmtpPass, timeout.Token);
+            var sender = (message.Sender ?? message.From.Mailboxes.First()).Address;
+            if (_budget is not null)
+                await _budget.ReserveAsync(sender, Amusing.Mail.SharedMailBudget.CountRecipients(message), account, timeout.Token);
+            try { await client.SendAsync(message, timeout.Token); }
+            catch (SmtpCommandException ex) when (_budget is not null && Amusing.Mail.SharedMailBudget.IsQuotaError(ex))
+            {
+                await _budget.PauseAsync(sender, timeout.Token);
+                throw;
+            }
+            try { await client.DisconnectAsync(true, timeout.Token); } catch { /* SMTP accepted the message. */ }
 
             await _logger.LogMailSentAsync(message.To.ToString(), message.Subject, success: true);
             return null;
@@ -402,7 +413,8 @@ public class MailingService : IParticipationInvoiceSender
         message.Subject = subject;
         message.Body = new MimeKit.TextPart("html") { Text = body };
 
-        await SendMimeMessageAsync(message);
+        if (await SendMimeMessageAsync(message, account: true) is not null)
+            throw new InvalidOperationException("De accountmail kon niet worden verzonden.");
     }
 
     public Task<string?> SendInvoiceAsync(string recipient, string subject, string html)

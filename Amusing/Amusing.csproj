@@ -81,4 +81,5 @@
   </ItemGroup>
   <ItemGroup><Compile Include="..\Shared\FestivalAvailability.cs" Link="Shared\FestivalAvailability.cs" /></ItemGroup>
   <ItemGroup><ProjectReference Include="..\Amusing.Authentication.MySql\Amusing.Authentication.MySql.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="..\Shared\SharedMailBudget.cs" Link="Shared\SharedMailBudget.cs" /></ItemGroup>
 </Project>
