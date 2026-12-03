@@ -37,6 +37,7 @@ builder.Services.AddScoped<ChoirPeople>();
 builder.Services.AddSingleton<IFestivalClock,FestivalClock>();
 builder.Services.AddScoped<ChoirEnrollments>();
 builder.Services.AddHostedService<EnrollmentMailWorker>();
+builder.Services.AddHostedService<PlanningWarningWorker>();
 builder.Services.AddHostedService<WaitlistPlacementWorker>();
 builder.WebHost.ConfigureKestrel(options=>options.Limits.MaxRequestBodySize=20*1024*1024);
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options=>options.MultipartBodyLengthLimit=20*1024*1024);

@@ -50,7 +50,7 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
             MailActor? initiator = null;
             string? noteJson, recipientRole, html;
             uint group, festival;
-            bool copy;
+            string kind;
             await using (var reader = await select.ExecuteReaderAsync(ct))
             {
                 if (!await reader.ReadAsync(ct))
@@ -65,7 +65,7 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
                 group = reader.GetUInt32(8);
                 festival = reader.GetUInt32(9);
                 html = reader.IsDBNull(10) ? null : reader.GetString(10);
-                copy = reader.GetString(11) == "kopienota";
+                kind = reader.GetString(11);
             }
 
             await using var retry = new MySqlCommand("""
@@ -85,7 +85,7 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
                 var pdf = note is null ? null : ParticipationNotePdf.Render(note, test);
                 await MijnMail.DeliverAsync(configuration, recipient, subject, body, ct,
                     testRecipient: test && initiator is not null ? await initiator.AddressAsync(source, ct) : null,
-                    pdf: pdf, pdfName: note is null ? null : $"deelname-nota-{note.Reference}.pdf", html: html, account: false);
+                    pdf: pdf, pdfName: note is null ? null : $"deelname-nota-{note.Reference}.pdf", html: html, forceTestPickup: kind == "planning", account: false);
             }
             catch (Amusing.Mail.MailBudgetDeferredException ex)
             {
@@ -128,7 +128,7 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
                 audit.Parameters.AddWithValue("@group", group);
                 audit.Parameters.AddWithValue("@festival", festival);
                 audit.Parameters.AddWithValue("@role", recipientRole);
-                audit.Parameters.AddWithValue("@action", copy ? "ParticipationNoteCopySent" : "ParticipationNoteSent");
+                audit.Parameters.AddWithValue("@action", kind switch { "planning" => "PlanningWarningSent", "kopienota" => "ParticipationNoteCopySent", _ => "ParticipationNoteSent" });
                 await audit.ExecuteNonQueryAsync(CancellationToken.None);
             }
             await tx.CommitAsync(CancellationToken.None);
