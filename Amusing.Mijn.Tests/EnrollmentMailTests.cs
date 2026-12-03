@@ -206,6 +206,8 @@ public partial class LoginTests
                   AND o.bericht LIKE '%Nota is verstuurd naar: penningmeester@example.invalid (penningmeester)%'
                 """);
             Assert.Equal(2, Convert.ToInt32(await organisation.ExecuteScalarAsync()));
+            await using var recipients = source.CreateCommand("SELECT GROUP_CONCAT(ontvanger ORDER BY ontvanger SEPARATOR ',') FROM mijn_inschrijfmail WHERE soort='organisatie'");
+            Assert.Equal("info@amusing-hengelo.nl,koren@amusing-hengelo.nl",await recipients.ExecuteScalarAsync());
             await using var audit = source.CreateCommand("SELECT COUNT(*) FROM mijn_audit_log WHERE action='ParticipationNoteSent' AND role_name='penningmeester'");
             Assert.Equal(1, Convert.ToInt32(await audit.ExecuteScalarAsync()));
         }
