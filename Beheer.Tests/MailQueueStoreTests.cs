@@ -57,6 +57,21 @@ public class MailQueueStoreTests : IAsyncLifetime
         Assert.Equal(2,(await Store.CampaignsAsync()).Sum(c=>c.Accepted));
         Assert.Equal(2,(await Store.MessagesAsync(first.ToString("N"))).Single().Attempts);
     }
+    [QueueDatabaseFact]
+    public async Task BudgetDeferralLeavesMessageWaitingWithoutCountingAnSmtpAttempt()
+    {
+        var id = Guid.NewGuid();
+        await Store.EnqueueAsync(id, 22, "Budget", 1, [Message()]);
+        var retryAt = _clock.GetUtcNow().UtcDateTime.AddMinutes(17);
+        var deferred = new FakeTransport(new(MailOutcome.TemporaryFailure, RetryAt: retryAt));
+        Assert.True(await Store.ProcessNextAsync(deferred));
+
+        var message = Assert.Single(await Store.MessagesAsync(id.ToString("N")));
+        Assert.Equal(QueueState.Waiting, message.State);
+        Assert.Equal(retryAt, message.NextAttempt);
+        Assert.Equal(0, message.Attempts);
+    }
+
     [QueueDatabaseFact]public async Task TwoWorkersNeverSubmitSameMessageConcurrently()
     {
         await Store.EnqueueAsync(Guid.NewGuid(),22,"Test",1,[Message()]);

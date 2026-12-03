@@ -85,7 +85,20 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
                 var pdf = note is null ? null : ParticipationNotePdf.Render(note, test);
                 await MijnMail.DeliverAsync(configuration, recipient, subject, body, ct,
                     testRecipient: test && initiator is not null ? await initiator.AddressAsync(source, ct) : null,
-                    pdf: pdf, pdfName: note is null ? null : $"deelname-nota-{note.Reference}.pdf", html: html);
+                    pdf: pdf, pdfName: note is null ? null : $"deelname-nota-{note.Reference}.pdf", html: html, account: false);
+            }
+            catch (Amusing.Mail.MailBudgetDeferredException ex)
+            {
+                await using var defer = new MySqlCommand("""
+                    UPDATE mijn_inschrijfmail
+                    SET volgende_poging=GREATEST(UTC_TIMESTAMP(6)+INTERVAL 5 SECOND,@retry),
+                        pogingen=pogingen-1
+                    WHERE id=@id
+                    """, connection);
+                defer.Parameters.AddWithValue("@retry", ex.RetryAt);
+                defer.Parameters.AddWithValue("@id", id);
+                await defer.ExecuteNonQueryAsync(ct);
+                return;
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
@@ -134,7 +147,7 @@ internal static class MijnMail
 {
     internal static async Task DeliverAsync(IConfiguration configuration, string recipient, string subject, string body, CancellationToken ct,
         string? testRecipient = null, bool anonymousAccountMail = false, byte[]? pdf = null, string? pdfName = null,
-        string? html = null, bool forceTestPickup = false)
+        string? html = null, bool forceTestPickup = false, bool account = true)
     {
         var from = configuration["EnrollmentMail:From"] ?? "koren@amusing-hengelo.nl";
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -188,6 +201,13 @@ internal static class MijnMail
         var content = new MimeKit.BodyBuilder { TextBody = body, HtmlBody = html };
         if (pdf is not null) content.Attachments.Add(pdfName!, pdf, new MimeKit.ContentType("application", "pdf"));
         message.Body = content.ToMessageBody();
-        await relay.SendAsync(message, timeout.Token);
+        var budget = new Amusing.Mail.SharedMailBudget(configuration);
+        await budget.ReserveAsync(from, 1, account, timeout.Token);
+        try { await relay.SendAsync(message, timeout.Token); }
+        catch (MailKit.Net.Smtp.SmtpCommandException ex) when (Amusing.Mail.SharedMailBudget.IsQuotaError(ex))
+        {
+            await budget.PauseAsync(from, timeout.Token);
+            throw;
+        }
     }
 }

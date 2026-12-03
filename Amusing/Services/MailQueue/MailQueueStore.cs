@@ -112,9 +112,9 @@ public sealed partial class MailQueueStore(string connectionString, TimeProvider
             await using var tx=await db.BeginTransactionAsync(CancellationToken.None);
             await using(var update=Command(db,"""
                 UPDATE beheer_mail_message SET state=@state,next_attempt=@next,last_error=@error,smtp_code=@code,
-                accepted_at=@accepted WHERE id=@id AND state='sending'
+                accepted_at=@accepted,attempts=attempts-@deferred WHERE id=@id AND state='sending'
                 """,tx,("state",decision.State),("next",decision.NextAttempt),("error",result.Error),("code",result.SmtpCode),
-                ("accepted",decision.State==QueueState.Accepted ? now : null),("id",messageId)))
+                ("accepted",decision.State==QueueState.Accepted ? now : null),("deferred",result.RetryAt.HasValue ? 1 : 0),("id",messageId)))
                 await update.ExecuteNonQueryAsync(CancellationToken.None);
             if(decision.PauseQueue || decision.BlockQueue)
             {

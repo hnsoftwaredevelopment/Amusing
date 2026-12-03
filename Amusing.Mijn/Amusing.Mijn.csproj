@@ -27,4 +27,5 @@
   </ItemGroup>
 
   <ItemGroup><Compile Include="..\Shared\FestivalAvailability.cs" Link="Shared\FestivalAvailability.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\Shared\SharedMailBudget.cs" Link="Shared\SharedMailBudget.cs" /></ItemGroup>
 </Project>

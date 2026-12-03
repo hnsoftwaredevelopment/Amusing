@@ -14,6 +14,15 @@ public class MailRetryPolicyTests
         Assert.Equal(Now.AddHours(1), result.NextAttempt);
         Assert.True(result.PauseQueue);
     }
+    [Fact] public void SharedBudgetDeferralWaitsUntilTheDomainHasCapacity()
+    {
+        var retryAt = Now.AddMinutes(37);
+        var result = MailRetryPolicy.Decide(new(MailOutcome.TemporaryFailure, RetryAt: retryAt), Now, Now, 1);
+        Assert.Equal(QueueState.Waiting, result.State);
+        Assert.Equal(retryAt, result.NextAttempt);
+        Assert.False(result.PauseQueue);
+    }
+
     [Fact] public void OrdinaryTemporaryFailureUsesBackoff()
     {
         Assert.Equal(Now.AddMinutes(5), MailRetryPolicy.Decide(new(MailOutcome.TemporaryFailure, "Busy", 450), Now, Now, 1).NextAttempt);

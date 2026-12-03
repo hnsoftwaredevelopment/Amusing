@@ -1,3 +1,4 @@
+using Amusing.Mail;
 using Amusing.Models;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -5,11 +6,12 @@ using MimeKit;
 
 namespace Amusing.Services.MailQueue;
 
-public sealed class SmtpQueueTransport(EmailSettings settings) : IQueueMailTransport
+public sealed class SmtpQueueTransport(EmailSettings settings, SharedMailBudget? budget = null, bool account = false) : IQueueMailTransport
 {
     public async Task<MailAttempt> SendAsync(byte[] mime, CancellationToken cancellationToken)
     {
         bool sending = false;
+        string? sender = null;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
         using var client = new SmtpClient();
@@ -21,11 +23,18 @@ public sealed class SmtpQueueTransport(EmailSettings settings) : IQueueMailTrans
                 settings.EnableSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None, timeout.Token);
             if (!string.IsNullOrWhiteSpace(settings.SmtpUser))
                 await client.AuthenticateAsync(settings.SmtpUser, settings.SmtpPass, timeout.Token);
+            sender = (message.Sender ?? message.From.Mailboxes.First()).Address;
+            if (budget is not null)
+                await budget.ReserveAsync(sender, SharedMailBudget.CountRecipients(message), account, timeout.Token);
             sending = true;
             await client.SendAsync(message, timeout.Token);
             // SMTP has accepted responsibility. QUIT/logging failures must never trigger another Send.
             try { await client.DisconnectAsync(true, timeout.Token); } catch { /* Accepted already. */ }
             return new(MailOutcome.Accepted);
+        }
+        catch (MailBudgetDeferredException ex)
+        {
+            return new(MailOutcome.TemporaryFailure, ex.Message, RetryAt: ex.RetryAt);
         }
         catch (MailKit.Security.AuthenticationException ex)
         {
@@ -39,8 +48,19 @@ public sealed class SmtpQueueTransport(EmailSettings settings) : IQueueMailTrans
             int code = (int)ex.StatusCode;
             if (code is 530 or 534 or 535 or 538) return new(MailOutcome.ConfigurationFailure, ex.Message, code);
             if (code is >= 400 and < 500)
-                return new(MailOutcome.TemporaryFailure, ex.Message, code,
-                    ex.Message.Contains("quota", StringComparison.OrdinalIgnoreCase));
+            {
+                bool quota = SharedMailBudget.IsQuotaError(ex);
+                if (quota && budget is not null && sender is not null)
+                {
+                    try { await budget.PauseAsync(sender, timeout.Token); }
+                    catch (Exception pauseError) when (pauseError is MySqlConnector.MySqlException or OperationCanceledException)
+                    {
+                        return new(MailOutcome.TemporaryFailure,
+                            "SMTP-quotum bereikt; de gedeelde verzendpauze kon niet worden opgeslagen.", code, Quota: true);
+                    }
+                }
+                return new(MailOutcome.TemporaryFailure, ex.Message, code, quota);
+            }
             if(ex.ErrorCode==SmtpErrorCode.SenderNotAccepted)
                 return new(MailOutcome.ConfigurationFailure,"SMTP-afzender geweigerd; controleer de afzenderconfiguratie.",code);
             return new(code is >= 500 and < 600 ? MailOutcome.PermanentFailure : MailOutcome.Uncertain, ex.Message, code);
