@@ -121,7 +121,7 @@ public sealed class AccountRegistration(MySqlDataSource source, IConfiguration c
                 return Results.LocalRedirect("/account/registreren?status=ongeldig");
 
             var result = await accounts.RequestAsync(first, last, email, context.RequestAborted);
-            var status = result switch { RegistrationRequestResult.Sent => "ontvangen", RegistrationRequestResult.MailFailed => "mailfout", _ => "nietbeschikbaar" };
+            var status = result == RegistrationRequestResult.MailFailed ? "mailfout" : "ontvangen";
             return Results.LocalRedirect("/account/registreren?status=" + status);
         }).RequireRateLimiting("login");
 

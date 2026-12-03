@@ -115,6 +115,48 @@ public partial class LoginTests
     }
 
     [DatabaseFact]
+    public async Task RegistrationPageDoesNotDiscloseWhetherAnEligibleAddressExists()
+    {
+        var (_, directory) = await RegistrationService();
+        using var host = factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) =>
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AccountRegistration:Enabled"] = "true",
+                ["AccountRegistration:Origin"] = "https://localhost",
+                ["Mijn:IsTestEnvironment"] = "true",
+                ["EnrollmentMail:PickupDirectory"] = directory
+            })));
+        using var browser = host.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            BaseAddress = new Uri("https://localhost")
+        });
+        try
+        {
+            var page = await browser.GetStringAsync("/account/registreren");
+            var token = System.Net.WebUtility.HtmlDecode(Regex.Match(page,
+                "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
+            foreach (var email in new[] { "koor@example.invalid", "inactive@example.invalid", "new@example.invalid" })
+            {
+                using var response = await browser.PostAsync("/account/registratie-aanvragen",
+                    new FormUrlEncodedContent(new Dictionary<string, string>
+                    {
+                        ["first"] = "Nieuw",
+                        ["last"] = "Account",
+                        ["email"] = email,
+                        ["__RequestVerificationToken"] = token
+                    }));
+                Assert.Equal("/account/registreren?status=ontvangen", response.Headers.Location?.OriginalString);
+            }
+            Assert.Single(Directory.GetFiles(directory, "*.eml"));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [DatabaseFact]
     public async Task RegistrationPageShowsAFailureWhenTheMailCannotBeSubmitted()
     {
         var (_,directory)=await RegistrationService();
