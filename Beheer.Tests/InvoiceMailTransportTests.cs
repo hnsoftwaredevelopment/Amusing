@@ -13,9 +13,11 @@ namespace Beheer.Tests;
 public class InvoiceMailTransportTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InvoiceUsesSmtpAndReportsRejection(bool reject)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task DirectMailUsesSmtpAndReportsRejection(bool reject, bool account)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         using var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -53,9 +55,17 @@ public class InvoiceMailTransportTests
         var service = new MailingService(new GenericDataService(new ConfigurationBuilder().Build()),
             new EmailSettings { SmtpHost = "127.0.0.1", SmtpPort = port, SenderAddress = "sender@example.invalid", SenderName = "Amusing", SmtpUser = "test", SmtpPass = "test" },
             new FieldMappingService(), new MailingLogger(NullLogger<MailingLogger>.Instance));
-        var error = await service.SendInvoiceAsync("recipient@example.invalid", "Kopie factuur 2027", "<p>Groepsgrootte: € 45,87</p>").WaitAsync(timeout.Token);
+        const string recipient = "recipient@example.invalid";
+        const string subject = "Kopie factuur 2027";
+        const string html = "<p>Groepsgrootte: € 45,87</p>";
+        if (account && reject)
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.SendSingleAsync(recipient, subject, html).WaitAsync(timeout.Token));
+        else if (account)
+            await service.SendSingleAsync(recipient, subject, html).WaitAsync(timeout.Token);
+        else
+            Assert.Equal(reject, await service.SendInvoiceAsync(recipient, subject, html).WaitAsync(timeout.Token) is not null);
+
         await receive.WaitAsync(timeout.Token);
-        Assert.Equal(reject, error is not null);
         using var content = new MemoryStream(Encoding.UTF8.GetBytes(body.ToString()));
         var message = MimeMessage.Load(content);
         Assert.Equal("recipient@example.invalid", Assert.Single(message.To.Mailboxes).Address);

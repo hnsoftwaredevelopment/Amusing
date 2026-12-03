@@ -59,11 +59,42 @@ public class SmtpQueueTransportTests
         var result=await new SmtpQueueTransport(settings).SendAsync(stream.ToArray(),CancellationToken.None);
         Assert.Equal(expected,result.Outcome);
     }
+    [Fact]
+    public async Task BudgetDatabaseOutageDefersMailBeforeSmtpSubmission()
+    {
+        await using var smtp = new LocalSmtp("250 Accepted");
+        using var offline = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        offline.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        var port = ((IPEndPoint)offline.LocalEndPoint!).Port;
+        var config = new Microsoft.Extensions.Configuration.ConfigurationManager();
+        config["MailBudget:Enabled"] = "true";
+        config["ConnectionStrings:MailBudget"] = $"Server=127.0.0.1;Port={port};Connection Timeout=2";
+
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse("sender@example.invalid"));
+        message.To.Add(MailboxAddress.Parse("recipient@example.invalid"));
+        message.Body = new TextPart("plain") { Text = "Local test" };
+        using var mime = new MemoryStream();
+        await message.WriteToAsync(mime);
+
+        var settings = new EmailSettings { SmtpHost = "127.0.0.1", SmtpPort = smtp.Port, EnableSsl = false };
+        var transport = new SmtpQueueTransport(settings, new Amusing.Mail.SharedMailBudget(config));
+        var result = await transport.SendAsync(mime.ToArray(), CancellationToken.None);
+
+        Assert.Equal(MailOutcome.TemporaryFailure, result.Outcome);
+        Assert.False(smtp.SubmissionStarted);
+        var now = DateTime.UtcNow;
+        var decision = MailRetryPolicy.Decide(result, now, now, 1);
+        Assert.Equal(QueueState.Waiting, decision.State);
+        Assert.False(decision.BlockQueue);
+    }
+
     private sealed class LocalSmtp:IAsyncDisposable
     {
         private readonly TcpListener _listener=new(IPAddress.Loopback,0);
         private readonly Task _task;
         private readonly X509Certificate2? _certificate;
+        public bool SubmissionStarted { get; private set; }
         public int Port=>( (IPEndPoint)_listener.LocalEndpoint).Port;
         public LocalSmtp(string finalReply,string stage="DATA")
         {
@@ -108,6 +139,7 @@ public class SmtpQueueTransportTests
                     return;
                 }
                 if(stage!="DATA"&&line.StartsWith(stage)){await writer.WriteLineAsync(finalReply);return;}
+                if (line.StartsWith("MAIL")) SubmissionStarted = true;
                 if(line.StartsWith("EHLO")){await writer.WriteLineAsync("250-localhost");await writer.WriteLineAsync("250-AUTH PLAIN");await writer.WriteLineAsync("250 SIZE 1000000");}
                 else if(line.StartsWith("MAIL")||line.StartsWith("RCPT"))await writer.WriteLineAsync("250 OK");
                 else if(line=="DATA"){await writer.WriteLineAsync("354 Continue");data=true;}

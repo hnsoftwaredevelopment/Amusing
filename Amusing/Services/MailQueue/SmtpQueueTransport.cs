@@ -25,7 +25,13 @@ public sealed class SmtpQueueTransport(EmailSettings settings, SharedMailBudget?
                 await client.AuthenticateAsync(settings.SmtpUser, settings.SmtpPass, timeout.Token);
             sender = (message.Sender ?? message.From.Mailboxes.First()).Address;
             if (budget is not null)
-                await budget.ReserveAsync(sender, SharedMailBudget.CountRecipients(message), account, timeout.Token);
+            {
+                try { await budget.ReserveAsync(sender, SharedMailBudget.CountRecipients(message), account, timeout.Token); }
+                catch (MySqlConnector.MySqlException)
+                {
+                    return new(MailOutcome.TemporaryFailure, "Verzendbudget tijdelijk niet beschikbaar; opnieuw proberen.");
+                }
+            }
             sending = true;
             await client.SendAsync(message, timeout.Token);
             // SMTP has accepted responsibility. QUIT/logging failures must never trigger another Send.

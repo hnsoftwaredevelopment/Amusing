@@ -413,7 +413,8 @@ public class MailingService : IParticipationInvoiceSender
         message.Subject = subject;
         message.Body = new MimeKit.TextPart("html") { Text = body };
 
-        await SendMimeMessageAsync(message, account: true);
+        if (await SendMimeMessageAsync(message, account: true) is not null)
+            throw new InvalidOperationException("De accountmail kon niet worden verzonden.");
     }
 
     public Task<string?> SendInvoiceAsync(string recipient, string subject, string html)
