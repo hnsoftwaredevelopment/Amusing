@@ -34,8 +34,7 @@ public sealed record PlanningExportSection(string Title, string TableName, IRead
 public static class RegistrationPlanningExport
 {
     public static readonly IReadOnlyList<string> Headers = Array.AsReadOnly(new[] { "Aandachtspunt", "Datum", "Naam", "Stad", "Podium", "Zangers", "Genre", "Betaald", "Bevestigd", "AcapellaBattle", "Binnen", "Buiten", "Contactpersoon", "Mailadres", "Telefoonnr", "Dirigent", "Eigenlijke naam", "Bijzonderheden" });
-    private static string Clean(string name) => Regex.Replace(name.Trim(), @"\s+", " ").Normalize(NormalizationForm.FormC);
-    private static IEnumerable<string> Names(PlanningRegistration row) => row.Conductors.Select(Clean).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+    private static IEnumerable<string> Names(PlanningRegistration row) => row.Conductors.Select(PlanningWarnings.NormalizeName).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
     public static IReadOnlyList<PlanningExportSection> Prepare(IReadOnlyList<PlanningRegistration> registrations)
     {
         var ordered = registrations.OrderBy(r => r.RegisteredAt ?? DateTime.MaxValue).ThenBy(r => r.GroupId).ToArray();
