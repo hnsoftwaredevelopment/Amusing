@@ -44,7 +44,8 @@ public sealed class PlanningWarningWorker(MySqlDataSource source, IConfiguration
             id = reader.GetUInt64(0);
             festival = reader.GetUInt32(1);
             group = reader.GetUInt32(2);
-            eventNames = new(JsonSerializer.Deserialize<string[]>(reader.GetString(3)) ?? [], StringComparer.OrdinalIgnoreCase);
+            var capturedNames = JsonSerializer.Deserialize<string[]>(reader.GetString(3)) ?? [];
+            eventNames = new(capturedNames.Select(PlanningWarnings.NormalizeName), StringComparer.OrdinalIgnoreCase);
         }
 
         var participants = new List<Participant>();

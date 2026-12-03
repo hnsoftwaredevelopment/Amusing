@@ -13,7 +13,7 @@ ALTER TABLE mijn_inschrijfmail
     ADD UNIQUE INDEX uq_inschrijfmail (festival_id, zanggroep_id, soort, ontvanger, gebeurtenis_id);
 
 DELIMITER //
-CREATE PROCEDURE IF NOT EXISTS mijn_planningswaarschuwing_event_vastleggen(
+CREATE OR REPLACE PROCEDURE mijn_planningswaarschuwing_event_vastleggen(
     IN editie INT UNSIGNED, IN groep INT UNSIGNED, IN persoon INT UNSIGNED)
 BEGIN
     INSERT INTO mijn_planningswaarschuwing_event(festival_id,zanggroep_id,namen)
@@ -33,7 +33,7 @@ BEGIN
               AND r.rol IN ('dirigent','muzikant')
         ) candidate
         WHERE candidate.naam<>''
-        GROUP BY BINARY LOWER(candidate.naam)
+        GROUP BY CONVERT(candidate.naam USING utf8mb4) COLLATE uca1400_as_ci
         HAVING COUNT(DISTINCT candidate.zanggroep_id)>2
            AND SUM(candidate.zanggroep_id=groep AND (persoon IS NULL OR candidate.persoon_id=persoon))>0
     ) eligible
@@ -56,7 +56,7 @@ BEGIN
         CALL mijn_planningswaarschuwing_event_vastleggen(NEW.festival_id,NEW.zanggroep_id,NULL);
     END IF;
 END//
-CREATE PROCEDURE IF NOT EXISTS mijn_planningswaarschuwing_rol_toegevoegd(IN groep INT, IN persoon INT UNSIGNED, IN nieuwe_rol VARCHAR(30))
+CREATE OR REPLACE PROCEDURE mijn_planningswaarschuwing_rol_toegevoegd(IN groep INT, IN persoon INT UNSIGNED, IN nieuwe_rol VARCHAR(30))
 BEGIN
     IF nieuwe_rol IN ('dirigent','muzikant') AND NOT EXISTS (
         SELECT 1 FROM ah_personen_rollen r
@@ -64,8 +64,8 @@ BEGIN
         JOIN ah_personen added_person ON added_person.persoon_id=persoon AND added_person.actief=1
         WHERE r.zanggroep_id=groep AND r.rol IN ('dirigent','muzikant')
           AND (r.persoon_id<>persoon OR r.rol<>nieuwe_rol)
-          AND BINARY LOWER(REGEXP_REPLACE(TRIM(CONCAT_WS(' ',existing_person.voornaam,existing_person.tussenvoegsel,existing_person.achternaam)),'[[:space:]]+',' '))
-             = BINARY LOWER(REGEXP_REPLACE(TRIM(CONCAT_WS(' ',added_person.voornaam,added_person.tussenvoegsel,added_person.achternaam)),'[[:space:]]+',' '))
+          AND CONVERT(TRIM(REGEXP_REPLACE(CONCAT_WS(' ',existing_person.voornaam,existing_person.tussenvoegsel,existing_person.achternaam),'[[:space:]]+',' ')) USING utf8mb4) COLLATE uca1400_as_ci
+             = CONVERT(TRIM(REGEXP_REPLACE(CONCAT_WS(' ',added_person.voornaam,added_person.tussenvoegsel,added_person.achternaam),'[[:space:]]+',' ')) USING utf8mb4) COLLATE uca1400_as_ci
     ) THEN
         BEGIN
             DECLARE klaar BOOLEAN DEFAULT FALSE;
