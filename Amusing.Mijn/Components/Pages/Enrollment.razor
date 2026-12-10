@@ -100,14 +100,13 @@ else
      <DataAnnotationsValidator/>
      @if(view.CanSubmit || view.CanEdit)
      {
-      @if (language == "nl") { <ValidationSummary /> }
-      @if (invalidForm && language != "nl") { <p class="error" role="alert">@T("ControleerDeIngevuldeGegevens")</p> }
+      <ValidationSummary />
       <input type="hidden" name="Input.FestivalId" value="@Input.FestivalId"/>
       <input type="hidden" name="Input.Version" value="@Input.Version"/>
       <label for="headcount">@T("AantalDeelnemers2")</label>
       <InputNumber id="headcount" @bind-Value="Input.Headcount" min="1" max="@int.MaxValue"/>
       <small>@T("IedereenDieOptreedtInclusiefDirigentEnMuzikanten")</small>
-      @if (language == "nl") { <ValidationMessage For="()=>Input.Headcount"/> }
+      <ValidationMessage For="()=>Input.Headcount"/>
       @if(view.Registration?.ForcedStage == true)
       {
        <p>@UiText.Format("ToegewezenPodiumtype",language,Input.PodiumType)</p>
@@ -178,7 +177,6 @@ else
  private string? message;
  private bool success;
  private bool showCompletion;
- private bool invalidForm;
  private ParticipationNote? note;
  private uint Actor=>uint.Parse(Context.HttpContext!.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
  private uint Group=>Id>0&&Id<=uint.MaxValue?(uint)Id:0;
@@ -210,8 +208,7 @@ else
  }
  private async Task RegisterAsync(EditContext editContext)
  {
-  invalidForm = !editContext.Validate();
-  if (invalidForm) return;
+  if (!ValidationText.Validate(editContext, language)) return;
   var edit=!string.IsNullOrEmpty(Input!.Version) && view?.Registration?.Cancelled != true;
   Input.Review = view?.Registration?.Review == true;
   var ct=Context.HttpContext!.RequestAborted;

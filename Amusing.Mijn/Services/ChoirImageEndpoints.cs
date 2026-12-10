@@ -13,7 +13,7 @@ public static class ChoirImageEndpoints
             var image=state is null?null:ChoirImageProcessor.ReadLegacy(state.Stored);
             return image is null?Results.NotFound():Results.File(image.Bytes,image.ContentType);
         }).RequireAuthorization();
-        app.MapPost("/koor/{id:long}/afbeelding/{kind}",async (long id,string kind,HttpContext context,ChoirImagesStore store,IAntiforgery antiforgery)=>
+        app.MapPost("/koor/{id:long}/afbeelding/{kind}",async (long id,string kind,HttpContext context,ChoirImagesStore store,IAntiforgery antiforgery,SiteLanguage siteLanguage)=>
         {
             var ct=context.RequestAborted;
             if(id<=0 || id>uint.MaxValue || !ChoirImageProcessor.IsKind(kind)) return Results.NotFound();
@@ -26,15 +26,16 @@ public static class ChoirImageEndpoints
             byte[]? replacement=null;
             if(form["operation"]!="remove")
             {
+                var language=await siteLanguage.GetAsync();
                 var file=form.Files.GetFile("image");
                 if(file is null || file.Length==0) return Redirect(id,"invalid");
-                if(file.Length>ChoirImageProcessor.Limit(kind)) return Redirect(id,"size",ChoirImageProcessor.SizeMessage(file.Length,kind));
+                if(file.Length>ChoirImageProcessor.Limit(kind)) return Redirect(id,"size",ChoirImageProcessor.SizeMessage(file.Length,kind,language));
                 if(!await ProcessingSlots.WaitAsync(0,ct)) return Redirect(id,"busy");
                 try
                 {
                     await using var input=file.OpenReadStream();using var buffer=new MemoryStream();
                     await input.CopyToAsync(buffer,ct);
-                    replacement=ChoirImageProcessor.Prepare(buffer.ToArray(),kind).Bytes;
+                    replacement=ChoirImageProcessor.Prepare(buffer.ToArray(),kind,language).Bytes;
                 }
                 catch(InvalidDataException error){return Redirect(id,"invalid",error.Data["UserMessage"] as string);}
                 finally {ProcessingSlots.Release();}

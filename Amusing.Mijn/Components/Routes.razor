@@ -1,9 +1,16 @@
+@inject Amusing.Mijn.Services.SiteLanguage SiteLanguage
 @using Microsoft.AspNetCore.Components.Authorization
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <NotAuthorized><h1>Inloggen nodig</h1><p><a href="/account/login">Log in om je koren te bekijken.</a></p></NotAuthorized>
+            <NotAuthorized><h1>@T("LoginRequired")</h1><p><a href="/account/login">@T("LoginToSeeChoirs")</a></p></NotAuthorized>
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    private string language = "nl";
+    private string T(string key) => Amusing.Mijn.Services.UiText.Get(key, language);
+    protected override async Task OnParametersSetAsync() => language = await SiteLanguage.GetAsync();
+}

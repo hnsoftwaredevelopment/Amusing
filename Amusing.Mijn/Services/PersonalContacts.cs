@@ -6,11 +6,11 @@ namespace Amusing.Mijn.Services;
 
 public sealed class PersonalContactInput : IValidatableObject
 {
-    [Required, StringLength(40)] public string FirstName { get; set; } = "";
-    [StringLength(20)] public string? Prefix { get; set; }
-    [Required, StringLength(50)] public string LastName { get; set; } = "";
-    [StringLength(15)] public string? Phone { get; set; }
-    [StringLength(15)] public string? Mobile { get; set; }
+    [Required(ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredFirstName)), StringLength(40, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string FirstName { get; set; } = "";
+    [StringLength(20, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string? Prefix { get; set; }
+    [Required(ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredLastName)), StringLength(50, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string LastName { get; set; } = "";
+    [StringLength(15, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string? Phone { get; set; }
+    [StringLength(15, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string? Mobile { get; set; }
     public string Email { get; set; } = "";
 
     public static bool PhoneValid(string value) =>
@@ -19,9 +19,9 @@ public sealed class PersonalContactInput : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         if (!string.IsNullOrWhiteSpace(Phone) && !PhoneValid(Phone))
-            yield return new("Vul een geldig vast telefoonnummer in.", [nameof(Phone)]);
+            yield return new(ValidationText.InvalidLandline, [nameof(Phone)]);
         if (!string.IsNullOrWhiteSpace(Mobile) && !PhoneValid(Mobile))
-            yield return new("Vul een geldig mobiel nummer in.", [nameof(Mobile)]);
+            yield return new(ValidationText.InvalidMobile, [nameof(Mobile)]);
     }
 }
 

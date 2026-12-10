@@ -3,7 +3,7 @@
 @using Amusing.Mijn.Services
 @using System.Security.Claims
 @inject ChoirProfiles Profiles
-@inject ChoirAccounts Accounts
+@inject SiteLanguage SiteLanguage
 
 @inject IHttpContextAccessor Context
 <PageTitle>@T("Koorprofiel") — Mijn Amusing</PageTitle>
@@ -27,7 +27,7 @@ else
     @if (message is not null) { <p role="status" class="@(saved ? "success" : "error")">@message</p> }
     @if (profile.CanEdit && Input is not null)
     {
-        <EditForm Model="Input" FormName="choir-profile" data-choir-profile="" OnValidSubmit="SaveAsync" class="profile-card">
+        <EditForm Model="Input" FormName="choir-profile" data-choir-profile="" OnSubmit="SaveAsync" class="profile-card">
             <DataAnnotationsValidator /><ValidationSummary />
             <input type="hidden" name="Input.Version" value="@Input.Version" />
             <div class="form-grid">
@@ -53,7 +53,7 @@ else
         <dl class="profile-card">
             <dt>@T("Standplaats2")</dt><dd>@profile.City</dd>
             <dt>@T("Land2")</dt><dd>@(countries.FirstOrDefault(x=>string.Equals(x.Id,profile.Country,StringComparison.OrdinalIgnoreCase))?.Name ?? profile.Country)</dd>
-            <dt>Genre</dt><dd>@(genres.FirstOrDefault(x=>x.Id==profile.GenreId.ToString())?.Name)</dd>
+            <dt>@T("Genre")</dt><dd>@(genres.FirstOrDefault(x=>x.Id==profile.GenreId.ToString())?.Name)</dd>
             <dt>Website</dt><dd>@profile.Website</dd>
             <dt>@T("EmailadresKoor")</dt><dd>@profile.Email</dd>
             <dt>@T("InformatieOverJeKoorVoorOpDe")</dt><dd class="description">@ChoirDescription.ToPlainText(profile.Description)</dd>
@@ -82,14 +82,16 @@ else
     protected override async Task OnParametersSetAsync()
     {
         var ct=Context.HttpContext!.RequestAborted;
-        if (!Context.HttpContext.User.IsAdministrator()) language = await Accounts.LanguageAsync(Actor, ct);
+        language = await SiteLanguage.GetAsync();
         profile=await Profiles.GetAsync(Actor,GroupId,ct);
         if(profile is null) return;
-        countries=await Profiles.OptionsAsync(true,ct); genres=await Profiles.OptionsAsync(false,ct);
+        countries=await Profiles.OptionsAsync(true,language,ct); genres=await Profiles.OptionsAsync(false,language,ct);
         Input ??= ChoirProfileInput.From(profile);
     }
-    private async Task SaveAsync()
+    private async Task SaveAsync(EditContext editContext)
     {
+        message = null;
+        if (!ValidationText.Validate(editContext, language)) return;
         var result=await Profiles.SaveAsync(Actor,GroupId,Input!,Context.HttpContext!.RequestAborted);
         saved=result==ProfileSaveResult.Saved;
         message=result switch

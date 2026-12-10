@@ -843,4 +843,63 @@
   <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>A payment has been recorded for this entry. Contact the festival organisers to register your choir again.</value></data>
   <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Choir registered again</value></data>
   <data name="ContactgegevensWijzigen" xml:space="preserve"><value>Edit contact details</value></data>
+  <data name="RequiredChoirName" xml:space="preserve"><value>Enter the choir name.</value></data>
+  <data name="RequiredChoirCity" xml:space="preserve"><value>Enter the town or city.</value></data>
+  <data name="RequiredChoirCountry" xml:space="preserve"><value>Select a country.</value></data>
+  <data name="RequiredChoirGenre" xml:space="preserve"><value>Select a genre.</value></data>
+  <data name="RequiredFirstName" xml:space="preserve"><value>Enter your first name.</value></data>
+  <data name="RequiredLastName" xml:space="preserve"><value>Enter your last name.</value></data>
+  <data name="InvalidHeadcount" xml:space="preserve"><value>Enter a positive number of participants.</value></data>
+  <data name="RequiredStageType" xml:space="preserve"><value>Select a stage type.</value></data>
+  <data name="RequiredStagePreference" xml:space="preserve"><value>Select an indoor and outdoor preference.</value></data>
+  <data name="ValidationLength" xml:space="preserve"><value>Use no more than {1} characters.</value></data>
+  <data name="InvalidChoirEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="InvalidChoirWebsite" xml:space="preserve"><value>Enter a full web address starting with https:// or http://.</value></data>
+  <data name="InvalidChoirIban" xml:space="preserve"><value>Enter a valid IBAN or leave this field empty.</value></data>
+  <data name="InvalidLandline" xml:space="preserve"><value>Enter a valid landline number.</value></data>
+  <data name="InvalidMobile" xml:space="preserve"><value>Enter a valid mobile number.</value></data>
+  <data name="ImageEmpty" xml:space="preserve"><value>Choose an image file that is not empty.</value></data>
+  <data name="ImageUnreadable" xml:space="preserve"><value>This file cannot be read as a still PNG, JPEG or WebP image. Choose a different file or export the image again.</value></data>
+  <data name="ImageInvalidDimensions" xml:space="preserve"><value>The image dimensions are invalid.</value></data>
+  <data name="ImageCorrupt" xml:space="preserve"><value>The image could not be read in full and may be damaged. Export it again as PNG, JPEG or WebP.</value></data>
+  <data name="ImageOutputTooLarge" xml:space="preserve"><value>The image is still too large after processing (12 MiB maximum). Reduce its size or choose a simpler file.</value></data>
+  <data name="ImageTooManyPixels" xml:space="preserve"><value>This image has {0:N0} pixels ({1} × {2}). The maximum is 25,000,000 pixels in total. Resize it to, for example, {3} × {4} pixels and try again.</value></data>
+  <data name="ImageSideTooLong" xml:space="preserve"><value>One side of this image is too long ({0} × {1} pixels). Each side can be at most 12,000 pixels. Resize the image and try again.</value></data>
+  <data name="ImageFileTooLarge" xml:space="preserve"><value>The file is {0:N0} bytes ({1:N2} MB; {2:N2} MiB). The limit for {3} is {4:N0} bytes ({5} MiB). Reduce the file size and try again.</value></data>
+  <data name="ImageKindLogo" xml:space="preserve"><value>a logo</value></data>
+  <data name="ImageKindPhoto" xml:space="preserve"><value>a choir photo</value></data>
+  <data name="ActivateAccount" xml:space="preserve"><value>Activate account</value></data>
+  <data name="ActivationLinkInvalid" xml:space="preserve"><value>This link is invalid, has expired or has already been used.</value></data>
+  <data name="RequestNewActivationLink" xml:space="preserve"><value>Request a new activation link</value></data>
+  <data name="ChooseActivationPassword" xml:space="preserve"><value>Choose a password with at least 12 characters.</value></data>
+  <data name="InvalidActivationPassword" xml:space="preserve"><value>Choose a valid password and enter it the same way in both fields.</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Repeat password</value></data>
+  <data name="RegisterAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="RegistrationUnavailable" xml:space="preserve"><value>Registration is currently unavailable.</value></data>
+  <data name="ActivationLinkReceipt" xml:space="preserve"><value>If this email address is eligible, you will receive an activation link. Check your junk mail too. The link is valid for 24 hours.</value></data>
+  <data name="InvalidRegistrationDetails" xml:space="preserve"><value>Check your name and email address.</value></data>
+  <data name="ActivationMailFailed" xml:space="preserve"><value>The activation link could not be sent. Try again later or contact the organisers.</value></data>
+  <data name="SendActivationLink" xml:space="preserve"><value>Send an activation link</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="UnexpectedErrorHelp" xml:space="preserve"><value>Try again later. If the problem persists, contact the organisers.</value></data>
+  <data name="BackToMijn" xml:space="preserve"><value>Back to My Amusing</value></data>
+  <data name="PageNotFound" xml:space="preserve"><value>Page not found</value></data>
+  <data name="PageDoesNotExist" xml:space="preserve"><value>This page doesn’t exist.</value></data>
+  <data name="NewChoir" xml:space="preserve"><value>New choir</value></data>
+  <data name="CreateNewChoir" xml:space="preserve"><value>Create a new choir</value></data>
+  <data name="ChoirAccountRequired" xml:space="preserve"><value>Sign in with a choir account to create a choir.</value></data>
+  <data name="ExistingChoirHelp" xml:space="preserve"><value>Does your choir already exist? Ask its first or second contact for an invitation.</value></data>
+  <data name="CreateChoir" xml:space="preserve"><value>Create choir</value></data>
+  <data name="RetryChoirCreation" xml:space="preserve"><value>Try again in a few seconds.</value></data>
+  <data name="ChoirAccountInactive" xml:space="preserve"><value>Your account is inactive.</value></data>
+  <data name="InvalidCountryOrGenre" xml:space="preserve"><value>Select a valid country and genre.</value></data>
+  <data name="DuplicateChoir" xml:space="preserve"><value>A choir with this name and location already exists. Ask its first or second contact for an invitation or contact the organisers.</value></data>
+  <data name="LoginRequired" xml:space="preserve"><value>Sign-in required</value></data>
+  <data name="LoginToSeeChoirs" xml:space="preserve"><value>Sign in to view your choirs.</value></data>
+  <data name="FooterSinging" xml:space="preserve"><value>Singing together in Hengelo</value></data>
+  <data name="LeaveSupport" xml:space="preserve"><value>Exit support mode or switch choir</value></data>
+  <data name="TerugNaarInloggen" xml:space="preserve"><value>Back to sign-in</value></data>
+  <data name="SupportLoginHelp" xml:space="preserve"><value>Use your Amusing Beheer username and password.</value></data>
+  <data name="SupportLoginFailed" xml:space="preserve"><value>Sign-in failed. Check your username and password.</value></data>
+  <data name="ChoirMemberLogin" xml:space="preserve"><value>Sign in as a choir member</value></data>
 </root>

@@ -1,28 +1,32 @@
 @page "/account/registreren"
 @inject IConfiguration Configuration
-<PageTitle>Account aanmaken — Mijn Amusing</PageTitle>
-<h1>Account aanmaken</h1>
+@inject Amusing.Mijn.Services.SiteLanguage SiteLanguage
+<PageTitle>@T("RegisterAccount") — Mijn Amusing</PageTitle>
+<h1>@T("RegisterAccount")</h1>
 @if (!Configuration.GetValue<bool>("AccountRegistration:Enabled"))
 {
-    <p>Registreren is momenteel niet beschikbaar.</p>
+    <p>@T("RegistrationUnavailable")</p>
 }
 else if (Status == "ontvangen")
 {
-    <p role="status">Als dit e-mailadres in aanmerking komt, ontvang je een activatielink. Controleer ook je ongewenste mail. De link is 24 uur geldig.</p>
+    <p role="status">@T("ActivationLinkReceipt")</p>
 }
 else
 {
-    @if (Status == "ongeldig") { <p role="alert">Controleer je naam en e-mailadres.</p> }
-    @if (Status == "mailfout") { <p role="alert">De activatielink kon niet worden verstuurd. Probeer het later opnieuw of neem contact op met de organisatie.</p> }
+    @if (Status == "ongeldig") { <p role="alert">@T("InvalidRegistrationDetails")</p> }
+    @if (Status == "mailfout") { <p role="alert">@T("ActivationMailFailed")</p> }
     <form method="post" action="/account/registratie-aanvragen" data-enhance="false" class="profile-card">
         <AntiforgeryToken />
-        <label for="first">Voornaam</label><input id="first" name="first" maxlength="40" autocomplete="given-name" required />
-        <label for="last">Achternaam</label><input id="last" name="last" maxlength="50" autocomplete="family-name" required />
-        <label for="email">E-mailadres</label><input id="email" name="email" type="email" maxlength="80" autocomplete="email" required />
-        <button>Stuur een activatielink</button>
+        <label for="first">@T("Voornaam")</label><input id="first" name="first" maxlength="40" autocomplete="given-name" required />
+        <label for="last">@T("Achternaam")</label><input id="last" name="last" maxlength="50" autocomplete="family-name" required />
+        <label for="email">@T("Emailadres")</label><input id="email" name="email" type="email" maxlength="80" autocomplete="email" required />
+        <button>@T("SendActivationLink")</button>
     </form>
 }
-<p><a href="/account/login">Terug naar inloggen</a></p>
+<p><a href="/account/login">@T("TerugNaarInloggen")</a></p>
 @code {
+    private string language = "nl";
+    private string T(string key) => Amusing.Mijn.Services.UiText.Get(key, language);
+    protected override async Task OnParametersSetAsync() => language = await SiteLanguage.GetAsync();
     [SupplyParameterFromQuery] public string? Status { get; set; }
 }

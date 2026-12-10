@@ -8,34 +8,32 @@ public static class ChoirImageProcessor
     public const int PhotoLimit=16*1024*1024, LogoLimit=8*1024*1024;
     public static bool IsKind(string kind)=>kind is "foto" or "logo";
     public static int Limit(string kind)=>kind=="logo"?LogoLimit:PhotoLimit;
-    public static string SizeMessage(long bytes,string kind)
+    public static string SizeMessage(long bytes,string kind,string language="nl")
     {
-        var culture=System.Globalization.CultureInfo.GetCultureInfo("nl-NL");
-        return string.Format(culture,"Het bestand is {0:N0} bytes ({1:N2} MB; {2:N2} MiB). Voor {3} is maximaal {4:N0} bytes ({5} MiB) toegestaan. Verklein het bestand en probeer opnieuw.",bytes,bytes/1_000_000d,bytes/1048576d,kind=="logo"?"een logo":"een koorfoto",Limit(kind),kind=="logo"?8:16);
+        return UiText.Format("ImageFileTooLarge",language,bytes,bytes/1_000_000d,bytes/1048576d,UiText.Get(kind=="logo"?"ImageKindLogo":"ImageKindPhoto",language),Limit(kind),kind=="logo"?8:16);
     }
     private static InvalidDataException Invalid(string message)
     {
         var error=new InvalidDataException(message);error.Data["UserMessage"]=message;return error;
     }
-    public static ChoirImageData Prepare(byte[] bytes,string kind)
+    public static ChoirImageData Prepare(byte[] bytes,string kind,string language="nl")
     {
-        if(!IsKind(kind) || bytes.Length==0) throw Invalid("Kies een niet-leeg afbeeldingsbestand.");
-        if(bytes.Length>Limit(kind)) throw Invalid(SizeMessage(bytes.Length,kind));
+        if(!IsKind(kind) || bytes.Length==0) throw Invalid(UiText.Get("ImageEmpty",language));
+        if(bytes.Length>Limit(kind)) throw Invalid(SizeMessage(bytes.Length,kind,language));
         using var data=SKData.CreateCopy(bytes);
         using var codec=SKCodec.Create(data);
-        if(codec is null || codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Webp) || codec.FrameCount>1) throw Invalid("Dit bestand is niet leesbaar als stilstaande PNG-, JPEG- of WebP-afbeelding. Kies een ander bestand of exporteer de afbeelding opnieuw.");
+        if(codec is null || codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Webp) || codec.FrameCount>1) throw Invalid(UiText.Get("ImageUnreadable",language));
         int w=codec.Info.Width,h=codec.Info.Height;
-        if(w<=0 || h<=0) throw Invalid("De afmetingen van de afbeelding zijn ongeldig.");
+        if(w<=0 || h<=0) throw Invalid(UiText.Get("ImageInvalidDimensions",language));
         if((long)w*h>25_000_000)
         {
-            var culture=System.Globalization.CultureInfo.GetCultureInfo("nl-NL");
             double scale=Math.Min(Math.Sqrt(25_000_000d/((long)w*h)),12000d/Math.Max(w,h));
             int suggestedW=Math.Max(1,(int)(w*scale)),suggestedH=Math.Max(1,(int)(h*scale));
-            throw Invalid(string.Format(culture,"Deze afbeelding bevat {0:N0} pixels: {1} breed × {2} hoog. Dat is meer dan de toegestane 25.000.000 pixels in totaal. Verklein de foto bijvoorbeeld naar {3} × {4} pixels en probeer opnieuw.",(long)w*h,w,h,suggestedW,suggestedH));
+            throw Invalid(UiText.Format("ImageTooManyPixels",language,(long)w*h,w,h,suggestedW,suggestedH));
         }
-        if(w>12000 || h>12000) throw Invalid($"Een zijde van deze afbeelding is te lang ({w} × {h} pixels). Elke zijde mag maximaal 12000 pixels zijn. Verklein de afmetingen en probeer opnieuw.");
+        if(w>12000 || h>12000) throw Invalid(UiText.Format("ImageSideTooLong",language,w,h));
         using var bitmap=new SKBitmap(new SKImageInfo(w,h,SKColorType.Rgba8888,SKAlphaType.Premul));
-        if(codec.GetPixels(bitmap.Info,bitmap.GetPixels())!=SKCodecResult.Success) throw Invalid("De afbeelding kon niet volledig worden gelezen en is mogelijk beschadigd. Exporteer haar opnieuw als PNG, JPEG of WebP.");
+        if(codec.GetPixels(bitmap.Info,bitmap.GetPixels())!=SKCodecResult.Success) throw Invalid(UiText.Get("ImageCorrupt",language));
         bool swapped=codec.EncodedOrigin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
         int orientedW=swapped?h:w,orientedH=swapped?w:h,max=kind=="logo"?1024:2560;
         double ratio=Math.Min(1,(double)max/Math.Max(orientedW,orientedH));
@@ -60,7 +58,7 @@ public static class ChoirImageProcessor
         }
         using var normalized=SKImage.FromBitmap(output);
         using var encoded=normalized.Encode(kind=="logo"?SKEncodedImageFormat.Png:SKEncodedImageFormat.Jpeg,90);
-        if(encoded is null || encoded.Size>12*1024*1024) throw Invalid("De afbeelding blijft na verwerking te groot (maximaal 12 MiB). Verklein de afbeelding of kies een eenvoudiger bestand.");
+        if(encoded is null || encoded.Size>12*1024*1024) throw Invalid(UiText.Get("ImageOutputTooLarge",language));
         return new(encoded.ToArray(),kind=="logo"?"image/png":"image/jpeg");
     }
     public static ChoirImageData? ReadLegacy(byte[]? stored)

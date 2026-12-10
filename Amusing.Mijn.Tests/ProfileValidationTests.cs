@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Amusing.Mijn.Services;
 using Xunit;
 namespace Amusing.Mijn.Tests;
@@ -23,6 +24,33 @@ public class ProfileValidationTests
         input.Normalize();
         Assert.Equal(expected,Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true));
     }
+    [Theory]
+    [InlineData("nl", "Vul de koornaam in.", "Vul een geldig vast telefoonnummer in.", "Kies een niet-leeg afbeeldingsbestand.")]
+    [InlineData("de", "Gib den Chornamen ein.", "Gib eine gültige Festnetznummer ein.", "Wähle eine Bilddatei, die nicht leer ist.")]
+    [InlineData("en", "Enter the choir name.", "Enter a valid landline number.", "Choose an image file that is not empty.")]
+    public void FormAndImageValidationUseTheSelectedLanguage(string language, string choirError, string phoneError, string imageError)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+            var profile = new ChoirProfileInput();
+            var contact = new PersonalContactInput { FirstName = "Test", LastName = "Contact", Phone = "123" };
+            var errors = new List<ValidationResult>();
+
+            Assert.False(Validator.TryValidateObject(profile, new ValidationContext(profile), errors, true));
+            Assert.Contains(errors, error => error.ErrorMessage == choirError);
+            errors.Clear();
+            Assert.False(Validator.TryValidateObject(contact, new ValidationContext(contact), errors, true));
+            Assert.Contains(errors, error => error.ErrorMessage == phoneError);
+            Assert.Equal(imageError, Assert.Throws<InvalidDataException>(() => ChoirImageProcessor.Prepare([], "foto", language)).Message);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     [Fact] public void EmptyOptionalFieldsAreSafe()
     {
         var input=new ChoirProfileInput{Name="Koor",City="Hengelo",Country="NL",GenreId=1,Version="test",BankAccount=null!,Website=null!};

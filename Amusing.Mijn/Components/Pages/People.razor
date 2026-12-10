@@ -4,7 +4,7 @@
 @using Amusing.Mijn.Services
 @inject ChoirPeople Service
 @inject IHttpContextAccessor Context
-@inject ChoirAccounts Accounts
+@inject SiteLanguage SiteLanguage
 @inject IConfiguration Configuration
 <section lang="@language">
     <PageTitle>@T("GekoppeldePersonen") — Mijn Amusing</PageTitle>
@@ -109,7 +109,7 @@ else
         actorId = actor;
         isSupport = request.User.IsAdministrator();
         canSupport = Id is > 0 and <= uint.MaxValue && SupportMode.CanSupport(Context, actor, (uint)Id);
-        if (!isSupport) language = await Accounts.LanguageAsync(actor, request.RequestAborted);
+        language = await SiteLanguage.GetAsync();
         roster = await Service.RosterAsync(actor, Id is > 0 and <= uint.MaxValue ? (uint)Id : 0, request.RequestAborted);
         if (roster?.CanManage == true) outgoing = await Service.OutgoingAsync(actor, (uint)Id, request.RequestAborted);
     }
