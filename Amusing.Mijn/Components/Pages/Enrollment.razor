@@ -108,7 +108,7 @@ else
       <InputNumber id="headcount" @bind-Value="Input.Headcount" min="1" max="@int.MaxValue"/>
       <small>@T("IedereenDieOptreedtInclusiefDirigentEnMuzikanten")</small>
       @if (language == "nl") { <ValidationMessage For="()=>Input.Headcount"/> }
-      @if(view.Registration is { ForcedStage: true, Cancelled: false })
+      @if(view.Registration?.ForcedStage == true)
       {
        <p>@UiText.Format("ToegewezenPodiumtype",language,Input.PodiumType)</p>
        <input type="hidden" name="Input.PodiumType" value="@Input.PodiumType"/>

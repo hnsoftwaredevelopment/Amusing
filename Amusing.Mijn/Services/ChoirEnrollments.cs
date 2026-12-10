@@ -112,7 +112,11 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
         if(!Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true)) return EnrollmentResult.Invalid;
         if (!ResolveAvailability(festival, input.AvailableFrom, input.AvailableUntil, null, out var from, out var until)) return EnrollmentResult.Invalid;
         var stages=await StagesAsync(connection,tx,festival.Id,ct);
-        if(!stages.Any(p=>p.Id==input.PodiumType)) return EnrollmentResult.Invalid;
+        if(existing is { ForcedStage:true })
+        {
+            if(input.PodiumType!=existing.PodiumType) return EnrollmentResult.Invalid;
+        }
+        else if(!stages.Any(p=>p.Id==input.PodiumType)) return EnrollmentResult.Invalid;
         var now=clock.Now;var today=DateOnly.FromDateTime(now);
         if(festival.Date<today) return EnrollmentResult.EditionChanged;
         if(!festival.IsOpen(today)) return EnrollmentResult.Closed;

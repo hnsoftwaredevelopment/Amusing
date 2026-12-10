@@ -32,7 +32,8 @@ public sealed partial class ChoirEnrollments
         var id = Convert.ToUInt64(await archive.ExecuteScalarAsync(ct));
 
         await using var supersede = Command(connection, transaction, """
-            UPDATE mijn_inschrijfmail SET vervallen_op=UTC_TIMESTAMP(6)
+            UPDATE mijn_inschrijfmail
+            SET vervallen_op=UTC_TIMESTAMP(6), volgende_poging='9999-12-31 23:59:59'
             WHERE festival_id=@festival AND zanggroep_id=@group AND verzonden IS NULL AND vervallen_op IS NULL;
             DELETE FROM mijn_deelname_notas WHERE festival_id=@festival AND zanggroep_id=@group;
             DELETE FROM mijn_wachtlijstplaatsingen WHERE festival_id=@festival AND zanggroep_id=@group;
