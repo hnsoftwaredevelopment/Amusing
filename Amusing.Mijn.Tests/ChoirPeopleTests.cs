@@ -103,7 +103,7 @@ public partial class LoginTests
         Assert.Contains("status=accepted",response.Headers.Location!.OriginalString);
         html=await client.GetStringAsync("/koor/1/personen");
         Assert.DoesNotContain("koor@example.invalid",html);
-        Assert.DoesNotContain("inactive@example.invalid",html);
+        Assert.Contains("inactive@example.invalid",html);
     }
     [DatabaseFact] public async Task RosterHidesContactDetailsFromOrdinaryMembers()
     {

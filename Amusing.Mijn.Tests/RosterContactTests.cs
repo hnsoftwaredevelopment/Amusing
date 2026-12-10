@@ -25,7 +25,7 @@ public partial class LoginTests
     [DatabaseFact]
     public async Task SupportEditsOnlyPeopleInSelectedChoirAndRecordsActorAndTarget()
     {
-        await Execute("INSERT INTO ah_beheer(user_id,username,role,PasswordHash) VALUES(42,'testbeheer','admin',@hash); INSERT INTO ah_personen_rollen VALUES(43,2,'zanger')",originalHash);
+        await Execute("INSERT INTO ah_beheer(user_id,username,role,PasswordHash) VALUES(42,'testbeheer','admin',@hash); UPDATE ah_personen SET email=NULL WHERE persoon_id=43; INSERT INTO ah_personen_rollen VALUES(43,2,'zanger')",originalHash);
         var login=await PostAsync("/account/beheer-inloggen",await client.GetStringAsync("/account/beheer"),new()
         {
             ["username"]="testbeheer",["password"]=Password

@@ -32,9 +32,9 @@ else
             {
                 <a class="secondary" href="/koor/@Id/personen/@person.Id/contactgegevens">@T("ContactgegevensWijzigen")</a>
             }
-            @if(person.Email is not null)
+            @if (person.Email is not null || !string.IsNullOrEmpty(person.Phone) || !string.IsNullOrEmpty(person.Mobile))
             {
-                <dl><dt>@T("Emailadres")</dt><dd>@person.Email</dd><dt>@T("Telefoon")</dt><dd>@(string.IsNullOrEmpty(person.Phone)?T("NietIngevuld"):person.Phone)</dd><dt>@T("Mobiel")</dt><dd>@(string.IsNullOrEmpty(person.Mobile)?T("NietIngevuld"):person.Mobile)</dd></dl>
+                <dl><dt>@T("Emailadres")</dt><dd>@(string.IsNullOrEmpty(person.Email) ? T("NietIngevuld") : person.Email)</dd><dt>@T("Telefoon")</dt><dd>@(string.IsNullOrEmpty(person.Phone)?T("NietIngevuld"):person.Phone)</dd><dt>@T("Mobiel")</dt><dd>@(string.IsNullOrEmpty(person.Mobile)?T("NietIngevuld"):person.Mobile)</dd></dl>
             }
             <ul>@foreach(var role in person.Roles)
             {
