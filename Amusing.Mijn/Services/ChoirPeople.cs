@@ -23,25 +23,27 @@ public sealed partial class ChoirPeople(MySqlDataSource source, IHttpContextAcce
     private const string ContactCheck="EXISTS(SELECT 1 FROM ah_personen_rollen ar JOIN ah_personen ap ON ap.persoon_id=ar.persoon_id WHERE ar.zanggroep_id=@group AND ar.persoon_id=@actor AND ap.actief=1 AND ar.rol IN ('contactpersoon1','contactpersoon2'))";
     public async Task<ChoirRoster?> RosterAsync(uint actor,uint group,CancellationToken ct)
     {
+        var support=SupportMode.CanSupport(supportContext,actor,group);
+        if(supportContext?.HttpContext?.User.IsAdministrator()==true && !support) return null;
         string name;bool manage;
         await using(var cmd=source.CreateCommand("SELECT g.naam,@support OR EXISTS(SELECT 1 FROM ah_personen_rollen ar JOIN ah_personen ap ON ap.persoon_id=ar.persoon_id WHERE ar.zanggroep_id=g.zanggroep_id AND ar.persoon_id=@actor AND ar.rol IN ('contactpersoon1','contactpersoon2') AND ap.actief=1) FROM ah_zanggroepen g WHERE g.zanggroep_id=@group AND (@support OR EXISTS(SELECT 1 FROM ah_personen_rollen ar WHERE ar.zanggroep_id=g.zanggroep_id AND ar.persoon_id=@actor))"))
         {
-            Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@support",SupportMode.CanSupport(supportContext,actor,group));await using var reader=await cmd.ExecuteReaderAsync(ct);
+            Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@support",support);await using var reader=await cmd.ExecuteReaderAsync(ct);
             if(!await reader.ReadAsync(ct)) return null;name=reader.GetString(0);manage=reader.GetBoolean(1);
         }
         var people=new Dictionary<uint,ChoirPerson>();
         await using(var cmd=source.CreateCommand($"""
             SELECT p.persoon_id,CONCAT_WS(' ',NULLIF(p.voornaam,''),NULLIF(p.tussenvoegsel,''),NULLIF(p.achternaam,'')),
-            CASE WHEN @support OR {ContactCheck} THEN p.email END,
-            CASE WHEN @support OR {ContactCheck} THEN c.telefoon_vast END,
-            CASE WHEN @support OR {ContactCheck} THEN c.telefoon_mobiel END,r.rol
+            CASE WHEN @support OR (p.persoon_id=@actor AND p.actief=1) OR {ContactCheck} THEN p.email END,
+            CASE WHEN @support OR (p.persoon_id=@actor AND p.actief=1) OR {ContactCheck} THEN c.telefoon_vast END,
+            CASE WHEN @support OR (p.persoon_id=@actor AND p.actief=1) OR {ContactCheck} THEN c.telefoon_mobiel END,r.rol
             FROM ah_personen_rollen r JOIN ah_personen p ON p.persoon_id=r.persoon_id
             LEFT JOIN ah_contactgegevens c ON c.persoon_id=p.persoon_id
             WHERE r.zanggroep_id=@group AND (@support OR EXISTS(SELECT 1 FROM ah_personen_rollen ar WHERE ar.zanggroep_id=@group AND ar.persoon_id=@actor))
             ORDER BY p.voornaam,p.achternaam,p.persoon_id,r.rol
             """))
         {
-            Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@support",SupportMode.CanSupport(supportContext,actor,group));await using var reader=await cmd.ExecuteReaderAsync(ct);
+            Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@support",support);await using var reader=await cmd.ExecuteReaderAsync(ct);
             while(await reader.ReadAsync(ct))
             {
                 var id=reader.GetFieldValue<uint>(0);

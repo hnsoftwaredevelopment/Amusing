@@ -842,4 +842,5 @@
   <data name="KoorOpnieuwInschrijven" xml:space="preserve"><value>Koor opnieuw inschrijven</value></data>
   <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>Voor deze inschrijving is een betaling vastgelegd. Neem contact op met de organisatie om je koor opnieuw in te schrijven.</value></data>
   <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Koor opnieuw ingeschreven</value></data>
+  <data name="ContactgegevensWijzigen" xml:space="preserve"><value>Contactgegevens wijzigen</value></data>
 </root>

@@ -1,3 +1,4 @@
+@page "/koor/{GroupId:long}/personen/{PersonId:long}/contactgegevens"
 @page "/account/contactgegevens"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @using System.Security.Claims
@@ -6,10 +7,11 @@
 @inject ChoirAccounts Accounts
 @inject IHttpContextAccessor Context
 @inject IConfiguration Configuration
+@inject NavigationManager Navigation
 
 <PageTitle>@Title — Mijn Amusing</PageTitle>
 <section class="card sign-in-card account-page" lang="@language">
-<a href="/">← @T("MijnKoren")</a>
+<a href="@(GroupId is null ? "/" : $"/koor/{GroupId}/personen")">← @T(GroupId is null ? "MijnKoren" : "GekoppeldePersonen")</a>
 <h1>@Title</h1>
 @if (Input is not null)
 {
@@ -30,6 +32,8 @@
         <p>@T("VoorEenFestivalinschrijvingHeeftIedereEersteContactpersoon")</p>
         <button type="submit">@T("ContactgegevensOpslaan")</button>
     </EditForm>
+    @if (GroupId is null)
+    {
     <hr />
     <h2>@T("Emailadres")</h2>
     <label for="current-email">@T("HuidigEmailadres")</label>
@@ -45,17 +49,20 @@
         <p>@T("JeHuidigeAdresBlijftActiefTotdatJe")</p>
         <button type="submit">@T("BevestigingslinkAanvragen")</button>
     </form>
+    }
 }
 
 </section>
 
 @code {
+    [Parameter] public long? GroupId { get; set; }
+    [Parameter] public long? PersonId { get; set; }
     [SupplyParameterFromForm(FormName = "personal-contact")] public PersonalContactInput? Input { get; set; }
     [SupplyParameterFromQuery(Name = "email")] public string? EmailStatus { get; set; }
     private string currentEmail = "";
     private string? message;
     private string language = "nl";
-    private string Title => T("MijnContactgegevens");
+    private string Title => T(GroupId is null ? "MijnContactgegevens" : "ContactgegevensWijzigen");
     private string T(string key) => Amusing.Mijn.Services.UiText.Get(key, language);
     private string? EmailMessage => EmailStatus switch
     {
@@ -71,16 +78,28 @@
         _ => null
     };
 
-    private uint? Actor => Context.HttpContext!.User.FindFirstValue("actor_type") == "choir_person" &&
-        uint.TryParse(Context.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+    private uint? Actor => uint.TryParse(Context.HttpContext!.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+        ? id : null;
+    private bool IsSupport => Context.HttpContext!.User.IsAdministrator();
+    private bool LinkedRouteValid => GroupId is > 0 and <= uint.MaxValue && PersonId is > 0 and <= uint.MaxValue;
 
     protected override async Task OnInitializedAsync()
     {
+        var request = Context.HttpContext!;
+        request.Response.Headers.CacheControl = "private, no-store";
         if (Actor is not { } actor) { Input = null; return; }
-        var ct = Context.HttpContext!.RequestAborted;
-        language = await Accounts.LanguageAsync(actor, ct);
-        var saved = await Contacts.ReadAsync(actor, ct);
-        currentEmail = saved?.Email ?? "";
+        var ct = request.RequestAborted;
+        if (!IsSupport) language = await Accounts.LanguageAsync(actor, ct);
+        var saved = GroupId is null
+            ? IsSupport ? null : await Contacts.ReadAsync(actor, ct)
+            : LinkedRouteValid ? await Contacts.ReadLinkedAsync(actor, (uint)GroupId.Value, (uint)PersonId!.Value, ct) : null;
+        if (saved is null)
+        {
+            request.Response.StatusCode = StatusCodes.Status403Forbidden;
+            Input = null;
+            return;
+        }
+        currentEmail = saved.Email;
         Input ??= saved;
     }
 
@@ -91,6 +110,17 @@
         if (!editContext.Validate())
         {
             message = T("ControleerDeIngevuldeGegevens2");
+            return;
+        }
+        if (GroupId is { } group && LinkedRouteValid)
+        {
+            if (await Contacts.SaveLinkedAsync(actor, (uint)group, (uint)PersonId!.Value, Input, ct))
+            {
+                Navigation.NavigateTo($"/koor/{group}/personen?status=contact-saved");
+                return;
+            }
+            Context.HttpContext!.Response.StatusCode = StatusCodes.Status403Forbidden;
+            Input = null;
             return;
         }
         var saved = await Contacts.SaveAsync(actor, Input, ct);

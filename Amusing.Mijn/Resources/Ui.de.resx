@@ -842,4 +842,5 @@
   <data name="KoorOpnieuwInschrijven" xml:space="preserve"><value>Chor erneut anmelden</value></data>
   <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>Für diese Anmeldung ist eine Zahlung erfasst. Bitte wenden Sie sich an die Festivalorganisation, um Ihren Chor erneut anzumelden.</value></data>
   <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Chor erneut angemeldet</value></data>
+  <data name="ContactgegevensWijzigen" xml:space="preserve"><value>Kontaktdaten bearbeiten</value></data>
 </root>

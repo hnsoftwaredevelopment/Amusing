@@ -842,4 +842,5 @@
   <data name="KoorOpnieuwInschrijven" xml:space="preserve"><value>Register the choir again</value></data>
   <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>A payment has been recorded for this entry. Contact the festival organisers to register your choir again.</value></data>
   <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Choir registered again</value></data>
+  <data name="ContactgegevensWijzigen" xml:space="preserve"><value>Edit contact details</value></data>
 </root>
