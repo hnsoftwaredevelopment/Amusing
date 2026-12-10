@@ -105,10 +105,6 @@ summary { cursor:pointer; }
     gap: .65rem;
 }
 .profile-save-bar.is-dirty {
-    position: fixed;
-    bottom: 0;
-    inset-inline: max(0px, calc((100vw - 760px) / 2));
-    z-index: 2;
     padding: .6rem .75rem;
     border-top: 1px solid #b4c7d6;
     background: white;
@@ -119,7 +115,7 @@ summary { cursor:pointer; }
 .image-save-bar[hidden] { display: none; }
 
 .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
-.header-language { position: relative; }
+.header-language { position: relative; margin-inline-start: auto; }
 .header-language summary {
     display: flex;
     align-items: center;
