@@ -29,12 +29,27 @@ public sealed partial class ChoirProfiles(MySqlDataSource source, IHttpContextAc
         var input=new ChoirProfileInput {Name=Text(0),City=Text(1),Country=Text(2),GenreId=reader.IsDBNull(3)?0:Convert.ToInt32(reader.GetValue(3)),Website=Text(4),Email=Text(5),Description=Text(6),BankAccount=Text(7)};
         return new(input.Name,input.City,input.Country,input.GenreId,input.Website,input.Email ?? "",input.Description,reader.GetBoolean(9)?input.BankAccount:null,reader.GetBoolean(8),reader.GetBoolean(9),input.Stamp());
     }
-    public async Task<List<ProfileOption>> OptionsAsync(bool countries,CancellationToken ct)
+    public async Task<List<ProfileOption>> OptionsAsync(bool countries, string language, CancellationToken ct)
     {
-        await using var cmd=source.CreateCommand(countries ? "SELECT code,naam FROM ah_landen ORDER BY naam" : "SELECT genre_id,nl FROM ah_genres WHERE genre_id BETWEEN 1 AND 255 ORDER BY nl");
-        await using var reader=await cmd.ExecuteReaderAsync(ct);
-        var options=new List<ProfileOption>();
-        while(await reader.ReadAsync(ct)) options.Add(new(Convert.ToString(reader.GetValue(0),System.Globalization.CultureInfo.InvariantCulture)!,reader.GetString(1)));
+        await using var cmd = source.CreateCommand(countries
+            ? "SELECT code,naam FROM ah_landen ORDER BY naam"
+            : "SELECT * FROM ah_genres WHERE genre_id BETWEEN 1 AND 255");
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        var id = reader.GetOrdinal(countries ? "code" : "genre_id");
+        var name = reader.GetOrdinal(countries ? "naam" : "nl");
+        // Older Mijn test databases only have the Dutch genre column.
+        var translation = countries || language == "nl" ? -1 :
+            Enumerable.Range(0, reader.FieldCount).FirstOrDefault(index => reader.GetName(index) == language, -1);
+        var options = new List<ProfileOption>();
+        while (await reader.ReadAsync(ct))
+        {
+            var translated = translation >= 0 && !reader.IsDBNull(translation) ? reader.GetString(translation) : null;
+            options.Add(new(Convert.ToString(reader.GetValue(id), System.Globalization.CultureInfo.InvariantCulture)!,
+                string.IsNullOrWhiteSpace(translated) ? reader.GetString(name) : translated));
+        }
+        if (!countries)
+            options.Sort((first, second) => StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(language), false)
+                .Compare(first.Name, second.Name));
         return options;
     }
     public async Task<ProfileSaveResult> SaveAsync(uint actor,uint group,ChoirProfileInput input,CancellationToken ct)

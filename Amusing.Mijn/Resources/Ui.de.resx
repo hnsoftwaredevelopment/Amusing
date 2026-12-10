@@ -843,4 +843,64 @@
   <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>Für diese Anmeldung ist eine Zahlung erfasst. Bitte wenden Sie sich an die Festivalorganisation, um Ihren Chor erneut anzumelden.</value></data>
   <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Chor erneut angemeldet</value></data>
   <data name="ContactgegevensWijzigen" xml:space="preserve"><value>Kontaktdaten bearbeiten</value></data>
+  <data name="RequiredChoirName" xml:space="preserve"><value>Gib den Chornamen ein.</value></data>
+  <data name="RequiredChoirCity" xml:space="preserve"><value>Gib den Ort ein.</value></data>
+  <data name="RequiredChoirCountry" xml:space="preserve"><value>Wähle ein Land aus.</value></data>
+  <data name="RequiredChoirGenre" xml:space="preserve"><value>Wähle ein Genre aus.</value></data>
+  <data name="RequiredFirstName" xml:space="preserve"><value>Gib deinen Vornamen ein.</value></data>
+  <data name="RequiredLastName" xml:space="preserve"><value>Gib deinen Nachnamen ein.</value></data>
+  <data name="InvalidHeadcount" xml:space="preserve"><value>Gib eine Teilnehmerzahl größer als null ein.</value></data>
+  <data name="RequiredStageType" xml:space="preserve"><value>Wähle einen Bühnentyp aus.</value></data>
+  <data name="RequiredStagePreference" xml:space="preserve"><value>Wähle eine Präferenz für drinnen und draußen aus.</value></data>
+  <data name="ValidationLength" xml:space="preserve"><value>Verwende höchstens {1} Zeichen.</value></data>
+  <data name="InvalidChoirEmail" xml:space="preserve"><value>Gib eine gültige E-Mail-Adresse ein.</value></data>
+  <data name="InvalidChoirWebsite" xml:space="preserve"><value>Gib eine vollständige Webadresse mit https:// oder http:// ein.</value></data>
+  <data name="InvalidChoirIban" xml:space="preserve"><value>Gib eine gültige IBAN ein oder lass das Feld leer.</value></data>
+  <data name="InvalidLandline" xml:space="preserve"><value>Gib eine gültige Festnetznummer ein.</value></data>
+  <data name="InvalidMobile" xml:space="preserve"><value>Gib eine gültige Mobilnummer ein.</value></data>
+  <data name="ImageEmpty" xml:space="preserve"><value>Wähle eine Bilddatei, die nicht leer ist.</value></data>
+  <data name="ImageUnreadable" xml:space="preserve"><value>Diese Datei lässt sich nicht als statisches PNG-, JPEG- oder WebP-Bild lesen. Wähle eine andere Datei oder exportiere das Bild erneut.</value></data>
+  <data name="ImageInvalidDimensions" xml:space="preserve"><value>Die Bildabmessungen sind ungültig.</value></data>
+  <data name="ImageCorrupt" xml:space="preserve"><value>Das Bild konnte nicht vollständig gelesen werden und ist möglicherweise beschädigt. Exportiere es erneut als PNG, JPEG oder WebP.</value></data>
+  <data name="ImageOutputTooLarge" xml:space="preserve"><value>Das Bild ist nach der Verarbeitung noch zu groß (höchstens 12 MiB). Verkleinere das Bild oder wähle eine einfachere Datei.</value></data>
+  <data name="ImageTooManyPixels" xml:space="preserve"><value>Dieses Bild hat {0:N0} Pixel ({1} × {2}). Erlaubt sind insgesamt höchstens 25.000.000 Pixel. Verkleinere es beispielsweise auf {3} × {4} Pixel und versuche es erneut.</value></data>
+  <data name="ImageSideTooLong" xml:space="preserve"><value>Eine Seite dieses Bildes ist zu lang ({0} × {1} Pixel). Jede Seite darf höchstens 12.000 Pixel lang sein. Verkleinere das Bild und versuche es erneut.</value></data>
+  <data name="ImageFileTooLarge" xml:space="preserve"><value>Die Datei ist {0:N0} Byte groß ({1:N2} MB; {2:N2} MiB). Für {3} sind höchstens {4:N0} Byte ({5} MiB) erlaubt. Verkleinere die Datei und versuche es erneut.</value></data>
+  <data name="ImageKindLogo" xml:space="preserve"><value>ein Logo</value></data>
+  <data name="ImageKindPhoto" xml:space="preserve"><value>ein Chorfoto</value></data>
+  <data name="ActivateAccount" xml:space="preserve"><value>Konto aktivieren</value></data>
+  <data name="ActivationLinkInvalid" xml:space="preserve"><value>Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.</value></data>
+  <data name="RequestNewActivationLink" xml:space="preserve"><value>Neuen Aktivierungslink anfordern</value></data>
+  <data name="ChooseActivationPassword" xml:space="preserve"><value>Wähle ein Passwort mit mindestens 12 Zeichen.</value></data>
+  <data name="InvalidActivationPassword" xml:space="preserve"><value>Wähle ein gültiges Passwort und gib es in beide Felder gleich ein.</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Passwort wiederholen</value></data>
+  <data name="RegisterAccount" xml:space="preserve"><value>Konto erstellen</value></data>
+  <data name="RegistrationUnavailable" xml:space="preserve"><value>Die Registrierung ist derzeit nicht verfügbar.</value></data>
+  <data name="ActivationLinkReceipt" xml:space="preserve"><value>Wenn diese E-Mail-Adresse berechtigt ist, erhältst du einen Aktivierungslink. Prüfe auch deinen Spam-Ordner. Der Link ist 24 Stunden gültig.</value></data>
+  <data name="InvalidRegistrationDetails" xml:space="preserve"><value>Prüfe deinen Namen und deine E-Mail-Adresse.</value></data>
+  <data name="ActivationMailFailed" xml:space="preserve"><value>Der Aktivierungslink konnte nicht versendet werden. Versuche es später erneut oder wende dich an das Organisationsteam.</value></data>
+  <data name="SendActivationLink" xml:space="preserve"><value>Aktivierungslink senden</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Etwas ist schiefgelaufen</value></data>
+  <data name="UnexpectedErrorHelp" xml:space="preserve"><value>Versuche es später erneut. Wenn der Fehler erneut auftritt, wende dich an das Organisationsteam.</value></data>
+  <data name="BackToMijn" xml:space="preserve"><value>Zurück zu Mein Amusing</value></data>
+  <data name="PageNotFound" xml:space="preserve"><value>Seite nicht gefunden</value></data>
+  <data name="PageDoesNotExist" xml:space="preserve"><value>Diese Seite gibt es nicht.</value></data>
+  <data name="NewChoir" xml:space="preserve"><value>Neuer Chor</value></data>
+  <data name="CreateNewChoir" xml:space="preserve"><value>Neuen Chor anlegen</value></data>
+  <data name="ChoirAccountRequired" xml:space="preserve"><value>Melde dich mit einem Chorkonto an, um einen Chor anzulegen.</value></data>
+  <data name="ExistingChoirHelp" xml:space="preserve"><value>Gibt es deinen Chor bereits? Bitte die erste oder zweite Kontaktperson um eine Einladung.</value></data>
+  <data name="CreateChoir" xml:space="preserve"><value>Chor anlegen</value></data>
+  <data name="RetryChoirCreation" xml:space="preserve"><value>Versuche es in einigen Sekunden erneut.</value></data>
+  <data name="ChoirAccountInactive" xml:space="preserve"><value>Dein Konto ist nicht aktiv.</value></data>
+  <data name="InvalidCountryOrGenre" xml:space="preserve"><value>Wähle ein gültiges Land und Genre aus.</value></data>
+  <data name="DuplicateChoir" xml:space="preserve"><value>Ein Chor mit diesem Namen und Ort existiert bereits. Bitte die erste oder zweite Kontaktperson um eine Einladung oder wende dich an das Organisationsteam.</value></data>
+  <data name="LoginRequired" xml:space="preserve"><value>Anmeldung erforderlich</value></data>
+  <data name="LoginToSeeChoirs" xml:space="preserve"><value>Melde dich an, um deine Chöre zu sehen.</value></data>
+  <data name="FooterSinging" xml:space="preserve"><value>Gemeinsam singen in Hengelo</value></data>
+  <data name="LeaveSupport" xml:space="preserve"><value>Support-Modus verlassen oder Chor wechseln</value></data>
+  <data name="TerugNaarInloggen" xml:space="preserve"><value>Zurück zur Anmeldung</value></data>
+  <data name="SupportLoginHelp" xml:space="preserve"><value>Verwende deinen Benutzernamen und dein Passwort für Amusing Beheer.</value></data>
+  <data name="SupportLoginFailed" xml:space="preserve"><value>Die Anmeldung ist fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort.</value></data>
+  <data name="ChoirMemberLogin" xml:space="preserve"><value>Als Chormitglied anmelden</value></data>
+  <data name="ChoirGenreLabel" xml:space="preserve"><value>Genre</value></data>
 </root>

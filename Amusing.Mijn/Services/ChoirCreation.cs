@@ -8,16 +8,16 @@ public sealed partial class ChoirProfiles
     public async Task<(uint? Id, string? Error)> CreateAsync(uint actor, ChoirProfileInput input, CancellationToken ct)
     {
         if (supportContext?.HttpContext?.User.IsAdministrator() == true)
-            return (null, "Log in met een kooraccount om een koor aan te maken.");
+            return (null, "ChoirAccountRequired");
 
         input.Normalize();
         if (!Validator.TryValidateObject(input, new ValidationContext(input), [], true))
-            return (null, "Controleer de ingevulde gegevens.");
+            return (null, "ControleerDeIngevuldeGegevens");
 
         await using var connection = await source.OpenConnectionAsync(ct);
         await using var mutex = new MySqlCommand("SELECT GET_LOCK(CONCAT(DATABASE(), ':nieuw-koor'),5)", connection);
         if (Convert.ToInt32(await mutex.ExecuteScalarAsync(ct)) != 1)
-            return (null, "Probeer het over enkele seconden opnieuw.");
+            return (null, "RetryChoirCreation");
 
         try
         {
@@ -25,7 +25,7 @@ public sealed partial class ChoirProfiles
             await using var member = new MySqlCommand("SELECT actief FROM ah_personen WHERE persoon_id=@actor FOR UPDATE", connection, tx);
             member.Parameters.AddWithValue("@actor", actor);
             if (!Convert.ToBoolean(await member.ExecuteScalarAsync(ct)))
-                return (null, "Je account is niet actief.");
+                return (null, "ChoirAccountInactive");
 
             await using var references = new MySqlCommand("""
                 SELECT EXISTS(SELECT 1 FROM ah_landen WHERE UPPER(code)=@country)
@@ -34,7 +34,7 @@ public sealed partial class ChoirProfiles
             references.Parameters.AddWithValue("@country", input.Country);
             references.Parameters.AddWithValue("@genre", input.GenreId);
             if (!Convert.ToBoolean(await references.ExecuteScalarAsync(ct)))
-                return (null, "Kies een geldig land en genre.");
+                return (null, "InvalidCountryOrGenre");
 
             await using var duplicate = new MySqlCommand("""
                 SELECT EXISTS(SELECT 1 FROM ah_zanggroepen
@@ -45,7 +45,7 @@ public sealed partial class ChoirProfiles
             duplicate.Parameters.AddWithValue("@city", input.City);
             duplicate.Parameters.AddWithValue("@country", input.Country);
             if (Convert.ToBoolean(await duplicate.ExecuteScalarAsync(ct)))
-                return (null, "Er bestaat al een koor met deze naam en standplaats. Vraag de eerste of tweede contactpersoon om een uitnodiging of neem contact op met de organisatie.");
+                return (null, "DuplicateChoir");
 
             await using var insert = new MySqlCommand("""
                 INSERT INTO ah_zanggroepen(naam,standplaats,land,genre_id,beschrijving,rekeningnr,actief)

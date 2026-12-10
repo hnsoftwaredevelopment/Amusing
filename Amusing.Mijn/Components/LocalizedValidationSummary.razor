@@ -1,0 +1,28 @@
+@using Amusing.Mijn.Services
+
+@if (MappingContext?.GetAllErrors(FormName) is { } errors && errors.Any())
+{
+    <ul class="validation-errors">
+        @foreach (var key in errors.Select(error => MessageKey(error.Name)).Distinct())
+        {
+            <li class="validation-message">@UiText.Get(key, Language)</li>
+        }
+    </ul>
+}
+else
+{
+    <ValidationSummary />
+}
+
+@code {
+    [CascadingParameter] private FormMappingContext? MappingContext { get; set; }
+    [Parameter, EditorRequired] public string FormName { get; set; } = "";
+    [Parameter, EditorRequired] public string Language { get; set; } = "nl";
+
+    private static string MessageKey(string name) => name switch
+    {
+        nameof(EnrollmentInput.Headcount) => nameof(ValidationText.InvalidHeadcount),
+        nameof(ChoirProfileInput.GenreId) => nameof(ValidationText.RequiredChoirGenre),
+        _ => "ControleerDeIngevuldeGegevens"
+    };
+}

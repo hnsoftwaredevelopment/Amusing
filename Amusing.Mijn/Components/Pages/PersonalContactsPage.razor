@@ -4,7 +4,7 @@
 @using System.Security.Claims
 @using Amusing.Mijn.Services
 @inject PersonalContacts Contacts
-@inject ChoirAccounts Accounts
+@inject SiteLanguage SiteLanguage
 @inject IHttpContextAccessor Context
 @inject IConfiguration Configuration
 @inject NavigationManager Navigation
@@ -18,7 +18,7 @@
     @if (message is not null) { <p role="status">@message</p> }
     <EditForm Model="Input" FormName="personal-contact" OnSubmit="SaveAsync">
         <DataAnnotationsValidator />
-        @if (language == "nl") { <ValidationSummary /> }
+        <LocalizedValidationSummary FormName="personal-contact" Language="@language" />
         <label for="first-name">@T("Voornaam")</label>
         <InputText id="first-name" @bind-Value="Input.FirstName" maxlength="40" autocomplete="given-name" />
         <label for="prefix">@T("Tussenvoegsel")</label>
@@ -89,7 +89,7 @@
         request.Response.Headers.CacheControl = "private, no-store";
         if (Actor is not { } actor) { Input = null; return; }
         var ct = request.RequestAborted;
-        if (!IsSupport) language = await Accounts.LanguageAsync(actor, ct);
+        language = await SiteLanguage.GetAsync();
         var saved = GroupId is null
             ? IsSupport ? null : await Contacts.ReadAsync(actor, ct)
             : LinkedRouteValid ? await Contacts.ReadLinkedAsync(actor, (uint)GroupId.Value, (uint)PersonId!.Value, ct) : null;
@@ -107,7 +107,7 @@
     {
         if (Actor is not { } actor || Input is null) return;
         var ct = Context.HttpContext!.RequestAborted;
-        if (!editContext.Validate())
+        if (!ValidationText.Validate(editContext, language))
         {
             message = T("ControleerDeIngevuldeGegevens2");
             return;

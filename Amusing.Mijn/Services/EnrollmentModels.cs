@@ -10,9 +10,9 @@ public sealed class EnrollmentInput
 {
     public uint FestivalId { get; set; }
     public string? Version { get; set; }
-    [Range(1,int.MaxValue,ErrorMessage="Vul een positief aantal deelnemers in.")] public int Headcount { get; set; }=1;
-    [Required(ErrorMessage="Kies een podiumtype."),StringLength(3)] public string PodiumType { get; set; }="";
-    [Required(ErrorMessage="Kies een voorkeur voor binnen en buiten."),RegularExpression("^(11|02|20)$",ErrorMessage="Kies een voorkeur voor binnen en buiten.")] public string Preference { get; set; }="11";
+    [Range(1,int.MaxValue, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.InvalidHeadcount))] public int Headcount { get; set; }=1;
+    [Required(ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredStageType)),StringLength(3, ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.ValidationLength))] public string PodiumType { get; set; }="";
+    [Required(ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredStagePreference)),RegularExpression("^(11|02|20)$", ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredStagePreference))] public string Preference { get; set; }="11";
     public string? AvailableFrom { get; set; }
     public string? AvailableUntil { get; set; }
     public bool Review { get; set; }

@@ -1,5 +1,12 @@
 @page "/Error"
-<PageTitle>Er ging iets mis — Mijn Amusing</PageTitle>
-<h1>Er ging iets mis</h1>
-<p>Probeer het later opnieuw. Blijft dit gebeuren, neem dan contact op met de organisatie.</p>
-<a href="/">Terug naar Mijn Amusing</a>
+@inject Amusing.Mijn.Services.SiteLanguage SiteLanguage
+<PageTitle>@T("UnexpectedError") — Mijn Amusing</PageTitle>
+<h1>@T("UnexpectedError")</h1>
+<p>@T("UnexpectedErrorHelp")</p>
+<a href="/">@T("BackToMijn")</a>
+
+@code {
+    private string language = "nl";
+    private string T(string key) => Amusing.Mijn.Services.UiText.Get(key, language);
+    protected override async Task OnParametersSetAsync() => language = await SiteLanguage.GetAsync();
+}

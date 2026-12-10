@@ -81,7 +81,7 @@
     private string StatusText => Status switch
     {
         "saved" => T("DeAfbeeldingIsOpgeslagen"),
-        "invalid" or "size" when Language == "nl" && !string.IsNullOrEmpty(Detail) => Detail[..Math.Min(Detail.Length, 1000)],
+        "invalid" or "size" when !string.IsNullOrEmpty(Detail) => Detail[..Math.Min(Detail.Length, 1000)],
         "size" => SizeError,
         "conflict" => Conflict,
         "busy" => Busy,

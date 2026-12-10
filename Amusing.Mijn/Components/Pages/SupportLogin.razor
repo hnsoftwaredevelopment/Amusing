@@ -1,24 +1,29 @@
 @page "/account/beheer"
-<PageTitle>Inloggen voor Beheer — Mijn Amusing</PageTitle>
+@inject Amusing.Mijn.Services.SiteLanguage SiteLanguage
+<PageTitle>@T("InloggenVoorBeheer") — Mijn Amusing</PageTitle>
 <section class="card sign-in-card">
-    <h1>Inloggen voor Beheer</h1>
-    <p>Gebruik je gebruikersnaam en wachtwoord van Amusing Beheer.</p>
+    <h1>@T("InloggenVoorBeheer")</h1>
+    <p>@T("SupportLoginHelp")</p>
     @if (Failed is not null)
     {
-        <p role="alert" class="error">Inloggen is niet gelukt. Controleer je gebruikersnaam en wachtwoord.</p>
+        <p role="alert" class="error">@T("SupportLoginFailed")</p>
     }
     <form method="post" action="/account/beheer-inloggen" data-enhance="false">
         <AntiforgeryToken />
-        <label for="username">Gebruikersnaam</label>
+        <label for="username">@T("Gebruikersnaam")</label>
         <input id="username" name="username" autocomplete="username" maxlength="100" required />
-        <Amusing.Mijn.Components.LoginPassword />
-        <button type="submit">Inloggen</button>
+        <Amusing.Mijn.Components.LoginPassword Label="@T("Wachtwoord")" ShowLabel="@T("WachtwoordTonen")" HideLabel="@T("WachtwoordVerbergen")" />
+        <button type="submit">@T("Inloggen")</button>
     </form>
-    @if (Gewijzigd == "1") { <p role="status">Je wachtwoord is aangepast. Log opnieuw in.</p> }
-    <p><a href="/account/wachtwoord-vergeten?beheer=1">Wachtwoord vergeten?</a></p>
-    <p><a href="/account/login">Inloggen als koorlid</a></p>
+    @if (Gewijzigd == "1") { <p role="status">@T("JeWachtwoordIsAangepastLogOpnieuwIn")</p> }
+    <p><a href="/account/wachtwoord-vergeten?beheer=1">@T("WachtwoordVergeten")</a></p>
+    <p><a href="/account/login">@T("ChoirMemberLogin")</a></p>
 </section>
 @code {
+    private string language = "nl";
+    private string T(string key) => Amusing.Mijn.Services.UiText.Get(key, language);
+    protected override async Task OnParametersSetAsync() => language = await SiteLanguage.GetAsync();
+
     [SupplyParameterFromQuery] public string? Gewijzigd { get; set; }
     [SupplyParameterFromQuery(Name = "failed")] public string? Failed { get; set; }
 }
