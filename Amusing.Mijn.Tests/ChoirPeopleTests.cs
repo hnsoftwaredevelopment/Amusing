@@ -103,7 +103,7 @@ public partial class LoginTests
         Assert.Contains("status=accepted",response.Headers.Location!.OriginalString);
         html=await client.GetStringAsync("/koor/1/personen");
         Assert.DoesNotContain("koor@example.invalid",html);
-        Assert.DoesNotContain("inactive@example.invalid",html);
+        Assert.Contains("inactive@example.invalid",html);
     }
     [DatabaseFact] public async Task RosterHidesContactDetailsFromOrdinaryMembers()
     {
@@ -114,7 +114,10 @@ public partial class LoginTests
         var second=await service.RosterAsync(42,1,default);
         Assert.True(second!.CanManage);Assert.NotNull(second.People.Single().Email);
         await Execute("UPDATE ah_personen_rollen SET rol='zanger' WHERE persoon_id=42");
-        Assert.Null((await service.RosterAsync(42,1,default))!.People.Single().Email);
+        await Execute("INSERT INTO ah_personen_rollen VALUES(43,1,'zanger')");
+        var member=(await service.RosterAsync(42,1,default))!;
+        Assert.NotNull(member.People.Single(person=>person.Id==42).Email);
+        Assert.Null(member.People.Single(person=>person.Id==43).Email);
         Assert.Null(await service.RosterAsync(42,2,default));
     }
     [DatabaseFact] public async Task LastFirstContactCannotBeRemovedAndOtherRolesCan()

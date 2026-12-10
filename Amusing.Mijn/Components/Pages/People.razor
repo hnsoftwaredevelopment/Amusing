@@ -14,7 +14,8 @@ else
     <ChoirTabs Id="@Id" Name="@roster.Name" Active="personen" />
     @if(Status is not null)
     {
-        <p role="status" class="@(Status is "invited" or "removed" or "cancelled"?"success":"error")">@(Status switch {
+        <p role="status" class="@(Status is "invited" or "removed" or "cancelled" or "contact-saved"?"success":"error")">@(Status switch {
+            "contact-saved" => T("JeContactgegevensZijnOpgeslagen"),
             "invited" => T("ErStaatEenUitnodigingKlaarDePersoon"),
             "unknown" => T("DitEmailadresIsNietGekoppeldAanEen"),
             "occupied" => T("DezeRolIsAlBezetOfEr"),
@@ -27,9 +28,13 @@ else
     {
         <section class="profile-card person-card">
             <h2>@person.Name</h2>
-            @if(person.Email is not null)
+            @if (canSupport || (!isSupport && actorId == person.Id))
             {
-                <dl><dt>@T("Emailadres")</dt><dd>@person.Email</dd><dt>@T("Telefoon")</dt><dd>@(string.IsNullOrEmpty(person.Phone)?T("NietIngevuld"):person.Phone)</dd><dt>@T("Mobiel")</dt><dd>@(string.IsNullOrEmpty(person.Mobile)?T("NietIngevuld"):person.Mobile)</dd></dl>
+                <a class="secondary" href="/koor/@Id/personen/@person.Id/contactgegevens">@T("ContactgegevensWijzigen")</a>
+            }
+            @if (person.Email is not null || !string.IsNullOrEmpty(person.Phone) || !string.IsNullOrEmpty(person.Mobile))
+            {
+                <dl><dt>@T("Emailadres")</dt><dd>@(string.IsNullOrEmpty(person.Email) ? T("NietIngevuld") : person.Email)</dd><dt>@T("Telefoon")</dt><dd>@(string.IsNullOrEmpty(person.Phone)?T("NietIngevuld"):person.Phone)</dd><dt>@T("Mobiel")</dt><dd>@(string.IsNullOrEmpty(person.Mobile)?T("NietIngevuld"):person.Mobile)</dd></dl>
             }
             <ul>@foreach(var role in person.Roles)
             {
@@ -91,6 +96,8 @@ else
     [Parameter] public long Id{get;set;}
     [SupplyParameterFromQuery(Name="status")] public string? Status{get;set;}
     private ChoirRoster? roster;
+    private uint actorId;
+    private bool isSupport, canSupport;
     private List<OutgoingRoleInvitation> outgoing = [];
     private bool Reserved(string role) => (role is "contactpersoon1" or "penningmeester") &&
         (roster!.People.Any(person => person.Roles.Contains(role)) || outgoing.Any(i => i.Role == role && i.ExpiresAt > DateTime.UtcNow));
@@ -98,7 +105,11 @@ else
     {
         var request = Context.HttpContext!;
         var actor = uint.Parse(request.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        if (!request.User.IsAdministrator()) language = await Accounts.LanguageAsync(actor, request.RequestAborted);
+        request.Response.Headers.CacheControl = "private, no-store";
+        actorId = actor;
+        isSupport = request.User.IsAdministrator();
+        canSupport = Id is > 0 and <= uint.MaxValue && SupportMode.CanSupport(Context, actor, (uint)Id);
+        if (!isSupport) language = await Accounts.LanguageAsync(actor, request.RequestAborted);
         roster = await Service.RosterAsync(actor, Id is > 0 and <= uint.MaxValue ? (uint)Id : 0, request.RequestAborted);
         if (roster?.CanManage == true) outgoing = await Service.OutgoingAsync(actor, (uint)Id, request.RequestAborted);
     }
