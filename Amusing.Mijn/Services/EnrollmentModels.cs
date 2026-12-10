@@ -27,13 +27,16 @@ public sealed record FestivalEdition(uint Id,DateOnly Date,DateOnly Start,DateOn
 public sealed record EnrollmentStage(string Id,string Description);
 public sealed record FestivalRegistration(uint Headcount,string PodiumType,bool Review,int Indoors,int Outdoors,bool Waitlisted,bool Cancelled,bool Paid,bool Confirmed,bool ForcedStage)
 {
+    public ulong ReenrollmentId { get; init; }
+    public bool HasRecordedAmount { get; init; }
+    public bool RequiresPaymentReview => Paid || HasRecordedAmount;
     public bool CustomAvailability {get;init;}
     public TimeSpan AvailableFrom { get; init; } = TimeSpan.FromHours(11);
     public TimeSpan AvailableUntil { get; init; } = TimeSpan.FromHours(17);
     public bool CanEdit => !Cancelled && !Paid && !Confirmed;
     public bool CanConfirm => !Cancelled && !Confirmed && !Waitlisted;
     public string Version => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-        System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { Headcount, PodiumType, Review, Indoors, Outdoors, Waitlisted, Cancelled, Paid, Confirmed, ForcedStage, AvailableFrom, AvailableUntil, CustomAvailability })));
+        System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { Headcount, PodiumType, Review, Indoors, Outdoors, Waitlisted, Cancelled, Paid, Confirmed, ForcedStage, AvailableFrom, AvailableUntil, CustomAvailability, ReenrollmentId })));
 }
 public sealed class EnrollmentConfirmation
 {
@@ -42,7 +45,7 @@ public sealed class EnrollmentConfirmation
 }
 public sealed record EnrollmentView(string GroupName,bool IsContact,FestivalEdition? Festival,List<EnrollmentStage> Stages,FestivalRegistration? Registration,List<string> Missing,bool WindowOpen)
 {
-    public bool CanSubmit=>IsContact && Festival is not null && WindowOpen && Registration is null && Missing.Count==0 && Stages.Count>0;
+    public bool CanSubmit=>IsContact && Festival is not null && WindowOpen && (Registration is null or { Cancelled: true, RequiresPaymentReview: false }) && Missing.Count==0 && Stages.Count>0;
     public bool CanEdit => IsContact && GroupActive && Registration?.CanEdit == true;
     public bool CanEditAvailability => IsContact && GroupActive && Registration is { Cancelled: false };
     public bool CanConfirm => IsContact && GroupActive && Registration?.CanConfirm == true && AfterClosing;
@@ -50,7 +53,7 @@ public sealed record EnrollmentView(string GroupName,bool IsContact,FestivalEdit
     public bool GroupActive { get; init; }
     public bool AfterClosing { get; init; }
 }
-public enum EnrollmentResult { Saved,Forbidden,Invalid,Incomplete,Closed,AlreadyRegistered,EditionChanged,NoFestival,MissingRegistration,Locked,Conflict,TooEarly,Waitlisted,Confirmed,AlreadyConfirmed }
+public enum EnrollmentResult { Saved,Forbidden,Invalid,Incomplete,Closed,AlreadyRegistered,EditionChanged,NoFestival,MissingRegistration,Locked,Conflict,TooEarly,Waitlisted,Confirmed,AlreadyConfirmed, PaymentReview }
 
 public sealed class EnrollmentAvailabilityInput
 {

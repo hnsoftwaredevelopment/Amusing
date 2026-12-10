@@ -839,4 +839,7 @@
   <data name="BetaaldBedrag" xml:space="preserve"><value>Gezahlter Betrag</value></data>
   <data name="KoorOpWachtlijstGeplaatst" xml:space="preserve"><value>Chor auf die Warteliste gesetzt</value></data>
   <data name="ContactrollenHersteld" xml:space="preserve"><value>Kontaktrollen bereinigt</value></data>
+  <data name="KoorOpnieuwInschrijven" xml:space="preserve"><value>Chor erneut anmelden</value></data>
+  <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>Für diese Anmeldung ist eine Zahlung erfasst. Bitte wenden Sie sich an die Festivalorganisation, um Ihren Chor erneut anzumelden.</value></data>
+  <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Chor erneut angemeldet</value></data>
 </root>

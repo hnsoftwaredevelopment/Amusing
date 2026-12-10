@@ -41,7 +41,7 @@ public sealed class EnrollmentMailWorker(MySqlDataSource source, IConfiguration 
                 SELECT m.id, m.ontvanger, m.onderwerp, m.bericht, m.aanvrager_id, m.aanvrager_type,
                     m.nota_gegevens, m.ontvanger_rol, m.zanggroep_id, m.festival_id, m.opmaak_html, m.soort
                 FROM mijn_inschrijfmail m LEFT JOIN mijn_inschrijfmail prior ON prior.id=m.afhankelijk_van
-                WHERE m.verzonden IS NULL AND m.volgende_poging <= UTC_TIMESTAMP(6)
+                WHERE m.verzonden IS NULL AND m.vervallen_op IS NULL AND m.volgende_poging <= UTC_TIMESTAMP(6)
                     AND (m.afhankelijk_van IS NULL OR prior.verzonden IS NOT NULL)
                 ORDER BY m.volgende_poging, m.id LIMIT 1
                 """, connection);

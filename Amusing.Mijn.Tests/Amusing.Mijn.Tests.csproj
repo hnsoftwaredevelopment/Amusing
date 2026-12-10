@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\database\mijn\006-deelnemerstarieven.sql;..\database\mijn\007-festivaltarieven.sql;..\database\mijn\008-inschrijfmail.sql;..\database\mijn\009-deelname-notas.sql;..\database\mijn\016-mailroutering.sql;..\database\mijn\017-notamail.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\database\mijn\006-deelnemerstarieven.sql;..\database\mijn\007-festivaltarieven.sql;..\database\mijn\008-inschrijfmail.sql;..\database\mijn\009-deelname-notas.sql;..\database\mijn\016-mailroutering.sql;..\database\mijn\017-notamail.sql;..\database\mijn\027-herinschrijving.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\database\mijn\history-dev-*.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\database\mijn\enrollment-schema.sql" Link="enrollment-schema.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\database\mijn\018-mailingsjablonen.sql" Link="018-mailingsjablonen.sql" CopyToOutputDirectory="PreserveNewest" />

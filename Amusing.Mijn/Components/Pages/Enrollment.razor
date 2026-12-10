@@ -73,7 +73,11 @@ else
     {
      <p><a href="/koor/@Id/deelname-nota/@festival.Id">@T("DownloadDeelnamenotaPDF")</a></p>
     }
-    @if(registered.Cancelled){<p>@T("NeemContactOpMetDeOrganisatieAls")</p>}
+    @if(registered.Cancelled)
+    {
+     @if(registered.RequiresPaymentReview){<p>@T("HerinschrijvingBetalingBeheer")</p>}
+     else if(!view.CanSubmit){<p>@T("NeemContactOpMetDeOrganisatieAls")</p>}
+    }
     else if(view.IsContact && !registered.Confirmed)
     {
      @if(registered.Waitlisted){<p>@T("JeKuntBevestigenZodraDeOrganisatieJe")</p>}
@@ -89,7 +93,7 @@ else
     <p><a href="/koor/@Id">@T("Koorprofiel")</a> · <a href="/koor/@Id/personen">@T("PersonenEnRollen")</a></p>
    }
    else if(view.Stages.Count==0){<p>@T("ErZijnNogGeenPodiumtypenBeschikbaarNeem")</p>}
-   @if(view.Registration is null && view.CanSubmit && festival.WaitingList){<p class="notice">@T("DezeEditieWerktMetEenWachtlijstJe")</p>}
+   @if(view.CanSubmit && festival.WaitingList){<p class="notice">@T("DezeEditieWerktMetEenWachtlijstJe")</p>}
    @if(Input is not null)
    {
     <EditForm Model="Input" FormName="festival-enrollment" OnSubmit="RegisterAsync">
@@ -104,7 +108,7 @@ else
       <InputNumber id="headcount" @bind-Value="Input.Headcount" min="1" max="@int.MaxValue"/>
       <small>@T("IedereenDieOptreedtInclusiefDirigentEnMuzikanten")</small>
       @if (language == "nl") { <ValidationMessage For="()=>Input.Headcount"/> }
-      @if(view.Registration?.ForcedStage == true)
+      @if(view.Registration is { ForcedStage: true, Cancelled: false })
       {
        <p>@UiText.Format("ToegewezenPodiumtype",language,Input.PodiumType)</p>
        <input type="hidden" name="Input.PodiumType" value="@Input.PodiumType"/>
@@ -131,7 +135,7 @@ else
       @if (language == "nl") { <ValidationMessage For="()=>Input.Preference"/> }
       <AvailabilityFields Prefix="Input" Window="festival.Availability" From="@Input.AvailableFrom" Until="@Input.AvailableUntil" Language="@language" />
       @if(Configuration.GetValue<bool>("Mijn:IsTestEnvironment")){<p>@T("BijEenNieuweTestinschrijvingGaatDeTestmail")</p>}
-      <button type="submit">@(view.CanEdit ? T("WijzigingenOpslaan") : festival.WaitingList ? T("AanmeldenVoorDeWachtlijst") : T("KoorInschrijven"))</button>
+      <button type="submit">@(view.CanEdit ? T("WijzigingenOpslaan") : view.Registration?.Cancelled == true ? T("KoorOpnieuwInschrijven") : festival.WaitingList ? T("AanmeldenVoorDeWachtlijst") : T("KoorInschrijven"))</button>
      }
     </EditForm>
    }
@@ -208,8 +212,8 @@ else
  {
   invalidForm = !editContext.Validate();
   if (invalidForm) return;
-  var edit=!string.IsNullOrEmpty(Input!.Version);
-  Input.Review = edit && view?.Registration?.Review == true;
+  var edit=!string.IsNullOrEmpty(Input!.Version) && view?.Registration?.Cancelled != true;
+  Input.Review = view?.Registration?.Review == true;
   var ct=Context.HttpContext!.RequestAborted;
   var result=edit ? await Service.UpdateAsync(Actor,Group,Input,ct) : await Service.RegisterAsync(Actor,Group,Input,ct);
   await ShowResultAsync(result,edit);
@@ -231,6 +235,7 @@ else
    EnrollmentResult.Saved=>edit?T("DeWijzigingenZijnOpgeslagen"):T("DeAanmeldingIsOpgeslagen"),
    EnrollmentResult.Confirmed=>T("DeInschrijvingIsBevestigd"),
    EnrollmentResult.AlreadyConfirmed=>T("DeInschrijvingWasAlBevestigd"),
+   EnrollmentResult.PaymentReview=>T("HerinschrijvingBetalingBeheer"),
    EnrollmentResult.Locked=>T("DezeInschrijvingKanNietMeerWordenAangepast"),
    EnrollmentResult.Conflict=>T("DeInschrijvingIsInmiddelsGewijzigdControleerDe"),
    EnrollmentResult.TooEarly=>T("JeKuntBevestigenVanafDeDagNa"),
