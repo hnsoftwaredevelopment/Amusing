@@ -45,10 +45,10 @@ public partial class LoginTests
             """);
         Assert.Equal(2, Convert.ToInt32(await mail.ExecuteScalarAsync()));
         await using var oldPending = source.CreateCommand("""
-            SELECT COUNT(*) FROM mijn_inschrijfmail
+            SELECT GROUP_CONCAT(soort ORDER BY soort) FROM mijn_inschrijfmail
             WHERE gebeurtenis_id=0 AND verzonden IS NULL AND vervallen_op IS NOT NULL
             """);
-        Assert.Equal(2, Convert.ToInt32(await oldPending.ExecuteScalarAsync()));
+        Assert.Equal("nota,organisatie,organisatie",await oldPending.ExecuteScalarAsync());
     }
 
     [DatabaseFact]
