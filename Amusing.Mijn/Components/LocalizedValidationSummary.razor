@@ -3,7 +3,7 @@
 @if (MappingContext?.GetAllErrors(FormName) is { } errors && errors.Any())
 {
     <ul class="validation-errors">
-        @foreach (var key in errors.Select(error => MessageKey(error.Path)).Distinct())
+        @foreach (var key in errors.Select(error => MessageKey(error.Name)).Distinct())
         {
             <li class="validation-message">@UiText.Get(key, Language)</li>
         }
@@ -19,10 +19,10 @@ else
     [Parameter, EditorRequired] public string FormName { get; set; } = "";
     [Parameter, EditorRequired] public string Language { get; set; } = "nl";
 
-    private static string MessageKey(string path) => path switch
+    private static string MessageKey(string name) => name switch
     {
-        "Input.Headcount" => nameof(ValidationText.InvalidHeadcount),
-        "Input.GenreId" => nameof(ValidationText.RequiredChoirGenre),
+        nameof(EnrollmentInput.Headcount) => nameof(ValidationText.InvalidHeadcount),
+        nameof(ChoirProfileInput.GenreId) => nameof(ValidationText.RequiredChoirGenre),
         _ => "ControleerDeIngevuldeGegevens"
     };
 }
