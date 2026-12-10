@@ -79,7 +79,7 @@ public sealed partial class ChoirProfiles(MySqlDataSource source, IHttpContextAc
             cmd.Transaction=tx;
             cmd.CommandText="UPDATE ah_zanggroepen SET naam=@name,standplaats=@city,land=@country,genre_id=@genre,website=@website,beschrijving=@description,rekeningnr=@bank WHERE zanggroep_id=@group";
             var description = changes.Contains(nameof(input.Description)) ? input.Description : current.Description;
-            Add(cmd,"@name",input.Name); Add(cmd,"@city",input.City); Add(cmd,"@country",input.Country); Add(cmd,"@genre",input.GenreId); Add(cmd,"@website",input.Website); Add(cmd,"@description",description); Add(cmd,"@bank",input.BankAccount); Add(cmd,"@group",group);
+            Add(cmd,"@name",input.Name); Add(cmd,"@city",input.City); Add(cmd,"@country",changes.Contains(nameof(input.Country)) ? input.Country : current.Country); Add(cmd,"@genre",input.GenreId); Add(cmd,"@website",input.Website); Add(cmd,"@description",description); Add(cmd,"@bank",input.BankAccount); Add(cmd,"@group",group);
             await cmd.ExecuteNonQueryAsync(ct);
         }
         await using(var cmd=connection.CreateCommand())

@@ -90,9 +90,12 @@
 .enrollment-shortcut:hover { background: #003863; }
 .invitation-notice {
     position: fixed;
-    inset: 20vh 1rem auto;
-    width: min(32rem, calc(100vw - 2rem));
-    margin-inline: auto;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    margin: auto;
     padding: 1.5rem;
     border: 2px solid #014983;
     border-radius: .6rem;

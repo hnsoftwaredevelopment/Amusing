@@ -11,14 +11,20 @@ public sealed class ChoirProfileInput : IValidatableObject
     [Required, StringLength(3)] public string Country { get; set; } = "";
     [Range(1,255,ErrorMessage="Kies een genre.")] public int GenreId { get; set; }
     [StringLength(255)] public string Website { get; set; } = "";
-    [StringLength(80), EmailAddress(ErrorMessage="Vul een geldig e-mailadres in.")] public string? Email { get; set; }
+    private string? email;
+    [StringLength(80), EmailAddress(ErrorMessage="Vul een geldig e-mailadres in.")]
+    public string? Email
+    {
+        get => email;
+        set => email = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
     [StringLength(10000)] public string Description { get; set; } = "";
     [StringLength(50)] public string BankAccount { get; set; } = "";
     public string Version { get; set; } = "";
     public void Normalize()
     {
         Name=Name?.Trim() ?? ""; City=City?.Trim() ?? ""; Country=Country?.Trim().ToUpperInvariant() ?? "";
-        Website=Website?.Trim() ?? ""; Email=string.IsNullOrWhiteSpace(Email) ? null : Email.Trim();
+        Website=Website?.Trim() ?? ""; Email=Email?.Trim();
         Description=Description?.Trim() ?? ""; BankAccount=string.Concat((BankAccount ?? "").Where(c=>!char.IsWhiteSpace(c))).ToUpperInvariant();
     }
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
@@ -39,7 +45,7 @@ public sealed class ChoirProfileInput : IValidatableObject
         }
         return remainder==1;
     }
-    public static ChoirProfileInput From(ChoirProfile p)=>new(){Name=p.Name,City=p.City,Country=p.Country,GenreId=p.GenreId,Website=p.Website,Email=p.Email,Description=ChoirDescription.ToPlainText(p.Description),BankAccount=p.BankAccount ?? "",Version=p.Version};
+    public static ChoirProfileInput From(ChoirProfile p)=>new(){Name=p.Name,City=p.City,Country=p.Country.Trim().ToUpperInvariant(),GenreId=p.GenreId,Website=p.Website,Email=p.Email,Description=ChoirDescription.ToPlainText(p.Description),BankAccount=p.BankAccount ?? "",Version=p.Version};
     internal string Stamp()=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new object?[]{Name,City,Country,GenreId,Website,Email ?? "",Description,BankAccount}))));
 }
 public sealed record ChoirProfile(string Name,string City,string Country,int GenreId,string Website,string Email,string Description,string? BankAccount,bool CanEdit,bool CanReadBank,string Version);
