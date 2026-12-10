@@ -49,12 +49,12 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
                    COALESCE(CAST(bevestigd AS CHAR) >= '2000-01-01',0),
                    podiumkeuze_geforceerd,
                    IF(i.beschikbaarheid_eigen=0,f.eerste_optreden,i.beschikbaar_van),
-                   IF(i.beschikbaarheid_eigen=0,f.laatste_optreden,i.beschikbaar_tot),i.beschikbaarheid_eigen
+                   IF(i.beschikbaarheid_eigen=0,f.laatste_optreden,i.beschikbaar_tot),i.beschikbaarheid_eigen,i.mijn_herinschrijving_id,COALESCE(i.betaald_bedrag,0)<>0
             FROM ah_inschrijvingen i JOIN ah_festivals f ON f.festival_id=i.festival_id
             WHERE i.festival_id=@festival AND i.zanggroep_id=@group
             """+(locked?" FOR UPDATE":""));
         Add(cmd,"@festival",festival);Add(cmd,"@group",group);await using var reader=await cmd.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct)?new FestivalRegistration(reader.GetFieldValue<uint>(0),reader.GetString(1),reader.GetString(2)=="ja",Convert.ToInt32(reader.GetValue(3)),Convert.ToInt32(reader.GetValue(4)),reader.GetBoolean(5),reader.GetBoolean(6),reader.GetBoolean(7),reader.GetBoolean(8),reader.GetBoolean(9)) { AvailableFrom = reader.GetFieldValue<TimeSpan>(10), AvailableUntil = reader.GetFieldValue<TimeSpan>(11), CustomAvailability=reader.GetBoolean(12) }:null;
+        return await reader.ReadAsync(ct)?new FestivalRegistration(reader.GetFieldValue<uint>(0),reader.GetString(1),reader.GetString(2)=="ja",Convert.ToInt32(reader.GetValue(3)),Convert.ToInt32(reader.GetValue(4)),reader.GetBoolean(5),reader.GetBoolean(6),reader.GetBoolean(7),reader.GetBoolean(8),reader.GetBoolean(9)) { AvailableFrom = reader.GetFieldValue<TimeSpan>(10), AvailableUntil = reader.GetFieldValue<TimeSpan>(11), CustomAvailability=reader.GetBoolean(12), ReenrollmentId=reader.GetFieldValue<ulong>(13), HasRecordedAmount=reader.GetBoolean(14) }:null;
     }
     private static bool Contact(List<Role> roles,uint actor)=>roles.Any(r=>r.Person==actor && r.Active && r.Name is "contactpersoon1" or "contactpersoon2");
     private static List<string> Missing(Group group,List<Role> roles)
@@ -90,35 +90,81 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
     public async Task<EnrollmentResult> RegisterAsync(uint actor,uint group,EnrollmentInput input,CancellationToken ct)
     {
         await using var connection=await source.OpenConnectionAsync(ct);await using var tx=await connection.BeginTransactionAsync(ct);
+        // Match the placement worker's lock order before changing the registration.
+        await using (var placement = Command(connection,tx,"SELECT festival_id FROM mijn_wachtlijstplaatsingen WHERE festival_id=@festival AND zanggroep_id=@group FOR UPDATE"))
+        {
+            Add(placement,"@festival",input.FestivalId); Add(placement,"@group",group);
+            await placement.ExecuteScalarAsync(ct);
+        }
         var roles=await RolesAsync(connection,tx,group,true,ct);
         if(!SupportMode.CanSupport(supportContext,actor,group) && !Contact(roles,actor)) return EnrollmentResult.Forbidden;
         var info=await GroupAsync(connection,tx,group,true,ct);if(info is null) return EnrollmentResult.Forbidden;
         var festival=await FestivalAsync(connection,tx,DateOnly.FromDateTime(clock.Now),true,ct);
         if(festival is null) return EnrollmentResult.NoFestival;
         if(input.FestivalId!=festival.Id) return EnrollmentResult.EditionChanged;
-        if(await RegistrationAsync(connection,tx,festival.Id,group,ct) is not null) return EnrollmentResult.AlreadyRegistered;
+        var existing=await RegistrationAsync(connection,tx,festival.Id,group,ct,locked:true);
+        if(existing is { Cancelled:false }) return EnrollmentResult.AlreadyRegistered;
+        if(existing?.RequiresPaymentReview==true) return EnrollmentResult.PaymentReview;
+        if(!string.IsNullOrEmpty(input.Version) && existing?.Version!=input.Version) return EnrollmentResult.Conflict;
         if(!festival.IsOpen(DateOnly.FromDateTime(clock.Now))) return EnrollmentResult.Closed;
         if(Missing(info,roles).Count>0) return EnrollmentResult.Incomplete;
         input.PodiumType=input.PodiumType?.Trim().ToUpperInvariant() ?? "";
         if(!Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true)) return EnrollmentResult.Invalid;
         if (!ResolveAvailability(festival, input.AvailableFrom, input.AvailableUntil, null, out var from, out var until)) return EnrollmentResult.Invalid;
         var stages=await StagesAsync(connection,tx,festival.Id,ct);
-        if(!stages.Any(p=>p.Id==input.PodiumType)) return EnrollmentResult.Invalid;
+        if(existing is { ForcedStage:true })
+        {
+            if(input.PodiumType!=existing.PodiumType) return EnrollmentResult.Invalid;
+        }
+        else if(!stages.Any(p=>p.Id==input.PodiumType)) return EnrollmentResult.Invalid;
         var now=clock.Now;var today=DateOnly.FromDateTime(now);
         if(festival.Date<today) return EnrollmentResult.EditionChanged;
         if(!festival.IsOpen(today)) return EnrollmentResult.Closed;
-        await using(var cmd=Command(connection,tx,"INSERT INTO ah_inschrijvingen(festival_id,zanggroep_id,aantal_deelnemers,podiumsoort,wens_4,ingeschreven,wachtlijst,binnenoptredens,buitenoptredens,beschikbaar_van,beschikbaar_tot,beschikbaarheid_eigen) VALUES(@festival,@group,@count,@stage,@review,@now,@waiting,@inside,@outside,@from,@until,@custom)"))
+        // Do not race a worker that has already claimed old enrollment mail.
+        var lockHeld = false;
+        if (existing is not null)
         {
-            Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",input.Headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",input.Review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
-            Add(cmd,"@from",from);Add(cmd,"@until",until);Add(cmd,"@custom",from!=festival.FirstPerformance || until!=festival.LastPerformance);
-            try{await cmd.ExecuteNonQueryAsync(ct);}catch(MySqlException error) when(error.Number==1062){return EnrollmentResult.AlreadyRegistered;}
+            await using var acquire=Command(connection,tx,"SELECT GET_LOCK(CONCAT(DATABASE(), ':inschrijfmail'), 2)");
+            lockHeld=Convert.ToInt32(await acquire.ExecuteScalarAsync(ct))==1;
+            if(!lockHeld) return EnrollmentResult.Conflict;
         }
-        await using(var cmd=Command(connection,tx,"INSERT INTO mijn_audit_log(occurred_at,actor_type,actor_id,action,group_id,festival_id,changed_fields) VALUES(UTC_TIMESTAMP(6),@actorType,@actor,'FestivalEnrolled',@group,@festival,'Registration,Headcount,PodiumType,Preference,Review,WaitingList,AvailableFrom,AvailableUntil')"))
+        try
         {
-            Add(cmd,"@actorType",SupportMode.AuditType(supportContext,actor,group));Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@festival",festival.Id);await cmd.ExecuteNonQueryAsync(ct);
+            var reenrollmentId = existing is null ? 0UL : await ArchiveEnrollmentAsync(connection,tx,festival.Id,group,ct);
+            var save = existing is null
+                ? "INSERT INTO ah_inschrijvingen(festival_id,zanggroep_id,aantal_deelnemers,podiumsoort,wens_4,ingeschreven,wachtlijst,binnenoptredens,buitenoptredens,beschikbaar_van,beschikbaar_tot,beschikbaarheid_eigen) VALUES(@festival,@group,@count,@stage,@review,@now,@waiting,@inside,@outside,@from,@until,@custom)"
+                : """
+                  UPDATE ah_inschrijvingen SET aantal_deelnemers=@count,podiumsoort=@stage,wens_4=@review,
+                      ingeschreven=@now,wachtlijst=@waiting,binnenoptredens=@inside,buitenoptredens=@outside,
+                      beschikbaar_van=@from,beschikbaar_tot=@until,beschikbaarheid_eigen=@custom,
+                      afgehaakt=NULL,bevestigd=NULL,mijn_herinschrijving_id=@event
+                  WHERE festival_id=@festival AND zanggroep_id=@group
+                  """;
+            await using(var cmd=Command(connection,tx,save))
+            {
+                Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",input.Headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",input.Review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
+                Add(cmd,"@from",from);Add(cmd,"@until",until);Add(cmd,"@custom",from!=festival.FirstPerformance || until!=festival.LastPerformance);
+                if (existing is not null) Add(cmd,"@event",reenrollmentId);
+                try{await cmd.ExecuteNonQueryAsync(ct);}catch(MySqlException error) when(error.Number==1062){return EnrollmentResult.AlreadyRegistered;}
+            }
+            await using(var cmd=Command(connection,tx,"INSERT INTO mijn_audit_log(occurred_at,actor_type,actor_id,action,group_id,festival_id,changed_fields) VALUES(UTC_TIMESTAMP(6),@actorType,@actor,@action,@group,@festival,'Registration,Headcount,PodiumType,Preference,Review,WaitingList,AvailableFrom,AvailableUntil')"))
+            {
+                Add(cmd,"@action",existing is null ? "FestivalEnrolled" : "FestivalReenrolled");
+                Add(cmd,"@actorType",SupportMode.AuditType(supportContext,actor,group));Add(cmd,"@actor",actor);Add(cmd,"@group",group);Add(cmd,"@festival",festival.Id);await cmd.ExecuteNonQueryAsync(ct);
+            }
+            var registration = await RegistrationAsync(connection, tx, festival.Id, group, ct);
+            await QueueEnrollmentMailAsync(connection, tx, festival, group, info.Name, registration!, ct);
+            await tx.CommitAsync(ct);return EnrollmentResult.Saved;
         }
-        var registration = await RegistrationAsync(connection, tx, festival.Id, group, ct);
-        await QueueEnrollmentMailAsync(connection, tx, festival, group, info.Name, registration!, ct);
-        await tx.CommitAsync(ct);return EnrollmentResult.Saved;
+        finally
+        {
+            if (lockHeld)
+            {
+                if (tx.Connection is not null) await tx.RollbackAsync(CancellationToken.None);
+                await using var release=Command(connection,null,"DO RELEASE_LOCK(CONCAT(DATABASE(), ':inschrijfmail'))");
+                ((MySqlCommand)release).CommandTimeout=3;
+                await release.ExecuteNonQueryAsync(CancellationToken.None);
+            }
+        }
     }
 }

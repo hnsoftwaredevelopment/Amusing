@@ -151,8 +151,8 @@ public sealed partial class ChoirEnrollments
             string? note = null, string? role = null, ulong? dependsOn = null, string? html = null)
         {
             await using var cmd = Command(connection, tx, """
-                INSERT INTO mijn_inschrijfmail(festival_id,zanggroep_id,soort,ontvanger,onderwerp,bericht,volgende_poging,aanvrager_id,aanvrager_type,nota_gegevens,ontvanger_rol,afhankelijk_van,opmaak_html)
-                VALUES(@festival,@group,@kind,@recipient,@subject,@body,UTC_TIMESTAMP(6),@actor,@actorType,@note,@role,@dependsOn,@html)
+                INSERT INTO mijn_inschrijfmail(festival_id,zanggroep_id,soort,ontvanger,onderwerp,bericht,volgende_poging,aanvrager_id,aanvrager_type,nota_gegevens,ontvanger_rol,afhankelijk_van,opmaak_html,gebeurtenis_id)
+                VALUES(@festival,@group,@kind,@recipient,@subject,@body,UTC_TIMESTAMP(6),@actor,@actorType,@note,@role,@dependsOn,@html,@event)
                 ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), onderwerp=VALUES(onderwerp), bericht=VALUES(bericht),
                     volgende_poging=VALUES(volgende_poging), aanvrager_id=VALUES(aanvrager_id),
                     aanvrager_type=VALUES(aanvrager_type), nota_gegevens=VALUES(nota_gegevens),
@@ -162,6 +162,7 @@ public sealed partial class ChoirEnrollments
             Add(cmd, "@festival", festival.Id);
             Add(cmd, "@group", group);
             Add(cmd, "@kind", kind);
+            Add(cmd, "@event", registration.ReenrollmentId);
             Add(cmd, "@recipient", recipient);
             Add(cmd, "@subject", testEnvironment && kind != "organisatie" ? $"{mailSubject} ({kind})" : mailSubject);
             Add(cmd, "@body", body);

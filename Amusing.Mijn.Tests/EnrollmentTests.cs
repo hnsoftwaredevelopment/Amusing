@@ -19,7 +19,15 @@ public partial class LoginTests
         await Execute(mailingTemplates);
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "019-mailopmaak.sql")));
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "022-wachtlijstplaatsing.sql")));
-        await Execute("DELETE FROM mijn_wachtlijstplaatsingen");
+        await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "025-betaald-bedrag.sql")));
+        await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "027-herinschrijving.sql")));
+        await Execute("""
+            ALTER TABLE mijn_inschrijfmail ADD COLUMN IF NOT EXISTS gebeurtenis_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                DROP INDEX IF EXISTS uq_inschrijfmail,
+                ADD UNIQUE INDEX uq_inschrijfmail (festival_id, zanggroep_id, soort, ontvanger, gebeurtenis_id);
+            DELETE FROM mijn_wachtlijstplaatsingen;
+            DELETE FROM mijn_herinschrijving_historie;
+            """);
         await Execute("DELETE FROM mijn_inschrijfmail; DELETE FROM mijn_deelname_notas");
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "007-festivaltarieven.sql")));
     }

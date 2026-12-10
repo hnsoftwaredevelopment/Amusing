@@ -21,11 +21,12 @@ public sealed partial class ChoirEnrollments
 
         await using (var pending = Command(connection, tx, """
             SELECT 1 FROM mijn_inschrijfmail WHERE festival_id=@festival AND zanggroep_id=@group
-                AND soort='kopienota' AND verzonden IS NULL LIMIT 1
+                AND soort='kopienota' AND verzonden IS NULL AND vervallen_op IS NULL AND gebeurtenis_id=@event LIMIT 1
             """))
         {
             Add(pending, "@festival", festival);
             Add(pending, "@group", group);
+            Add(pending, "@event", registration.ReenrollmentId);
             if (await pending.ExecuteScalarAsync(ct) is not null) return "al-klaargezet";
         }
 
@@ -63,13 +64,14 @@ public sealed partial class ChoirEnrollments
         var (subject, body, html) = await CreateNoteMailAsync(connection,tx,note,language,choir.Name.Replace('\r',' ').Replace('\n',' '),ct);
         await using var queue = Command(connection, tx, """
             INSERT INTO mijn_inschrijfmail(festival_id,zanggroep_id,soort,ontvanger,onderwerp,bericht,volgende_poging,
-                aanvrager_id,aanvrager_type,nota_gegevens,ontvanger_rol,opmaak_html)
-            VALUES(@festival,@group,'kopienota',@recipient,@subject,@body,UTC_TIMESTAMP(6),@actor,'choir_person',@note,'penningmeester',@html)
+                aanvrager_id,aanvrager_type,nota_gegevens,ontvanger_rol,opmaak_html,gebeurtenis_id)
+            VALUES(@festival,@group,'kopienota',@recipient,@subject,@body,UTC_TIMESTAMP(6),@actor,'choir_person',@note,'penningmeester',@html,@event)
             ON DUPLICATE KEY UPDATE onderwerp=VALUES(onderwerp),bericht=VALUES(bericht),volgende_poging=VALUES(volgende_poging),
                 aanvrager_id=VALUES(aanvrager_id),nota_gegevens=VALUES(nota_gegevens),opmaak_html=VALUES(opmaak_html),pogingen=0,verzonden=NULL
             """);
         Add(queue, "@festival", festival);
         Add(queue, "@group", group);
+        Add(queue, "@event", registration.ReenrollmentId);
         Add(queue, "@recipient", recipient);
         Add(queue, "@subject", subject);
         Add(queue, "@body", body);

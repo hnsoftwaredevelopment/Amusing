@@ -839,4 +839,7 @@
   <data name="BetaaldBedrag" xml:space="preserve"><value>Betaald bedrag</value></data>
   <data name="KoorOpWachtlijstGeplaatst" xml:space="preserve"><value>Koor op de wachtlijst geplaatst</value></data>
   <data name="ContactrollenHersteld" xml:space="preserve"><value>Contactrollen hersteld</value></data>
+  <data name="KoorOpnieuwInschrijven" xml:space="preserve"><value>Koor opnieuw inschrijven</value></data>
+  <data name="HerinschrijvingBetalingBeheer" xml:space="preserve"><value>Voor deze inschrijving is een betaling vastgelegd. Neem contact op met de organisatie om je koor opnieuw in te schrijven.</value></data>
+  <data name="KoorOpnieuwIngeschreven" xml:space="preserve"><value>Koor opnieuw ingeschreven</value></data>
 </root>
