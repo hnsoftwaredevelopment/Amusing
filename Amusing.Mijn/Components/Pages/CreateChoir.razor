@@ -20,17 +20,17 @@ else
     @if (error is not null) { <p class="error" role="alert">@error</p> }
     <EditForm Model="Input" FormName="new-choir" OnSubmit="CreateAsync" class="profile-card">
         <DataAnnotationsValidator />
-        <ValidationSummary />
-        <label for="name">@T("Koornaam") *</label>
+        <LocalizedValidationSummary FormName="new-choir" Language="@language" />
+        <label for="name">@T("Koornaam")</label>
         <InputText id="name" @bind-Value="Input!.Name" maxlength="80" />
-        <label for="city">@T("Standplaats") *</label>
+        <label for="city">@T("Standplaats")</label>
         <InputText id="city" @bind-Value="Input!.City" maxlength="50" />
-        <label for="country">@T("Land") *</label>
+        <label for="country">@T("Land")</label>
         <InputSelect id="country" @bind-Value="Input!.Country">
             <option value="">@T("KiesEenLand")</option>
             @foreach (var item in countries) { <option value="@item.Id" selected="@(Input!.Country == item.Id)">@item.Name</option> }
         </InputSelect>
-        <label for="genre">@T("Genre") *</label>
+        <label for="genre">@T("Genre")</label>
         <InputSelect id="genre" @bind-Value="Input!.GenreId">
             <option value="0">@T("KiesEenGenre")</option>
             @foreach (var item in genres) { <option value="@item.Id" selected="@(Input!.GenreId.ToString() == item.Id)">@item.Name</option> }

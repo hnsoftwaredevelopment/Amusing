@@ -28,7 +28,7 @@ else
     @if (profile.CanEdit && Input is not null)
     {
         <EditForm Model="Input" FormName="choir-profile" data-choir-profile="" OnSubmit="SaveAsync" class="profile-card">
-            <DataAnnotationsValidator /><ValidationSummary />
+            <DataAnnotationsValidator /><LocalizedValidationSummary FormName="choir-profile" Language="@language" />
             <input type="hidden" name="Input.Version" value="@Input.Version" />
             <div class="form-grid">
                 <div><label for="name">@T("Koornaam")</label><InputText id="name" @bind-Value="Input.Name" maxlength="80" /><ValidationMessage For="()=>Input.Name" /></div>
@@ -53,7 +53,7 @@ else
         <dl class="profile-card">
             <dt>@T("Standplaats2")</dt><dd>@profile.City</dd>
             <dt>@T("Land2")</dt><dd>@(countries.FirstOrDefault(x=>string.Equals(x.Id,profile.Country,StringComparison.OrdinalIgnoreCase))?.Name ?? profile.Country)</dd>
-            <dt>@T("Genre")</dt><dd>@(genres.FirstOrDefault(x=>x.Id==profile.GenreId.ToString())?.Name)</dd>
+            <dt>@T("ChoirGenreLabel")</dt><dd>@(genres.FirstOrDefault(x=>x.Id==profile.GenreId.ToString())?.Name)</dd>
             <dt>Website</dt><dd>@profile.Website</dd>
             <dt>@T("EmailadresKoor")</dt><dd>@profile.Email</dd>
             <dt>@T("InformatieOverJeKoorVoorOpDe")</dt><dd class="description">@ChoirDescription.ToPlainText(profile.Description)</dd>

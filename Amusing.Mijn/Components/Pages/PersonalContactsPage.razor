@@ -18,7 +18,7 @@
     @if (message is not null) { <p role="status">@message</p> }
     <EditForm Model="Input" FormName="personal-contact" OnSubmit="SaveAsync">
         <DataAnnotationsValidator />
-        <ValidationSummary />
+        <LocalizedValidationSummary FormName="personal-contact" Language="@language" />
         <label for="first-name">@T("Voornaam")</label>
         <InputText id="first-name" @bind-Value="Input.FirstName" maxlength="40" autocomplete="given-name" />
         <label for="prefix">@T("Tussenvoegsel")</label>

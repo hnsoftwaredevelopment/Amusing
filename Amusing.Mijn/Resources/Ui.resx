@@ -902,4 +902,5 @@
   <data name="SupportLoginHelp" xml:space="preserve"><value>Gebruik je gebruikersnaam en wachtwoord van Amusing Beheer.</value></data>
   <data name="SupportLoginFailed" xml:space="preserve"><value>Inloggen is niet gelukt. Controleer je gebruikersnaam en wachtwoord.</value></data>
   <data name="ChoirMemberLogin" xml:space="preserve"><value>Inloggen als koorlid</value></data>
+  <data name="ChoirGenreLabel" xml:space="preserve"><value>Genre</value></data>
 </root>

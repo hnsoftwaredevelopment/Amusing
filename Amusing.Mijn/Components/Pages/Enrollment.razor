@@ -100,13 +100,12 @@ else
      <DataAnnotationsValidator/>
      @if(view.CanSubmit || view.CanEdit)
      {
-      <ValidationSummary />
+      <LocalizedValidationSummary FormName="festival-enrollment" Language="@language" />
       <input type="hidden" name="Input.FestivalId" value="@Input.FestivalId"/>
       <input type="hidden" name="Input.Version" value="@Input.Version"/>
       <label for="headcount">@T("AantalDeelnemers2")</label>
-      <InputNumber id="headcount" @bind-Value="Input.Headcount" min="1" max="@int.MaxValue"/>
+      <InputNumber id="headcount" required @bind-Value="Input.Headcount" min="1" max="@int.MaxValue"/>
       <small>@T("IedereenDieOptreedtInclusiefDirigentEnMuzikanten")</small>
-      <ValidationMessage For="()=>Input.Headcount"/>
       @if(view.Registration?.ForcedStage == true)
       {
        <p>@UiText.Format("ToegewezenPodiumtype",language,Input.PodiumType)</p>

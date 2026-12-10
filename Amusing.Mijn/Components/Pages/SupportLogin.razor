@@ -12,7 +12,7 @@
         <AntiforgeryToken />
         <label for="username">@T("Gebruikersnaam")</label>
         <input id="username" name="username" autocomplete="username" maxlength="100" required />
-        <Amusing.Mijn.Components.LoginPassword />
+        <Amusing.Mijn.Components.LoginPassword Label="@T("Wachtwoord")" ShowLabel="@T("WachtwoordTonen")" HideLabel="@T("WachtwoordVerbergen")" />
         <button type="submit">@T("Inloggen")</button>
     </form>
     @if (Gewijzigd == "1") { <p role="status">@T("JeWachtwoordIsAangepastLogOpnieuwIn")</p> }

@@ -902,4 +902,5 @@
   <data name="SupportLoginHelp" xml:space="preserve"><value>Verwende deinen Benutzernamen und dein Passwort für Amusing Beheer.</value></data>
   <data name="SupportLoginFailed" xml:space="preserve"><value>Die Anmeldung ist fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort.</value></data>
   <data name="ChoirMemberLogin" xml:space="preserve"><value>Als Chormitglied anmelden</value></data>
+  <data name="ChoirGenreLabel" xml:space="preserve"><value>Genre</value></data>
 </root>
