@@ -221,6 +221,7 @@
 
 .beheer-variable-reference {
     flex: 0 0 auto;
+    margin-bottom: 0.85rem;
     border: 1px solid #ccc;
     border-radius: 8px;
     background: #f5f7f9;
