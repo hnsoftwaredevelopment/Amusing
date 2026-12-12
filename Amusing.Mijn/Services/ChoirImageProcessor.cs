@@ -62,5 +62,5 @@ public static class ChoirImageProcessor
         return new(encoded.ToArray(),kind=="logo"?"image/png":"image/jpeg");
     }
     public static ChoirImageData? ReadLegacy(byte[]? stored) =>
-        LegacyChoirImage.Read(stored) is { } image ? new(image.Bytes, image.ContentType) : null;
+        LegacyChoirImage.Read(stored, maxPixels: 25_000_000) is { } image ? new(image.Bytes, image.ContentType) : null;
 }

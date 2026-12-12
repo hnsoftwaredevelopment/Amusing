@@ -12,7 +12,7 @@ public static class LegacyChoirImage
     public static string? Preview(byte[]? stored) =>
         Read(stored) is { } image ? $"data:{image.ContentType};base64,{Convert.ToBase64String(image.Bytes)}" : null;
 
-    public static (byte[] Bytes, string ContentType)? Read(byte[]? stored)
+    public static (byte[] Bytes, string ContentType)? Read(byte[]? stored, long maxPixels = long.MaxValue)
     {
         if (stored is null || stored.Length == 0 || stored.Length > MaxStoredBytes)
             return null;
@@ -47,7 +47,7 @@ public static class LegacyChoirImage
         using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data);
         if (codec is null || codec.Info.Width <= 0 || codec.Info.Height <= 0 ||
-            (long)codec.Info.Width * codec.Info.Height > 25_000_000)
+            (long)codec.Info.Width * codec.Info.Height > maxPixels)
             return null;
 
         return (bytes, contentType);
