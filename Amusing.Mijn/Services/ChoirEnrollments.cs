@@ -29,9 +29,17 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
     }
     private static async Task<FestivalEdition?> FestivalAsync(DbConnection connection,DbTransaction? tx,DateOnly today,bool locked,CancellationToken ct)
     {
-        await using var cmd=Command(connection,tx,"SELECT festival_id,festivaldatum,start_inschrijving,eind_inschrijving,wachtlijst,eerste_optreden,laatste_optreden FROM ah_festivals WHERE festivaldatum>=@today ORDER BY festivaldatum,festival_id LIMIT 1"+(locked?" FOR UPDATE":""));
+        await using var cmd=Command(connection,tx,"SELECT festival_id,festivaldatum,start_inschrijving,eind_inschrijving,wachtlijst,eerste_optreden,laatste_optreden,beoordeling_beschikbaar,beoordelingsvraag_nl,beoordelingsvraag_de,beoordelingsvraag_en FROM ah_festivals WHERE festivaldatum>=@today ORDER BY festivaldatum,festival_id LIMIT 1"+(locked?" FOR UPDATE":""));
         Add(cmd,"@today",today.ToDateTime(TimeOnly.MinValue));await using var reader=await cmd.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct)?new FestivalEdition(reader.GetFieldValue<uint>(0),DateOnly.FromDateTime(reader.GetDateTime(1)),DateOnly.FromDateTime(reader.GetDateTime(2)),DateOnly.FromDateTime(reader.GetDateTime(3)),reader.GetBoolean(4)) { FirstPerformance = reader.GetFieldValue<TimeSpan>(5), LastPerformance = reader.GetFieldValue<TimeSpan>(6) }:null;
+        if (!await reader.ReadAsync(ct)) return null;
+        string? Question(int column) => reader.IsDBNull(column) ? null : reader.GetString(column);
+        return new FestivalEdition(reader.GetFieldValue<uint>(0), DateOnly.FromDateTime(reader.GetDateTime(1)),
+            DateOnly.FromDateTime(reader.GetDateTime(2)), DateOnly.FromDateTime(reader.GetDateTime(3)), reader.GetBoolean(4))
+        {
+            FirstPerformance = reader.GetFieldValue<TimeSpan>(5),
+            LastPerformance = reader.GetFieldValue<TimeSpan>(6),
+            ReviewSettings = new(reader.GetBoolean(7), Question(8), Question(9), Question(10))
+        };
     }
     private static async Task<List<EnrollmentStage>> StagesAsync(DbConnection connection,DbTransaction? tx,uint festival,CancellationToken ct)
     {
@@ -110,6 +118,10 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
         if(Missing(info,roles).Count>0) return EnrollmentResult.Incomplete;
         input.PodiumType=input.PodiumType?.Trim().ToUpperInvariant() ?? "";
         if(!Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true)) return EnrollmentResult.Invalid;
+        var previousReview = existing?.Review == true;
+        if (!festival.ReviewSettings.Enabled && input.Review is { } requestedReview && requestedReview != previousReview)
+            return EnrollmentResult.ReviewUnavailable;
+        var review = festival.ReviewSettings.Enabled ? input.Review == true : previousReview;
         if (!ResolveAvailability(festival, input.AvailableFrom, input.AvailableUntil, null, out var from, out var until)) return EnrollmentResult.Invalid;
         var stages=await StagesAsync(connection,tx,festival.Id,ct);
         if(existing is { ForcedStage:true })
@@ -142,7 +154,7 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
                   """;
             await using(var cmd=Command(connection,tx,save))
             {
-                Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",input.Headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",input.Review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
+                Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",input.Headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
                 Add(cmd,"@from",from);Add(cmd,"@until",until);Add(cmd,"@custom",from!=festival.FirstPerformance || until!=festival.LastPerformance);
                 if (existing is not null) Add(cmd,"@event",reenrollmentId);
                 try{await cmd.ExecuteNonQueryAsync(ct);}catch(MySqlException error) when(error.Number==1062){return EnrollmentResult.AlreadyRegistered;}

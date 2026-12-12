@@ -21,6 +21,8 @@ public partial class LoginTests
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "022-wachtlijstplaatsing.sql")));
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "025-betaald-bedrag.sql")));
         await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "027-herinschrijving.sql")));
+        await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "028-festivalbeoordeling.sql")));
+        await Execute("UPDATE ah_festivals SET beoordeling_beschikbaar=1 WHERE festival_id=2027");
         await Execute("""
             ALTER TABLE mijn_inschrijfmail ADD COLUMN IF NOT EXISTS gebeurtenis_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
                 DROP INDEX IF EXISTS uq_inschrijfmail,
@@ -127,12 +129,16 @@ public partial class LoginTests
     [DatabaseFact] public async Task WebEnrollmentValidatesCsrfAndPreservesExistingRegistration()
     {
         await ReadyChoir();await Login();
+        await Execute("UPDATE ah_festivals SET beoordeling_beschikbaar=0 WHERE festival_id=2027");
         var html=await client.GetStringAsync("/koor/1/inschrijven");
         Assert.DoesNotContain("Input.Review", html);
         var token=System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(html,"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
         var fields=new Dictionary<string,string>{["_handler"]="festival-enrollment",["Input.FestivalId"]="2027",["Input.Headcount"]="35",["Input.PodiumType"]="A",["Input.Preference"]="02",["Input.Review"]="true"};
         Assert.Equal(System.Net.HttpStatusCode.BadRequest,(await client.PostAsync("/koor/1/inschrijven",new FormUrlEncodedContent(fields))).StatusCode);
         fields["__RequestVerificationToken"]=token;
+        var rejected = await client.PostAsync("/koor/1/inschrijven", new FormUrlEncodedContent(fields));
+        Assert.Contains("De beoordeling of competitie is niet beschikbaar", await rejected.Content.ReadAsStringAsync());
+        fields.Remove("Input.Review");
         var response=await client.PostAsync("/koor/1/inschrijven",new FormUrlEncodedContent(fields));
         var body=await response.Content.ReadAsStringAsync();
         Assert.Equal(System.Net.HttpStatusCode.OK,response.StatusCode);

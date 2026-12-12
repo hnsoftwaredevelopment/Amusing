@@ -1,0 +1,31 @@
+.festival-review {
+    background: #f5f7f9;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    flex: 0 0 auto;
+    margin-block: 0.35rem 0.75rem;
+    max-height: min(45vh, 23rem);
+    max-width: 46rem;
+    overflow: auto;
+    padding: 0.65rem 0.85rem;
+}
+
+.festival-review summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.festival-review-fields {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+}
+
+.festival-review-fields input[type=text] {
+    padding: 0.25rem 0.4rem;
+}
+
+.festival-review-fields button {
+    justify-self: start;
+    margin-top: 0.3rem;
+}
