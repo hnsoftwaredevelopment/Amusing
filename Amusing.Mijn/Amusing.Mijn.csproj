@@ -29,4 +29,5 @@
   <ItemGroup><Compile Include="..\Shared\FestivalAvailability.cs" Link="Shared\FestivalAvailability.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\Shared\SharedMailBudget.cs" Link="Shared\SharedMailBudget.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\Amusing\Services\PlanningWarnings.cs" Link="Shared\PlanningWarnings.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="..\Shared\LegacyChoirImage.cs" Link="Shared\LegacyChoirImage.cs" /></ItemGroup>
 </Project>

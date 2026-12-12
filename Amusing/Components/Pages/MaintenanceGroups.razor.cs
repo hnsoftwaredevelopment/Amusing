@@ -167,12 +167,8 @@ public partial class MaintenanceGroups : ComponentBase
         await SetupPersonTabAsync();
     }
 
-    private string? LogoPreview => SelectedGroup?.Logo != null
-        ? $"data:{GetImageMimeType(SelectedGroup.Logo)};base64,{Convert.ToBase64String(SelectedGroup.Logo)}"
-        : string.Empty;
-    private string? PhotoPreview => SelectedGroup?.Photo != null
-        ? $"data:{GetImageMimeType(SelectedGroup.Photo)};base64,{Convert.ToBase64String(SelectedGroup.Photo)}"
-        : string.Empty;
+    private string? LogoPreview => Amusing.Shared.LegacyChoirImage.Preview(SelectedGroup?.Logo);
+    private string? PhotoPreview => Amusing.Shared.LegacyChoirImage.Preview(SelectedGroup?.Photo);
 
     private async Task OnImageSelected(InputFileChangeEventArgs e, bool isLogo)
     {
@@ -215,22 +211,6 @@ public partial class MaintenanceGroups : ComponentBase
         {
             SelectedGroup.Photo = buffer;
         }
-    }
-
-    private string GetImageMimeType(byte[] imageBytes)
-    {
-        if (imageBytes == null || imageBytes.Length < 4)
-            return "application/octet-stream"; // fallback
-
-        // PNG: first 8 bytes: 89 50 4E 47 0D 0A 1A 0A
-        if (imageBytes[0] == 0x89 && imageBytes[1] == 0x50 && imageBytes[2] == 0x4E && imageBytes[3] == 0x47)
-            return "image/png";
-
-        // JPEG: first 2 bytes: FF D8
-        if (imageBytes[0] == 0xFF && imageBytes[1] == 0xD8)
-            return "image/jpeg";
-
-        return "application/octet-stream"; // fallback
     }
 
     private List<ToolbarItemModel> Tools = new List<ToolbarItemModel>()
