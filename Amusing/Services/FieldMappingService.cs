@@ -1,4 +1,4 @@
-﻿namespace Amusing.Services;
+namespace Amusing.Services;
 
 public class FieldMappingService
 {
@@ -159,9 +159,12 @@ public class FieldMappingService
     /// </summary>
     public List<string> GetAvailableLabels( IEnumerable<string> dbKeys )
     {
+        var keys = dbKeys.ToArray();
+        var columns = keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
         List<string> list = [];
+        var displayed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach ( string raw in dbKeys )
+        foreach ( string raw in keys )
         {
             if ( string.IsNullOrWhiteSpace( raw ) )
             {
@@ -192,11 +195,44 @@ public class FieldMappingService
                 ? "{" + nlLabel + "}"
                 : internalToken;
 
-            list.Add( display );
+            // The token written by the editor must resolve to a column the sender actually receives.
+            string resolvedColumn = ReplaceLabelsWithKeys(display).Trim('{', '}');
+            if (columns.Contains(resolvedColumn) && displayed.Add(display))
+                list.Add(display);
         }
 
         return list;
     }
+
+    public string ExplainLabel(string label, bool groupRecipients) =>
+        ReplaceLabelsWithKeys(label).Trim('{', '}').ToUpperInvariant() switch
+        {
+            "FIRSTNAME" => "Voornaam van de gekoppelde persoon.",
+            "LASTNAME" => "Achternaam van de gekoppelde persoon, inclusief tussenvoegsel.",
+            "NAME" or "FULLNAME" => "Volledige naam van de gekoppelde persoon, inclusief voornaam en tussenvoegsel.",
+            "EMAIL" when groupRecipients => "E-mailadres van het koor, met dat van een contactpersoon als terugval.",
+            "EMAIL" => "E-mailadres van de persoon.",
+            "PERSONEMAIL" => "Persoonlijk e-mailadres van de gekoppelde persoon.",
+            "ROLE" => "Rol van de persoon bij het koor.",
+            "GROUPNAME" => "Naam van het koor.",
+            "GROUPID" => "Intern nummer van het koor.",
+            "GROUPEMAIL" => "E-mailadres van het koor, met dat van een contactpersoon als terugval.",
+            "FESTIVAL" => "Jaar van de festivaleditie.",
+            "STAGETYPE" => "Podiumtype bij de inschrijving.",
+            "JUDGEMENT" => "Of het koor beoordeling heeft aangevraagd.",
+            "SINGALONG" => "Of het koor wil deelnemen aan de SingAlong.",
+            "SINGERS" => "Aantal zangers bij de inschrijving.",
+            "PERFORMANCES" => "Overzicht van de optredens van het koor.",
+            "INFOMAILING" => "Of de persoon informatiemail wil ontvangen.",
+            "SUBSCRIBED" => "Of het koor is ingeschreven.",
+            "CANCELED" => "Of het koor is afgehaakt.",
+            "PAID" => "Of de inschrijving als betaald is geregistreerd.",
+            "CONFIRMED" => "Of de inschrijving is bevestigd.",
+            "DRESSINGROOM" => "Of het koor een kleedkamer heeft aangevraagd.",
+            "ACAPELLABATTLE" => "Of het koor wil deelnemen aan de a-capellabattle.",
+            "VOLUNTEER" => "Of de persoon als vrijwilliger is geregistreerd voor de editie.",
+            _ => "Waarde uit de gekoppelde ontvangerslijst."
+        };
 
     /// <summary>
     /// Optional helper: translate an internal token like "{Firstname}" into

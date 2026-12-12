@@ -218,3 +218,30 @@
         transform: translateY(-20px);
     }
 }
+
+.beheer-variable-reference {
+    flex: 0 0 auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #f5f7f9;
+    padding: 0.45rem 0.65rem;
+}
+
+.beheer-variable-reference summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.beheer-variable-reference p {
+    margin: 0.5rem 0 0;
+}
+
+.beheer-variable-table {
+    max-height: 16rem;
+    overflow: auto;
+    margin-top: 0.45rem;
+}
+
+.beheer-variable-table table {
+    margin-bottom: 0;
+}

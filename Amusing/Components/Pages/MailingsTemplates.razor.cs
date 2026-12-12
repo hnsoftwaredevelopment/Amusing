@@ -283,7 +283,7 @@ public partial class MailingsTemplates(ILogger<MailingsTemplates> logger) : Comp
         finally { _isSaving = false; }
     }
 
-    protected void AddNew()
+    protected async Task AddNew()
     {
         if(QueueInputsLocked)return;
         uint tempId = (uint)(TemplatesList.Count(t => t.TemplateId == 0) + 1);
@@ -308,8 +308,7 @@ public partial class MailingsTemplates(ILogger<MailingsTemplates> logger) : Comp
 
         _selectedTemplatesList.TemplateSubject = "";
         _selectedTemplatesList.TemplateContent = "";
-        AvailableFields.Clear();
-        SlashMenuItems.Clear();
+        await LoadRecipientDataAsync(RecipientListId);
         _showRTE = false; // force rerender van RTE
         StateHasChanged();
         _showRTE = true;
@@ -571,7 +570,11 @@ public partial class MailingsTemplates(ILogger<MailingsTemplates> logger) : Comp
         {
             // Load werd gecanceld: doe niets
         }
-        catch (Exception ex)
+        catch (Exception) when (token.IsCancellationRequested)
+        {
+            // Een oudere aanvraag mag het resultaat van de nieuwe lijst niet wissen.
+        }
+        catch (Exception ex) when (!token.IsCancellationRequested)
         {
             Console.Error.WriteLine($"Error processing recipient list {recipientListId}: {ex.Message}");
             AvailableFields.Clear();
