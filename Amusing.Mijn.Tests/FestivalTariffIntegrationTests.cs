@@ -19,8 +19,12 @@ public partial class LoginTests
             VALUES(2025,'2025-06-07','2024-09-15','2025-03-31',9);
             INSERT INTO ah_festival_deelnemerstarieven VALUES(2025,1,55),(2025,21,80);
             """, originalHash);
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:DefaultConnection"] = Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")
+        }).Build();
         var users = new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(), new HttpContextAccessor());
-        var tariffs = new TariffService(source, users, new FestivalTariffTestClock());
+        var tariffs = new TariffService(config, users, new FestivalTariffTestClock());
         var original = Assert.IsType<beheer::Amusing.Services.FestivalTariff>(await tariffs.ReadAsync(2027));
         Assert.False(original.CanEdit);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => tariffs.SaveAsync(original, 21m, [new(1, 100m)]));
@@ -46,10 +50,6 @@ public partial class LoginTests
             """);
         Assert.Equal(1, Convert.ToInt32(await audit.ExecuteScalarAsync()));
 
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["ConnectionStrings:DefaultConnection"] = Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")
-        }).Build();
         var data = new beheer::Amusing.Services.GenericDataService(config);
         var mijn = new ChoirEnrollments(source, new FixedFestivalClock());
         var enrollment = ValidEnrollment();

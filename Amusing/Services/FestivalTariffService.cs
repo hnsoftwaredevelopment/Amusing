@@ -6,13 +6,14 @@ namespace Amusing.Services;
 public sealed record FestivalTariffTier(int FromParticipants, decimal Amount);
 public sealed record FestivalTariff(uint FestivalId, DateOnly Date, decimal? Vat, IReadOnlyList<FestivalTariffTier> Tiers, bool CanEdit);
 
-public sealed class FestivalTariffService(MySqlDataSource source, UserContextHelper users, TimeProvider? clock = null)
+public sealed class FestivalTariffService(IConfiguration config, UserContextHelper users, TimeProvider? clock = null)
 {
     private static readonly TimeZoneInfo FestivalZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
 
     public async Task<FestivalTariff?> ReadAsync(uint festivalId)
     {
-        await using var connection = await source.OpenConnectionAsync();
+        await using var connection = new MySqlConnection(config.GetConnectionString("DefaultConnection"));
+        await connection.OpenAsync();
         var (_, canEdit) = await ReadPermissionAsync(connection, null);
         return await ReadAsync(connection, null, festivalId, canEdit);
     }
@@ -23,7 +24,8 @@ public sealed class FestivalTariffService(MySqlDataSource source, UserContextHel
         if (Validate(vat, ordered) is { } error)
             return error;
 
-        await using var connection = await source.OpenConnectionAsync();
+        await using var connection = new MySqlConnection(config.GetConnectionString("DefaultConnection"));
+        await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
         var (actor, canEdit) = await ReadPermissionAsync(connection, transaction);
         if (!canEdit)
