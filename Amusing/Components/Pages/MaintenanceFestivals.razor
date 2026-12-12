@@ -1,4 +1,4 @@
-﻿@page "/Maintenance-Festivals"
+@page "/Maintenance-Festivals"
 @using Amusing.Models
 @using Amusing.Services
 @using Bit.BlazorUI
@@ -75,7 +75,7 @@ else
                     </ToolbarItem>
                     <ToolbarItem Type="ItemType.Button">
                         <Template>
-                            <button class="custom-toolbar-btn" @onclick="AddNewFestival" title="Voeg een nieuw podium type toe">
+                            <button class="custom-toolbar-btn" @onclick="AddNewFestival" title="Voeg een nieuwe editie toe met de tarieven van de vorige editie">
                                 <img src="icons/button-add.svg" class="icon" alt="ADD" />
                             </button>
                         </Template>
@@ -105,6 +105,10 @@ else
             </SfToolbar>
         </div>
 
+        @if (SelectedFestival is { FestivalId: > 0 } edition)
+        {
+            <FestivalTariffEditor @key="(edition.FestivalId, savedTariffEditorDate)" FestivalId="@edition.FestivalId" />
+        }
         <div class="maintenance-grid-shell maintenance-grid-shell--fit">
             <SfGrid @ref="GridRef"
                 CssClass="maintenance-grid"
