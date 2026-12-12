@@ -1,0 +1,91 @@
+@using Amusing.Shared
+@inject FestivalReviewService Reviews
+@inject ILogger<FestivalReviewEditor> Logger
+
+<details class="festival-review" name="festival-edition-settings">
+    <summary>Beoordeling of competitie</summary>
+    @if (loading)
+    {
+        <p role="status">Instelling laden…</p>
+    }
+    else if (snapshot is not null)
+    {
+        <div class="festival-review-fields">
+            <label>
+                <input type="checkbox" @bind="enabled" disabled="@(!snapshot.CanEdit || saving)" />
+                Keuze aanbieden bij inschrijving in Mijn
+            </label>
+            <p>Laat een vertaling leeg om de standaardvraag in die taal te gebruiken.</p>
+            <label for="review-question-nl">Vraag in het Nederlands</label>
+            <input id="review-question-nl" type="text" @bind="dutch" maxlength="@FestivalReviewSettings.MaxQuestionLength" readonly="@(!snapshot.CanEdit || saving)" />
+            <label for="review-question-de">Vraag in het Duits</label>
+            <input id="review-question-de" type="text" @bind="german" maxlength="@FestivalReviewSettings.MaxQuestionLength" readonly="@(!snapshot.CanEdit || saving)" />
+            <label for="review-question-en">Vraag in het Engels</label>
+            <input id="review-question-en" type="text" @bind="english" maxlength="@FestivalReviewSettings.MaxQuestionLength" readonly="@(!snapshot.CanEdit || saving)" />
+            @if (snapshot.CanEdit)
+            {
+                <button type="button" class="btn btn-primary" @onclick="SaveAsync" disabled="@saving">Beoordelingsinstelling opslaan</button>
+            }
+        </div>
+    }
+    @if (message is not null)
+    {
+        <p class="@(failed ? "text-danger" : "text-success")" role="status">@message</p>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public uint FestivalId { get; set; }
+    private FestivalReview? snapshot;
+    private bool enabled, saving, failed;
+    private bool loading = true;
+    private string? dutch, german, english, message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadAsync();
+            if (snapshot is null)
+                Report("De instelling voor deze editie is niet beschikbaar.", error: true);
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Beoordelingsinstelling lezen mislukt voor festival {FestivalId}", FestivalId);
+            Report("De beoordelingsinstelling kon niet worden geladen.", error: true);
+        }
+        finally { loading = false; }
+    }
+
+    private async Task LoadAsync()
+    {
+        snapshot = await Reviews.ReadAsync(FestivalId);
+        if (snapshot is { Settings: var settings })
+            (enabled, dutch, german, english) = (settings.Enabled, settings.Dutch, settings.German, settings.English);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving || snapshot is not { CanEdit: true } original)
+            return;
+        saving = true;
+        try
+        {
+            if (await Reviews.SaveAsync(original, new(enabled, dutch, german, english)) is { } error)
+            {
+                Report(error, error: true);
+                return;
+            }
+            await LoadAsync();
+            Report("De beoordelingsinstelling is opgeslagen.");
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Beoordelingsinstelling opslaan mislukt voor festival {FestivalId}", FestivalId);
+            Report("De beoordelingsinstelling kon niet worden opgeslagen. Probeer opnieuw.", error: true);
+        }
+        finally { saving = false; }
+    }
+
+    private void Report(string text, bool error = false) => (message, failed) = (text, error);
+}

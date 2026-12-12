@@ -903,4 +903,6 @@
   <data name="SupportLoginFailed" xml:space="preserve"><value>Sign-in failed. Check your username and password.</value></data>
   <data name="ChoirMemberLogin" xml:space="preserve"><value>Sign in as a choir member</value></data>
   <data name="ChoirGenreLabel" xml:space="preserve"><value>Genre</value></data>
+  <data name="FestivalReviewQuestion" xml:space="preserve"><value>Would you like your choir to take part in the assessment?</value></data>
+  <data name="FestivalReviewUnavailable" xml:space="preserve"><value>Assessment or competition is unavailable for this edition.</value></data>
 </root>

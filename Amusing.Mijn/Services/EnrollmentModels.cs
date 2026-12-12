@@ -15,10 +15,11 @@ public sealed class EnrollmentInput
     [Required(ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredStagePreference)),RegularExpression("^(11|02|20)$", ErrorMessageResourceType=typeof(ValidationText), ErrorMessageResourceName=nameof(ValidationText.RequiredStagePreference))] public string Preference { get; set; }="11";
     public string? AvailableFrom { get; set; }
     public string? AvailableUntil { get; set; }
-    public bool Review { get; set; }
+    public bool? Review { get; set; }
 }
 public sealed record FestivalEdition(uint Id,DateOnly Date,DateOnly Start,DateOnly End,bool WaitingList)
 {
+    public Amusing.Shared.FestivalReviewSettings ReviewSettings { get; init; } = new(false, null, null, null);
     public TimeSpan FirstPerformance { get; init; } = TimeSpan.FromHours(11);
     public TimeSpan LastPerformance { get; init; } = TimeSpan.FromHours(17);
     public Amusing.Shared.FestivalAvailability Availability => new(FirstPerformance, LastPerformance);
@@ -53,7 +54,7 @@ public sealed record EnrollmentView(string GroupName,bool IsContact,FestivalEdit
     public bool GroupActive { get; init; }
     public bool AfterClosing { get; init; }
 }
-public enum EnrollmentResult { Saved,Forbidden,Invalid,Incomplete,Closed,AlreadyRegistered,EditionChanged,NoFestival,MissingRegistration,Locked,Conflict,TooEarly,Waitlisted,Confirmed,AlreadyConfirmed, PaymentReview }
+public enum EnrollmentResult { Saved,Forbidden,Invalid,Incomplete,Closed,AlreadyRegistered,EditionChanged,NoFestival,MissingRegistration,Locked,Conflict,TooEarly,Waitlisted,Confirmed,AlreadyConfirmed, PaymentReview, ReviewUnavailable }
 
 public sealed class EnrollmentAvailabilityInput
 {

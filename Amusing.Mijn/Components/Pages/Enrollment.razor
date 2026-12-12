@@ -131,6 +131,14 @@ else
       </select>
       <small>@T("DitIsEenVoorkeurDeOrganisatieKan")</small>
       @if (language == "nl") { <ValidationMessage For="()=>Input.Preference"/> }
+      @if (festival.ReviewSettings.Enabled)
+      {
+       <label class="checkbox-label" for="festival-review">
+        <input id="festival-review" type="checkbox" name="Input.Review" value="true" checked="@(Input.Review == true)" />
+        @(festival.ReviewSettings.Question(language) is { } question && !string.IsNullOrWhiteSpace(question)
+            ? question : T("FestivalReviewQuestion"))
+       </label>
+      }
       <AvailabilityFields Prefix="Input" Window="festival.Availability" From="@Input.AvailableFrom" Until="@Input.AvailableUntil" Language="@language" />
       @if(Configuration.GetValue<bool>("Mijn:IsTestEnvironment")){<p>@T("BijEenNieuweTestinschrijvingGaatDeTestmail")</p>}
       <button type="submit">@(view.CanEdit ? T("WijzigingenOpslaan") : view.Registration?.Cancelled == true ? T("KoorOpnieuwInschrijven") : festival.WaitingList ? T("AanmeldenVoorDeWachtlijst") : T("KoorInschrijven"))</button>
@@ -209,7 +217,6 @@ else
  {
   if (!ValidationText.Validate(editContext, language)) return;
   var edit=!string.IsNullOrEmpty(Input!.Version) && view?.Registration?.Cancelled != true;
-  Input.Review = view?.Registration?.Review == true;
   var ct=Context.HttpContext!.RequestAborted;
   var result=edit ? await Service.UpdateAsync(Actor,Group,Input,ct) : await Service.RegisterAsync(Actor,Group,Input,ct);
   await ShowResultAsync(result,edit);
@@ -232,6 +239,7 @@ else
    EnrollmentResult.Confirmed=>T("DeInschrijvingIsBevestigd"),
    EnrollmentResult.AlreadyConfirmed=>T("DeInschrijvingWasAlBevestigd"),
    EnrollmentResult.PaymentReview=>T("HerinschrijvingBetalingBeheer"),
+   EnrollmentResult.ReviewUnavailable=>T("FestivalReviewUnavailable"),
    EnrollmentResult.Locked=>T("DezeInschrijvingKanNietMeerWordenAangepast"),
    EnrollmentResult.Conflict=>T("DeInschrijvingIsInmiddelsGewijzigdControleerDe"),
    EnrollmentResult.TooEarly=>T("JeKuntBevestigenVanafDeDagNa"),
