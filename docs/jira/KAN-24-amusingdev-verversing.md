@@ -36,3 +36,26 @@ Met `Persistent=false` veroorzaakt een gemiste nacht geen onverwachte verversing
 De kalender is op de VPS gecontroleerd met `systemd-analyze calendar`: 18 december 2026 om 03.00 CET en 2 juli 2027 om 03.00 CEST. De effectieve databaseaccounts, rechten, app- en mailcontroles, foutmelding en herstel worden pas bewezen in de uitvoerbare proef. Leg die resultaten vast vóór de eerste overschrijving. Voer na akkoord eerst één begeleide verversing uit en activeer de timer pas na acceptatie van die run. Controleer daarna de eerste geplande uitvoering en beide portalen.
 
 Voor akkoord vóór ingebruikname: welke productievelden testers nodig hebben, welke testaccounts en fixtures herbouwd worden, welk beheerteam foutmeldingen ontvangt en welk vervangingsvenster voor een eerste begeleide uitvoering past.
+
+## Uitvoerbaar script en integratie
+
+`scripts/database/refresh-dev.py` is de MariaDB-coördinator. Het vereist Linux, een expliciete lokale MariaDB-socket, drie afzonderlijke clientoptiebestanden met als eigenaar het uitvoeraccount en rechten 0600, en een private statusmap met rechten 0700. De vaste doelschema’s zijn `amusingdev`, `amusingdev_candidate` en `amusingdev_checkpoint`. Voor synthetische tests accepteert de coördinator ook het vaste paar `kan24_fixture_source` en `kan24_fixture_dev`. Gebruik voor de proef uitsluitend het synthetische paar in een aparte MariaDB-instantie.
+
+Het JSON-configuratiebestand bevat `socket`, `source`, `target`, `accounts` (absolute paden onder de sleutels `source`, `stage` en `target`) en `hooks` (absolute paden naar uitvoerbare bestanden). Iedere hook ontvangt één argument met de schemanaam. Een exitcode ongelijk aan nul breekt de stap af. De VPS-specifieke hooks worden vóór ingebruikname ingericht en gereviewd.
+
+| Hook | Verantwoordelijkheid |
+| --- | --- |
+| `preflight` | Identiteit van host en database, effectieve rechten, opslagruimte, migratie- en releasevrij venster, inventaris van uitgesloten databaseobjecten en mailblokkade controleren. |
+| `prepare` | Alleen de kandidaat migreren, toegestane gegevens maskeren, testgegevens opbouwen en productiegeheimen en verzendtoestand verwijderen. |
+| `check` | Kandidaat of proefrestore controleren op bruikbaarheid en integriteit. De proefrestore weerspiegelt de bestaande dev-inhoud. |
+| `quiesce` | Eerst een persistente, door systemd afgedwongen startblokkade plaatsen en daarna alle dev-schrijvers stoppen. Herhaalbaar bij gedeeltelijke uitval. |
+| `probe` | Onder de startblokkade de beoogde database, rechten en rooktests verifiëren via een afgeschermde alleen-lezen controle. Houd uitgaande mail geblokkeerd. |
+| `resume` | Dev veilig en herhaalbaar hervatten, ook als `quiesce` gedeeltelijk is uitgevoerd of als hervatten zelf onderbroken werd. Verifieer servicegezondheid en behoud de mailblokkade. |
+
+`preview` maakt en controleert alleen de kandidaat. `execute` maakt ook een gevalideerde back-up van het gestopte doel en vervangt daarna pas het doelschema. Gebruik na een onderbreking eerst `recover` met dezelfde configuratie en statusmap. Een lopend subprocess houdt het slot vast zodat herstel pas kan starten nadat de oude import gestopt is. Het herstelpunt en de fase worden vóór destructieve DDL naar schijf gesynchroniseerd. De fase blijft beschikbaar als herstel of hervatten faalt.
+
+```bash
+bash scripts/database/test-refresh-dev.sh
+```
+
+De test start een eigen MariaDB-instantie met `--skip-networking` in een tijdelijke map. Hij gebruikt synthetische records en controleert de proefmodus, een SQL-fout na gedeeltelijke import, herstel met een nieuw proces na SIGKILL en een geslaagde verversing. De SIGKILL-proef simuleert een abrupt afgebroken runner. De koppeling van de persistente startblokkade aan de echte dev-services vereist nog een afzonderlijke VPS-proef vóór ingebruikname.
