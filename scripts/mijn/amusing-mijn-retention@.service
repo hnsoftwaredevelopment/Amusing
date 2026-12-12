@@ -1,0 +1,12 @@
+[Unit]
+Description=Amusing Mijn retention cleanup (%i)
+After=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/amusing-mijn/retention_cleanup.py %i --execute
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=-/var/lib/amusing-mijn-dev/mailopvang
