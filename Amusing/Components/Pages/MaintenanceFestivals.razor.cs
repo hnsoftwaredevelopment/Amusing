@@ -32,6 +32,7 @@ public partial class MaintenanceFestivals : ComponentBase
     protected string FileName = "Amusing edities";
     protected FestivalModel? SelectedFestival;
     protected FestivalModel? SelectedFestivalOriginal;
+    private DateOnly savedTariffEditorDate;
     protected List<string> ChangedFields = [];
     protected List<string> AvailableStageTypes = [];
     protected List<string> CompatibelTypes = [];
@@ -148,6 +149,7 @@ public partial class MaintenanceFestivals : ComponentBase
         SelectedFestival = Festivals
             .OrderByDescending(f => int.Parse(f.Festival))
             .FirstOrDefault() ?? new FestivalModel { Festival = "geen festivals in de lijst" };
+        savedTariffEditorDate = SelectedFestival.Festivaldatum;
         IsLoading = false;
     }
 
@@ -184,6 +186,7 @@ public partial class MaintenanceFestivals : ComponentBase
     protected void OnRowSelected( RowSelectEventArgs<FestivalModel> args )
     {
         SelectedFestival = args.Data;
+        savedTariffEditorDate = args.Data.Festivaldatum;
 
         // Clone the selected row, to compare changed values with the original values
         SelectedFestivalOriginal = new FestivalModel
@@ -237,6 +240,7 @@ public partial class MaintenanceFestivals : ComponentBase
 
 
         await FestivalService.ModifyFestivalAsync( SelectedFestival );
+        savedTariffEditorDate = SelectedFestival.Festivaldatum;
         await FestivalService.ModifyConditionAsync( SelectedFestival );
 
         Festivals = await FestivalService.GetFestivalDataAsync();

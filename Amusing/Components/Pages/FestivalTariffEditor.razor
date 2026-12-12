@@ -9,52 +9,55 @@
     }
     else if (snapshot is not null)
     {
-        @if (snapshot.CanEdit)
-        {
-            <p>Het bedrag geldt vanaf het opgegeven deelnemersaantal tot de volgende staffel.</p>
-            <div class="festival-tariff-vat">
-                <label for="edition-vat">Btw (%)</label>
-                <InputNumber id="edition-vat" @bind-Value="vat" min="0" max="100" step="0.01" disabled="@saving" />
-            </div>
-        }
-        else
-        {
-            <p>Btw: @(snapshot.Vat is { } storedVat ? $"{storedVat:0.##}%" : "Niet ingesteld")</p>
-        }
-        <table class="table table-sm">
-            <thead>
-                <tr>
-                    <th scope="col">Vanaf deelnemers</th>
-                    <th scope="col">Bedrag incl. btw (€)</th>
-                    @if (snapshot.CanEdit) { <th scope="col"><span class="visually-hidden">Acties</span></th> }
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var row in rows)
-                {
-                    <tr @key="row">
-                        @if (snapshot.CanEdit)
-                        {
-                            <td><InputNumber aria-label="Vanaf deelnemers" @bind-Value="row.Participants" min="1" disabled="@saving" /></td>
-                            <td><InputNumber aria-label="Bedrag inclusief btw" @bind-Value="row.Amount" min="0" step="0.01" disabled="@saving" /></td>
-                            <td><button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => rows.Remove(row)" disabled="@saving">Verwijder staffel</button></td>
-                        }
-                        else
-                        {
-                            <td>@row.Participants</td>
-                            <td>@row.Amount?.ToString("0.00")</td>
-                        }
+        <EditForm EditContext="editContext" OnValidSubmit="SaveAsync" OnInvalidSubmit="ReportInvalidInput" novalidate>
+            @if (snapshot.CanEdit)
+            {
+                <p>Het bedrag geldt vanaf het opgegeven deelnemersaantal tot de volgende staffel.</p>
+                <div class="festival-tariff-vat">
+                    <label for="edition-vat">Btw (%)</label>
+                    <InputNumber id="edition-vat" DisplayName="Btw" ParsingErrorMessage="Vul een geldig btw-percentage in." @bind-Value="vat" min="0" max="100" step="0.01" disabled="@saving" />
+                </div>
+            }
+            else
+            {
+                <p>Btw: @(snapshot.Vat is { } storedVat ? $"{storedVat:0.##}%" : "Niet ingesteld")</p>
+            }
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th scope="col">Vanaf deelnemers</th>
+                        <th scope="col">Bedrag incl. btw (€)</th>
+                        @if (snapshot.CanEdit) { <th scope="col"><span class="visually-hidden">Acties</span></th> }
                     </tr>
-                }
-            </tbody>
-        </table>
-        @if (snapshot.CanEdit)
-        {
-            <div class="festival-tariff-actions">
-                <button type="button" class="btn btn-outline-secondary" disabled="@saving" @onclick="AddTier">Staffel toevoegen</button>
-                <button type="button" class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Tarieven opslaan</button>
-            </div>
-        }
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr @key="row">
+                            @if (snapshot.CanEdit)
+                            {
+                                <td><InputNumber DisplayName="Vanaf deelnemers" ParsingErrorMessage="Vul een geldig beginaantal in." aria-label="Vanaf deelnemers" @bind-Value="row.Participants" min="1" disabled="@saving" /></td>
+                                <td><InputNumber DisplayName="Bedrag inclusief btw" ParsingErrorMessage="Vul een geldig bedrag in." aria-label="Bedrag inclusief btw" @bind-Value="row.Amount" min="0" step="0.01" disabled="@saving" /></td>
+                                <td><button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => rows.Remove(row)" disabled="@saving">Verwijder staffel</button></td>
+                            }
+                            else
+                            {
+                                <td>@row.Participants</td>
+                                <td>@row.Amount?.ToString("0.00")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (snapshot.CanEdit)
+            {
+                <ValidationSummary />
+                <div class="festival-tariff-actions">
+                    <button type="button" class="btn btn-outline-secondary" disabled="@saving" @onclick="AddTier">Staffel toevoegen</button>
+                    <button type="submit" class="btn btn-primary" disabled="@saving">Tarieven opslaan</button>
+                </div>
+            }
+        </EditForm>
     }
     @if (message is not null)
     {
@@ -65,6 +68,7 @@
 @code {
     [Parameter, EditorRequired] public uint FestivalId { get; set; }
     private FestivalTariff? snapshot;
+    private EditContext editContext = new(new object());
     private List<TierInput> rows = [];
     private decimal? vat;
     private bool loading = true;
@@ -90,6 +94,8 @@
         }
         finally { loading = false; }
     }
+
+    private void ReportInvalidInput() => Report("Controleer de gemarkeerde getallen. De tarieven zijn niet opgeslagen.", error: true);
 
     private void AddTier() => rows.Add(new TierInput { Participants = rows.Count == 0 ? 1 : null });
 

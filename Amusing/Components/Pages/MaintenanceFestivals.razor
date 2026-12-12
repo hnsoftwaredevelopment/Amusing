@@ -107,7 +107,7 @@ else
 
         @if (SelectedFestival is { FestivalId: > 0 } edition)
         {
-            <FestivalTariffEditor @key="edition.FestivalId" FestivalId="@edition.FestivalId" />
+            <FestivalTariffEditor @key="(edition.FestivalId, savedTariffEditorDate)" FestivalId="@edition.FestivalId" />
         }
         <div class="maintenance-grid-shell maintenance-grid-shell--fit">
             <SfGrid @ref="GridRef"
