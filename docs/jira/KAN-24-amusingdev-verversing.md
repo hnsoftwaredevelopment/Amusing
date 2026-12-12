@@ -1,0 +1,38 @@
+# KAN-24 · Wekelijkse verversing van amusingdev
+
+## Doel en planning
+
+Ververs de gedeelde database van dev.beheer en dev.mijn elke vrijdag om 03.00 uur in Europe/Amsterdam. Beide portalen gebruiken na afloop `amusingdev`. Productie blijft bereikbaar en de taak leest alleen uit `amusing`.
+
+De VPS draait MariaDB 10.11.19 en beide dev-services zijn actief. De drie KAN-39-timers staan om 00.00 uur gepland. Controleer bij elke uitvoering ook of er nog een dev-opruimtaak of release loopt. De bestaande handmatige verversing verwijdert het doelschema vóór import en is ongeschikt voor automatische uitvoering.
+
+## KAN-25 · Verversing en herstel
+
+1. **Voorcontrole.** Neem een exclusief slot dat ook dev-deploys en handmatige verversingen respecteren. Controleer serveridentiteit, exacte database- en servicenames, vrije ruimte voor kandidaat en herstelkopie, en de effectieve aansluitingen van beide dev-apps en dev-opruimtaken. Gebruik afzonderlijke MariaDB-accounts voor de productie-export, de verwerking in het afgeschermde kandidaatschema en de uiteindelijke vervanging van dev. De exportgebruiker krijgt uitsluitend de benodigde leesrechten op `amusing`. De schrijvende accounts hebben geen productierechten. Test rechten en doelbinding met dezelfde accounts als de taak en de applicaties.
+2. **Maak een kandidaat.** Lees een consistente snapshot met `mariadb-dump --single-transaction --quick --skip-lock-tables` voor InnoDB. Breek af bij andere tabelengines of een gelijktijdige productiemigratie. Schrijf eerst naar een beveiligd tijdelijk bestand, controleer exitcodes en importeer in een niet door applicaties gebruikt schema. Exporteer zonder `--databases`, globale grants, events, routines of triggers. Inventariseer ook views en schema-overstijgende verwijzingen. Bij dergelijke objecten moet vooraf vaststaan hoe ze veilig op het dev-schema worden ingericht. Gebruik geen globale zoek-en-vervangactie in een SQL-dump.
+3. **Pas schema en gegevens aan.** Bepaal de verwachte schemaversie uit de daadwerkelijk geïnstalleerde dev-releases. Controleer per release welke migraties uit `database/mijn`, `database/beheer` en `database/mail` nodig zijn. Leg expliciet vast welke dev-only schema- en rechtenbestanden gelden. Draai uitsluitend ontbrekende migraties in volgorde en controleer kolommen, indexen en rechten. Behoud de sleutels en relaties die Mijn en Beheer nodig hebben en leg per dataset vast welke productiegegevens nodig zijn en welke velden worden gemaskeerd of weggelaten. Blokkeer activatie zolang die inventaris niet is goedgekeurd. Neem geen live inloggegevens, sessies, herstelcodes, betaalgeheimen of API-sleutels over. Maak testidentiteiten en fixtures reproduceerbaar en controleer beide apps met een vaste testrol. Importeer geen productie-mailwachtrijen of reserveringen uit het gedeelde mailbudget in de actieve dev-toestand. Controleer verwijzingen naar historische afbeeldingen op een toegestane dev-opslag of alleen-lezen bron.
+4. **Scherm mail af vóór de eerste start.** Controleer effectieve systemd-configuratie, inclusief environment-bestanden en drop-ins, en alle verzendpaden in Beheer en Mijn. Dek ook wachtwoordherstel, uitnodigingen, facturen, bulkmail en achtergrondwerkers af. Gebruik lokale, geïsoleerde opvang en blokkeer uitgaande SMTP/API-mail voor beide dev-services op infrastructuurniveau. Verifieer met synthetische ontvangers dat elk pad opvangt of gecontroleerd weigert. Log uitsluitend het resultaat per pad. Een instelling als `TestSmtpEnabled` alleen is onvoldoende. Bij een afwijking blijft de kandidaat offline.
+5. **Leg een herstelpunt vast.** Stop alleen `amusing-dev.service`, `amusing-mijn-dev.service` en betrokken dev-taken voor het vervangingsvenster en controleer dat er geen dev-schrijvers meer zijn. Maak daarna een back-up van het bestaande `amusingdev`. Bewaar ook het releasespoor en de verwijzingen naar de bijbehorende dev-configuratie. Valideer de back-up met een proefrestore naar een afgeschermd doelschema en controleer tabellen, fixtures en schema. Ga pas verder als zowel kandidaat als herstelpunt de controle doorstaan. Beperk leesrechten op dumps tot het uitvoeraccount en houd ze op de VPS. Verwijder de ruwe productiesnapshot na verwerking. Bewaar ten minste het laatste gevalideerde dev-herstelpunt tot een nieuw herstelpunt aantoonbaar bruikbaar is.
+6. **Vervang en verifieer.** De apps behouden hun bestaande databasenaam. Vervang `amusingdev` met de gevalideerde kandidaat terwijl de dev-schrijvers gestopt zijn. MariaDB-DDL heeft impliciete commits. Sla daarom vóór vervanging de voortgangsfase en het herstelpunt persistent op, zodat ook na een herstart duidelijk is of herstel nodig is. Start de dev-apps met mailopvang actief. Verifieer de effectieve verbinding, aanmeldingen en een representatieve schema-afhankelijke pagina op beide portalen. Zet dev-opruimtaken pas terug aan wanneer beide apps geslaagd zijn. Bij fouten vóór vervanging hervat de taak de oorspronkelijke dev-omgeving. Bij fouten tijdens of na vervanging zet de taak dev terug naar het gevalideerde herstelpunt en herhaalt zij dezelfde checks. Mislukt het herstel, houd de dev-schrijvers gestopt en meld dat handmatig herstel nodig is. Bij een afgebroken proces of hostherstart houdt een persistente startblokkade beide dev-apps en dev-taken tegen totdat de vastgelegde fase is afgehandeld.
+
+Een afzonderlijke proefmodus maakt en controleert de kandidaat en het herstelpad in geïsoleerde schema’s. Die modus stopt geen services, schrijft niet naar `amusingdev` en doet geen mailuitstuur. Start de implementatietest met synthetische data en forceer ten minste een importfout, een onderbreking tijdens vervanging, een mislukte app-check, een onveilig mailprofiel en een gelijktijdige start. Controleer dat de oorspronkelijke gegevens na iedere relevante fout beschikbaar zijn.
+
+## KAN-26 · Timer, signalering en ingebruikname
+
+Gebruik een systemd-oneshot op de VPS met een begrensde looptijd en een afzonderlijke timer:
+
+```ini
+[Timer]
+OnCalendar=Fri *-*-* 03:00:00 Europe/Amsterdam
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+```
+
+Met `Persistent=false` veroorzaakt een gemiste nacht geen onverwachte verversing overdag. Controleer wel via monitoring of na het geplande venster een geslaagde run is geregistreerd, zodat ook een gemiste of uitgeschakelde timer opvalt. Voor een mislukte run meldt een `OnFailure=`-unit via het beheerkanaal de fase, het resultaat van herstel en een run-ID. Test bezorging apart van de toepassingsmail. Journal en meldingen mogen geen SQL-dumps, records, adressen of secrets bevatten.
+
+De kalender is op de VPS gecontroleerd met `systemd-analyze calendar`: 18 december 2026 om 03.00 CET en 2 juli 2027 om 03.00 CEST. De effectieve databaseaccounts, rechten, app- en mailcontroles, foutmelding en herstel worden pas bewezen in de uitvoerbare proef. Leg die resultaten vast vóór de eerste overschrijving. Voer na akkoord eerst één begeleide verversing uit en activeer de timer pas na acceptatie van die run. Controleer daarna de eerste geplande uitvoering en beide portalen.
+
+Voor akkoord vóór ingebruikname: welke productievelden testers nodig hebben, welke testaccounts en fixtures herbouwd worden, welk beheerteam foutmeldingen ontvangt en welk vervangingsvenster voor een eerste begeleide uitvoering past.
