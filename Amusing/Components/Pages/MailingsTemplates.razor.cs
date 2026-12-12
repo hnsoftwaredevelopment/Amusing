@@ -504,7 +504,7 @@ public partial class MailingsTemplates(ILogger<MailingsTemplates> logger) : Comp
         SlashMenuItems.Clear();
         _currentRecipientQuery = null;
 
-        if (recipientListId == null)
+        if (recipientListId is null or 0)
         {
             AvailableFields.Clear();
             _currentRecipientQuery = null;
@@ -1129,7 +1129,7 @@ public partial class MailingsTemplates(ILogger<MailingsTemplates> logger) : Comp
     private async Task OnRecipientListChanged(uint? recipientListId)
     {
         if(QueueInputsLocked)return;
-        if (recipientListId != null && recipientListId != 0)
+        if (recipientListId != null)
         {
             RecipientListId = recipientListId;
             await LoadRecipientDataAsync(recipientListId);
