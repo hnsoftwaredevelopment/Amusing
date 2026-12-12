@@ -90,9 +90,9 @@ else
                                         <div class="text-danger">@LogoUploadErrorMessage</div>
                                     }
 
-                                    @if ( !string.IsNullOrEmpty( LogoPreview ) )
+                                    @if ( LogoPreview is { } logoPreview )
                                     {
-                                        <img src="@LogoPreview" style="max-height:80px;" />
+                                        <img src="@logoPreview" style="max-height:80px;" />
                                     }
 
                                     <InputFile class="drop-input"
@@ -111,9 +111,9 @@ else
                                         <div class="text-danger">@PhotoUploadErrorMessage</div>
                                     }
 
-                                    @if ( !string.IsNullOrEmpty( PhotoPreview ) )
+                                    @if ( PhotoPreview is { } photoPreview )
                                     {
-                                        <img src="@PhotoPreview" alt="Preview" class="preview-img" />
+                                        <img src="@photoPreview" alt="Preview" class="preview-img" />
                                     }
 
                                     <InputFile class="drop-input"

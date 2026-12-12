@@ -1,11 +1,11 @@
-using System.Text;
+using Amusing.Shared;
 using SkiaSharp;
 namespace Amusing.Mijn.Services;
 
 public sealed record ChoirImageData(byte[] Bytes,string ContentType);
 public static class ChoirImageProcessor
 {
-    public const int PhotoLimit=16*1024*1024, LogoLimit=8*1024*1024;
+    public const int PhotoLimit=LegacyChoirImage.MaxStoredBytes, LogoLimit=8*1024*1024;
     public static bool IsKind(string kind)=>kind is "foto" or "logo";
     public static int Limit(string kind)=>kind=="logo"?LogoLimit:PhotoLimit;
     public static string SizeMessage(long bytes,string kind,string language="nl")
@@ -61,33 +61,6 @@ public static class ChoirImageProcessor
         if(encoded is null || encoded.Size>12*1024*1024) throw Invalid(UiText.Get("ImageOutputTooLarge",language));
         return new(encoded.ToArray(),kind=="logo"?"image/png":"image/jpeg");
     }
-    public static ChoirImageData? ReadLegacy(byte[]? stored)
-    {
-        if(stored is null || stored.Length==0 || stored.Length>PhotoLimit) return null;
-        var bytes=stored;
-        if(Mime(bytes) is null)
-        {
-            var text=Encoding.UTF8.GetString(bytes).Trim();
-            if(text.StartsWith("data:image/",StringComparison.OrdinalIgnoreCase))
-            {
-                var comma=text.IndexOf(',');
-                if(comma<0 || !text[..comma].EndsWith(";base64",StringComparison.OrdinalIgnoreCase)) return null;
-                text=text[(comma+1)..];
-            }
-            try { bytes=Convert.FromBase64String(text); } catch(FormatException) { return null; }
-        }
-        var mime=Mime(bytes);
-        if(mime is null) return null;
-        using var data=SKData.CreateCopy(bytes);using var codec=SKCodec.Create(data);
-        if(codec is null || codec.Info.Width<=0 || codec.Info.Height<=0 || (long)codec.Info.Width*codec.Info.Height>25_000_000) return null;
-        return new(bytes,mime);
-    }
-    private static string? Mime(byte[] b)
-    {
-        if(b.AsSpan().StartsWith(new byte[]{137,80,78,71,13,10,26,10})) return "image/png";
-        if(b.Length>=3 && b[0]==255 && b[1]==216 && b[2]==255) return "image/jpeg";
-        if(b.AsSpan().StartsWith("GIF87a"u8) || b.AsSpan().StartsWith("GIF89a"u8)) return "image/gif";
-        if(b.Length>=12 && b.AsSpan(0,4).SequenceEqual("RIFF"u8) && b.AsSpan(8,4).SequenceEqual("WEBP"u8)) return "image/webp";
-        return null;
-    }
+    public static ChoirImageData? ReadLegacy(byte[]? stored) =>
+        LegacyChoirImage.Read(stored) is { } image ? new(image.Bytes, image.ContentType) : null;
 }
