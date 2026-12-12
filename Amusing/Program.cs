@@ -113,6 +113,7 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<EditionService>();
 builder.Services.AddScoped<EmailAddressesService>();
 builder.Services.AddScoped<FestivalService>();
+builder.Services.AddScoped<FestivalTariffService>();
 builder.Services.AddScoped<GenreService>();
 builder.Services.AddScoped<GitHubService>();
 builder.Services.AddScoped<GroupService>();

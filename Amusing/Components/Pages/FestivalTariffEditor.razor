@@ -1,0 +1,139 @@
+@inject FestivalTariffService Tariffs
+@inject ILogger<FestivalTariffEditor> Logger
+
+<details class="festival-tariffs">
+    <summary>Deelnemerstarieven en btw</summary>
+    @if (loading)
+    {
+        <p role="status">Tarieven laden…</p>
+    }
+    else if (snapshot is not null)
+    {
+        @if (snapshot.CanEdit)
+        {
+            <p>Het bedrag geldt vanaf het opgegeven deelnemersaantal tot de volgende staffel.</p>
+            <div class="festival-tariff-vat">
+                <label for="edition-vat">Btw (%)</label>
+                <InputNumber id="edition-vat" @bind-Value="vat" min="0" max="100" step="0.01" disabled="@saving" />
+            </div>
+        }
+        else
+        {
+            <p>Btw: @(snapshot.Vat is { } storedVat ? $"{storedVat:0.##}%" : "Niet ingesteld")</p>
+        }
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Vanaf deelnemers</th>
+                    <th scope="col">Bedrag incl. btw (€)</th>
+                    @if (snapshot.CanEdit) { <th scope="col"><span class="visually-hidden">Acties</span></th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr @key="row">
+                        @if (snapshot.CanEdit)
+                        {
+                            <td><InputNumber aria-label="Vanaf deelnemers" @bind-Value="row.Participants" min="1" disabled="@saving" /></td>
+                            <td><InputNumber aria-label="Bedrag inclusief btw" @bind-Value="row.Amount" min="0" step="0.01" disabled="@saving" /></td>
+                            <td><button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => rows.Remove(row)" disabled="@saving">Verwijder staffel</button></td>
+                        }
+                        else
+                        {
+                            <td>@row.Participants</td>
+                            <td>@row.Amount?.ToString("0.00")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (snapshot.CanEdit)
+        {
+            <div class="festival-tariff-actions">
+                <button type="button" class="btn btn-outline-secondary" disabled="@saving" @onclick="AddTier">Staffel toevoegen</button>
+                <button type="button" class="btn btn-primary" disabled="@saving" @onclick="SaveAsync">Tarieven opslaan</button>
+            </div>
+        }
+    }
+    @if (message is not null)
+    {
+        <p class="@(failed ? "text-danger" : "text-success")" role="status">@message</p>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public uint FestivalId { get; set; }
+    private FestivalTariff? snapshot;
+    private List<TierInput> rows = [];
+    private decimal? vat;
+    private bool loading = true;
+    private bool saving;
+    private bool failed;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            snapshot = await Tariffs.ReadAsync(FestivalId);
+            vat = snapshot?.Vat;
+            if (snapshot is null)
+                Report("De festivaleditie bestaat niet meer.", error: true);
+            else
+                rows = snapshot.Tiers.Select(tier => new TierInput { Participants = tier.FromParticipants, Amount = tier.Amount }).ToList();
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Tarieven lezen mislukt voor festival {FestivalId}", FestivalId);
+            Report("De tarieven konden niet worden geladen.", error: true);
+        }
+        finally { loading = false; }
+    }
+
+    private void AddTier() => rows.Add(new TierInput { Participants = rows.Count == 0 ? 1 : null });
+
+    private async Task SaveAsync()
+    {
+        if (saving || snapshot is not { CanEdit: true } original)
+            return;
+        if (vat is not { } percentage || rows.Any(row => row.Participants is null || row.Amount is null))
+        {
+            Report("Vul het btw-percentage en beide waarden van iedere staffel in.", error: true);
+            return;
+        }
+        var tiers = rows.Select(row => new FestivalTariffTier(row.Participants!.Value, row.Amount!.Value))
+            .OrderBy(tier => tier.FromParticipants).ToArray();
+        saving = true;
+        try
+        {
+            if (await Tariffs.SaveAsync(original, percentage, tiers) is { } error)
+            {
+                Report(error, error: true);
+                return;
+            }
+
+            snapshot = original with { Vat = percentage, Tiers = tiers };
+            rows = tiers.Select(tier => new TierInput { Participants = tier.FromParticipants, Amount = tier.Amount }).ToList();
+            Report("De tarieven van deze editie zijn opgeslagen.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Report("Je hebt geen rechten om tarieven te wijzigen.", error: true);
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Tarieven opslaan mislukt voor festival {FestivalId}", FestivalId);
+            Report("De tarieven konden niet worden opgeslagen. Probeer opnieuw.", error: true);
+        }
+        finally { saving = false; }
+    }
+
+    private void Report(string text, bool error = false) => (message, failed) = (text, error);
+
+    private sealed class TierInput
+    {
+        public int? Participants { get; set; }
+        public decimal? Amount { get; set; }
+    }
+}
