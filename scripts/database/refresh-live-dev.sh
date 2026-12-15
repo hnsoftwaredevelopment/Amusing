@@ -45,8 +45,8 @@ recover() {
 
 case "${1:-}" in
     recover) recover; exit ;;
-    execute) ;;
-    *) echo 'Usage: refresh-live-dev.sh execute|recover' >&2; exit 2 ;;
+    execute|preview) ;;
+    *) echo 'Usage: refresh-live-dev.sh execute|preview|recover' >&2; exit 2 ;;
 esac
 [[ ! -e "$state/phase" ]] || { echo 'Recover the previous run first' >&2; exit 1; }
 for unit in "${apps[@]}"; do
@@ -112,13 +112,19 @@ dump --skip-triggers --skip-routines "${exclude[@]}" amusing |
 # under other account IDs, in case the same credential was copied to more than one account.
 dump --skip-triggers --skip-routines amusingdev ah_beheer ah_personen ah_personen_wachtwoorden |
     stage --binary-mode previous_auth 2>"$scratch/auth.err"
-manage_secret="$(openssl rand -hex 18)"
-portal_secret="$(openssl rand -hex 18)"
+credential_file="$state/exercise-accounts"
+[[ -f "$credential_file" && "$(stat -c '%u:%a' "$credential_file")" == 0:600 ]]
+mapfile -t credentials <"$credential_file"
+[[ "${#credentials[@]}" == 4 ]]
+manage_user="${credentials[0]}"
+manage_secret="${credentials[1]}"
+portal_user="${credentials[2]}"
+portal_secret="${credentials[3]}"
+unset credentials
+[[ "$manage_user" =~ ^kan24-[a-f0-9]{12}$ && "$portal_user" == "$manage_user@example.invalid" ]]
+[[ "$manage_secret" =~ ^[a-f0-9]{36}$ && "$portal_secret" =~ ^[a-f0-9]{36}$ ]]
 manage_hash="$(printf '%s' "$manage_secret" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_BCRYPT, ["cost"=>12]);')"
 portal_hash="$(printf '%s' "$portal_secret" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_BCRYPT, ["cost"=>12]);')"
-tag="$(openssl rand -hex 6)"
-manage_user="kan24-$tag"
-portal_user="kan24-$tag@example.invalid"
 stage amusingdev <<SQL
 START TRANSACTION;
 CREATE TEMPORARY TABLE production_hashes (hash VARBINARY(1024) NOT NULL);
@@ -160,6 +166,7 @@ stage --binary-mode amusingdev <"$scratch/objects.sql" 2>"$scratch/objects.err"
 [[ "$(stage -e "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='amusingdev'")" == 4 ]]
 [[ "$(stage -e "SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='amusingdev'")" == 11 ]]
 echo 'Prepared the isolated candidate with mail queues empty.'
+if [[ "$1" == preview ]]; then exit 0; fi
 
 # Apply the persistent gate to dev units only. No timer is installed or enabled here.
 for unit in "${units[@]}"; do
@@ -191,8 +198,9 @@ export TEST_ADMIN_USER="$manage_user" TEST_ADMIN_SECRET="$manage_secret"
 export TEST_PORTAL_USER="$portal_user" TEST_PORTAL_SECRET="$portal_secret" TEST_CHOIR="$choir"
 python3 "$script_dir/verify-live-refresh.py"
 phase verified
-printf 'Beheer: %s\nWachtwoord: %s\nMijn: %s\nWachtwoord: %s\nKoorprofiel: https://dev.mijn.amusing-hengelo.nl/koor/%s\n' \
-    "$manage_user" "$manage_secret" "$portal_user" "$portal_secret" "$choir" >"$state/acceptance-credentials"
+date -u +%FT%TZ >"$state/last-success.tmp"
+sync -d "$state/last-success.tmp"
+mv -f "$state/last-success.tmp" "$state/last-success"
 rm -f -- "$state/phase"
 sync_state
 echo 'The dev copy is live and both acceptance logins passed.'

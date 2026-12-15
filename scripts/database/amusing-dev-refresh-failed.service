@@ -1,0 +1,8 @@
+[Unit]
+Description=Record failed Amusing dev database refresh and reconcile recovery
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=10min
+ExecStart=/bin/bash /var/lib/amusing-refresh/bin/report-refresh-failure.sh

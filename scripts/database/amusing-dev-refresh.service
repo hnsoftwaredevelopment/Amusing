@@ -1,0 +1,12 @@
+[Unit]
+Description=Amusing dev database refresh
+After=mariadb.service network-online.target
+Wants=network-online.target
+OnFailure=amusing-dev-refresh-failed.service
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=45min
+TimeoutStopSec=5min
+ExecStart=/bin/bash /var/lib/amusing-refresh/bin/refresh-live-dev.sh execute
