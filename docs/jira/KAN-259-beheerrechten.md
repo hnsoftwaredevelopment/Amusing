@@ -41,6 +41,6 @@ De pagina staat onder **Onderhoud → Rechten per rol**. Alleen een Administrato
 
 `database/beheer/003-beheerrechten.sql` maakt de tabel voor afwijkingen, de revisie en het auditlog. De migratie is herhaalbaar. Een nieuwe installatie begint met lege afwijkingen en bestaande standaardwaarden. Wijzigingen en auditregels gaan in één transactie. Een verouderde revisie kan nieuwere instellingen niet overschrijven.
 
-De opgeslagen afwijkingen worden door deze implementatie nog niet toegepast op de onderliggende acties. Dat gebeurt in KAN-260. Voor publicatie op dev moet de databaseverversing van KAN-24 ook de schema- en configuratiegegevens van de matrix ondersteunen. De bestaande automatische verversing neemt geen dev-only schemawijzigingen mee. Leg in dezelfde uitrol vast of afwijkingen na een verversing worden teruggezet naar productie of blijvend dev-specifiek zijn.
+De opgeslagen afwijkingen worden door deze implementatie nog niet toegepast op de onderliggende acties. Dat gebeurt in KAN-260. De dev-verversing bewaart de drie matrixtabellen uit amusingdev, inclusief instellingen, revisie en auditgeschiedenis. De ingestelde afwijkingen blijven daarmee dev-specifiek. De compatibiliteitsaanpassing en de proef staan in PR #85.
 
 Verificatie: 178 bestaande Beheer-tests geslaagd en 27 databasespecifieke tests overgeslagen in de standaardrun. De gerichte matrixproef draaide apart op een tijdelijke MariaDB-instantie en slaagde. Zij controleerde migratieherhaling, toegangsweigering, opslaan, revisieconflict, herstel van de standaard en beide auditregels.
