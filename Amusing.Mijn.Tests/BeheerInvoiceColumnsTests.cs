@@ -17,7 +17,7 @@ public partial class LoginTests
    UPDATE ah_inschrijvingen SET betaald_bedrag=75,betaald='2026-11-02',bevestigd='2026-11-03',afgehaakt='2026-11-04' WHERE festival_id=2027 AND zanggroep_id=1;
    """);
   var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:DefaultConnection",Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")}}).Build();
-  var service=new beheer::Amusing.Services.RegistrationService(new beheer::Amusing.Services.GenericDataService(config));
+  var service=new beheer::Amusing.Services.RegistrationService(new beheer::Amusing.Services.GenericDataService(config),config,new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(),new Microsoft.AspNetCore.Http.HttpContextAccessor()));
   var main=Assert.Single(await service.GetRegistrationsByFestivalIdAsync(2027));
   var group=Assert.Single(await service.GetGroupRegistrationsByGroupIdAsync(1));
   foreach(var row in new beheer::Amusing.Models.RegistrationFinancialFields[]{main,group})
