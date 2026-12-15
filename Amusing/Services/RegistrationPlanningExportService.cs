@@ -12,11 +12,7 @@ public sealed class RegistrationPlanningExportService(IConfiguration config, Use
         await connection.OpenAsync(ct);
         await using var tx = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         var actor = await users.GetUserIdAsync();
-        await using (var auth = new MySqlCommand("SELECT COUNT(*) FROM ah_beheer WHERE user_id=@actor AND NULLIF(TRIM(role),'') IS NOT NULL", connection, tx))
-        {
-            auth.Parameters.AddWithValue("@actor", actor);
-            if (actor <= 0 || Convert.ToInt32(await auth.ExecuteScalarAsync(ct)) != 1) throw new UnauthorizedAccessException();
-        }
+        await BeheerActionAuthorization.RequireAsync(connection, tx, actor, BeheerActionAuthorization.PlanningExport, ct);
         int year;
         await using (var edition = Command("SELECT YEAR(festivaldatum) FROM ah_festivals WHERE festival_id=@festival"))
         {

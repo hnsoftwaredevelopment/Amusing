@@ -34,7 +34,7 @@ public partial class MaintenanceSubscriptions : ComponentBase
 
     protected string SelectedEditionText => Editions.FirstOrDefault(e => e.ID == SelectedEditionId)?.Text ?? "Onbekende editie";
     protected bool IsCurrentEditionSelected => Editions.FirstOrDefault()?.ID == SelectedEditionId;
-    protected bool CanAddGroup => IsCurrentEditionSelected && AvailableGroups.Count > 0;
+    protected bool CanAddGroup => permissions.Contains(BeheerActionAuthorization.RegistrationCreate) && IsCurrentEditionSelected && AvailableGroups.Count > 0;
     protected bool CanConfirmAddGroup =>
         CanAddGroup &&
         selectedAvailableGroupId is not null &&
@@ -49,8 +49,11 @@ public partial class MaintenanceSubscriptions : ComponentBase
         }
     }
 
+    private IReadOnlySet<string> permissions = new HashSet<string>();
+
     protected override async Task OnInitializedAsync()
     {
+        permissions = await ActionAuthorization.ReadAsync();
         Editions = await EditionService.GetEditionsAsync();
         AvailableStageTypes = await StageTypeService.GetActiveStageTypesListAsync();
 

@@ -41,6 +41,16 @@ De pagina staat onder **Onderhoud → Rechten per rol**. Alleen een Administrato
 
 `database/beheer/003-beheerrechten.sql` maakt de tabel voor afwijkingen, de revisie en het auditlog. De migratie is herhaalbaar. Een nieuwe installatie begint met lege afwijkingen en bestaande standaardwaarden. Wijzigingen en auditregels gaan in één transactie. Een verouderde revisie kan nieuwere instellingen niet overschrijven.
 
-De opgeslagen afwijkingen worden door deze implementatie nog niet toegepast op de onderliggende acties. Dat gebeurt in KAN-260. De dev-verversing bewaart de drie matrixtabellen uit amusingdev, inclusief instellingen, revisie en auditgeschiedenis. De ingestelde afwijkingen blijven daarmee dev-specifiek. De compatibiliteitsaanpassing en de proef staan in PR #85.
+KAN-260 past opgeslagen keuzes toe op de acties in de matrix. De dev-verversing bewaart de drie matrixtabellen uit amusingdev, inclusief instellingen, revisie en auditgeschiedenis. De ingestelde afwijkingen blijven daarmee dev-specifiek. De compatibiliteitsaanpassing en de proef staan in PR #85.
 
 Verificatie: 178 bestaande Beheer-tests geslaagd en 27 databasespecifieke tests overgeslagen in de standaardrun. De gerichte matrixproef draaide apart op een tijdelijke MariaDB-instantie en slaagde. Zij controleerde migratieherhaling, toegangsweigering, opslaan, revisieconflict, het opslaan van beide keuzes en de bijbehorende auditregels.
+
+## KAN-260 · Rechten toepassen
+
+De server leest de actuele Beheerrollen en opgeslagen rechten op het moment van de actie. De inschrijvings- en groepsschermen gebruiken dezelfde regels voor hun knoppen. De tarief- en beoordelingsschermen gebruiken de schrijfstatus uit hun services. Bij weigering blijven inschrijvingsgegevens en beschikbare tijden in de overzichten zichtbaar. Een wijziging van beschikbaarheid vanuit het algemene inschrijvingsformulier vereist ook het specifieke beschikbaarheidsrecht. Wachtlijstplaatsing en terugzetten op de wachtlijst gebruiken dezelfde instelling.
+
+Naar aanleiding van acceptatie kan standaard alleen een account met de enkelvoudige rol Penningmeester de betaaldatum en het bedrag wijzigen. De eerdere Administrator-standaard is aangepast. Een expliciete keuze kan die actie voor een andere enkelvoudige rol toestaan. De bestaande weigering bij een combinatie van rollen geldt ook dan. Voor tarieven blijft toestemming via een van de toegekende rollen voldoende. Andere acties gebruiken eveneens toestemming via minstens één rol. Rechtenbeheer zelf blijft voorbehouden aan Administrators.
+
+De rol PR mag standaard de reguliere gegevens van een bestaande inschrijving wijzigen. Koor inschrijven, bevestigen en afhaken zijn onafhankelijke rechten. De eerste acceptatieproef liet zien dat de oude standaarden ook beschikbaarheid en wachtlijst toestonden bij PR. Standaard staan die voor PR nu uit. Een eventuele expliciet opgeslagen keuze voor een actie blijft leidend. Het blokkeren van beschikbaarheid geldt ook voor de velden in het algemene wijzigingsscherm.
+
+Beheer gebruikt de tabellen van migratie `003-beheerrechten.sql`. Die migratie moet al aanwezig zijn bij publicatie. Voor acceptatie op dev: wijzig de betaaldatumrechten voor een testrol en open opnieuw zowel Inschrijvingen als Groepen. Controleer de bewerkbaarheid en wijzig de rechten terug naar de gewenste waarde. Controleer ook een apart recht zoals planningexport of beschikbaarheid.

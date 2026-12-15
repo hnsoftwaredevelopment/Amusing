@@ -124,6 +124,7 @@ public partial class MaintenanceGroups : ComponentBase
         GroupRegistrations.Any(registration => registration.FestivalId == LatestFestival.FestivalId);
 
     private bool CanRegisterForLatestFestival =>
+        permissions.Contains(BeheerActionAuthorization.RegistrationCreate) &&
         SelectedGroup is not null &&
         SelectedGroup.GroupId != 0 &&
         LatestFestival is not null &&
@@ -233,8 +234,11 @@ public partial class MaintenanceGroups : ComponentBase
         new ToolbarItemModel() { Command = ToolbarCommand.Indent }
     };
 
+    private IReadOnlySet<string> permissions = new HashSet<string>();
+
     protected override async Task OnInitializedAsync()
     {
+        permissions = await ActionAuthorization.ReadAsync();
         IsLoading = true;
 
         Task<List<GroupModel>> groupsTask = GroupService.GetAllGroupsAsync();

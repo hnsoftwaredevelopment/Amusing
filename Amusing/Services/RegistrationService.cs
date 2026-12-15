@@ -1,9 +1,10 @@
 using Amusing.Helpers;
 using Amusing.Models;
+using MySqlConnector;
 
 namespace Amusing.Services;
 
-public class RegistrationService(GenericDataService dataService)
+public class RegistrationService(GenericDataService dataService, IConfiguration configuration, UserContextHelper users)
 {
     private static DateTime? ReadDate(System.Data.Common.DbDataReader reader,string name)=>reader[name] is DBNull?null:Convert.ToDateTime(reader[name]);
     private readonly GenericDataService _dataService = dataService;
@@ -113,40 +114,6 @@ public class RegistrationService(GenericDataService dataService)
         return result.FirstOrDefault();
     }
 
-    public async Task UpdateDropOutStatusAsync(uint festivalId, uint groupId, DateOnly? afgehaaktDate)
-    {
-        Dictionary<string, object> parameters = new()
-        {
-            { "@FestivalId", festivalId },
-            { "@GroupId", groupId },
-            { "@DropOut", afgehaaktDate ?? (object)DBNull.Value }
-        };
-
-        try
-        {
-            await _dataService.ExecuteNonQueryAsync(QueryDefinitions.UpdateDropOutStatus, parameters);
-        }
-        catch (Exception ex)
-        {
-            // Write error to db in the future
-            Console.WriteLine($"[UpdateDropOutStatusAsync] Error updating payment status: {ex.Message}");
-        }
-        return;
-
-    }
-
-    public async Task UpdateYesNoFieldAsync(uint festivalId, uint groepId, string fieldName, string value)
-    {
-        var sqlQuery = QueryDefinitions.ModifyChangedGridValue(fieldName);
-
-        await _dataService.ExecuteNonQueryAsync(sqlQuery, new Dictionary<string, object>
-        {
-            ["@value"] = value,
-            ["@FestivalId"] = festivalId,
-            ["@GroepId"] = groepId
-        });
-    }
-
     public Task<List<AvailableGroupModel>> GetNotRegisteredGroupsAsync(uint festivalId)
     {
         return _dataService.ExecuteQueryAsync(
@@ -165,7 +132,7 @@ public class RegistrationService(GenericDataService dataService)
 
     public Task AddRegistrationAsync(uint festivalId, uint zanggroepId, int aantalDeelnemers, string podiumsoort)
     {
-        return _dataService.ExecuteNonQueryAsync(
+        return CreateRegistrationAsync(
             QueryDefinitions.AddRegistration,
             new Dictionary<string, object>
             {
@@ -221,12 +188,26 @@ public class RegistrationService(GenericDataService dataService)
 
     public Task RegisterGroupForCurrentFestivalAsync(uint groupId, uint festivalId)
     {
-        return _dataService.ExecuteNonQueryAsync(
+        return CreateRegistrationAsync(
             QueryDefinitions.RegisterGroupForCurrentFestival,
             new Dictionary<string, object>
             {
                 ["@GroupId"] = groupId,
                 ["@FestivalId"] = festivalId
             });
+    }
+
+    private async Task CreateRegistrationAsync(string sql, IReadOnlyDictionary<string, object> parameters)
+    {
+        await using var connection = new MySqlConnection(configuration.GetConnectionString("DefaultConnection"));
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await BeheerActionAuthorization.RequireAsync(connection, transaction, await users.GetUserIdAsync(),
+            BeheerActionAuthorization.RegistrationCreate);
+        await using var command = new MySqlCommand(sql, connection, transaction);
+        foreach (var (name, value) in parameters)
+            command.Parameters.AddWithValue(name, value);
+        await command.ExecuteNonQueryAsync();
+        await transaction.CommitAsync();
     }
 }

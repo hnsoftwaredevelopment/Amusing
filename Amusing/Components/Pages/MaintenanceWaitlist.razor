@@ -2,6 +2,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @using Microsoft.AspNetCore.Components.Authorization
 @inject WaitlistService Waitlist
+@inject BeheerActionAuthorization ActionAuthorization
 @inject EditionService EditionService
 @inject AuthenticationStateProvider Authentication
 @inject ILogger<MaintenanceWaitlist> Logger
@@ -31,7 +32,7 @@
             <p>Uiterste betaaldatum bij plaatsing vandaag: <strong>@Amusing.Facturatie.NotaBetaaltermijn.UitersteDatum(Waitlist.Today,DateOnly.FromDateTime(view.Closing))?.ToString("dd-MM-yyyy")</strong>.</p>
         }
         <div class="waitlist-actions">
-            <button class="btn btn-primary" type="button" @onclick="PlaceAsync" disabled="@(busy || selected.Count==0 || Waitlist.Today>DateOnly.FromDateTime(view.Festival))">Geselecteerde koren plaatsen (@selected.Count)</button>
+            <button class="btn btn-primary" type="button" @onclick="PlaceAsync" disabled="@(!canPlace || busy || selected.Count==0 || Waitlist.Today>DateOnly.FromDateTime(view.Festival))">Geselecteerde koren plaatsen (@selected.Count)</button>
             <button class="btn btn-outline-primary" type="button" @onclick="RefreshAsync" disabled="@busy">Verversen</button>
         </div>
         @if(view.Choirs.Count==0){<p>Er staan geen actieve koren op de wachtlijst van deze editie.</p>}
@@ -41,7 +42,7 @@
                 <thead><tr><th scope="col">Plaatsen</th><th scope="col">Koor</th><th scope="col">Aangemeld</th><th scope="col">Deelnemers</th><th scope="col">Podium</th><th scope="col">Controle</th></tr></thead>
                 <tbody>@foreach(var choir in view.Choirs)
                 {
-                    <tr><td><input type="checkbox" aria-label="@($"{choir.Name} selecteren voor plaatsing")" checked="@selected.Contains(choir.Id)" @onchange="e=>Toggle(choir.Id,e)" disabled="@(busy || choir.Problem is not null)" /></td>
+                    <tr><td><input type="checkbox" aria-label="@($"{choir.Name} selecteren voor plaatsing")" checked="@selected.Contains(choir.Id)" @onchange="e=>Toggle(choir.Id,e)" disabled="@(!canPlace || busy || choir.Problem is not null)" /></td>
                         <th scope="row">@choir.Name</th><td>@(choir.Registered?.ToString("dd-MM-yyyy") ?? "Onbekend")</td><td>@choir.Headcount</td><td>@choir.Stage</td><td class="text-danger">@choir.Problem</td></tr>
                 }</tbody>
             </table></div>
@@ -67,11 +68,12 @@
     private uint selectedEdition;
     private readonly HashSet<uint> selected=[];
     private DateOnly? manualDue;
-    private bool busy,failed;
+    private bool busy,failed,canPlace;
     private string? message;
 
     protected override async Task OnInitializedAsync()
     {
+        canPlace=(await ActionAuthorization.ReadAsync()).Contains(BeheerActionAuthorization.Waitlist);
         editions=await EditionService.GetEditionsAsync();
         selectedEdition=uint.TryParse(Festival,out var requested) ? requested : (uint.TryParse(editions.FirstOrDefault()?.ID,out var id)?id:0);
         await RefreshAsync();

@@ -30,13 +30,16 @@ public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserCon
     // action-specific rule when an account has a combination of roles.
     public static IReadOnlyList<BeheerPermission> Actions { get; } = Array.AsReadOnly<BeheerPermission>(
     [
-        new("payment", "Betalingen wijzigen", "Betaaldatum en betaald bedrag aanpassen.", RegistrationEditService.MayEditPayments),
-        new("festival-tariff", "Tarieven wijzigen", "Deelnemersstaffels en btw per editie aanpassen.", RegistrationEditService.MayEditPayments),
+        new("payment", "Betalingen wijzigen", "Betaaldatum en betaald bedrag aanpassen.", role => role == "penningmeester"),
+        new("festival-tariff", "Tarieven wijzigen", "Deelnemersstaffels en btw per editie aanpassen.", role => role is "admin" or "penningmeester"),
         new("festival-review", "Beoordeling instellen", "Beoordeling of competitie per editie instellen.", role => role == "admin"),
-        new("registration", "Inschrijvingen wijzigen", "Details, bevestiging en afhaakdatum aanpassen.", _ => true),
-        new("availability", "Beschikbaarheid wijzigen", "Beschikbaarheid voor optredens aanpassen.", _ => true),
-        new("planning-export", "Planning exporteren", "De gegevens voor de planning exporteren.", _ => true),
-        new("waitlist-placement", "Wachtlijst plaatsen", "Een koor vanaf de wachtlijst plaatsen.", _ => true)
+        new("registration", "Inschrijving wijzigen", "Voorkeuren en aantal optredens van een bestaande inschrijving aanpassen.", _ => true),
+        new(BeheerActionAuthorization.RegistrationCreate, "Koor inschrijven", "Een koor toevoegen aan een festivaleditie.", role => role != "pr"),
+        new(BeheerActionAuthorization.RegistrationConfirm, "Inschrijving bevestigen", "De bevestigingsdatum aanpassen.", role => role != "pr"),
+        new(BeheerActionAuthorization.RegistrationCancel, "Koor laten afhaken", "De afhaakdatum aanpassen.", role => role != "pr"),
+        new("availability", "Beschikbaarheid wijzigen", "Beschikbaarheid voor optredens aanpassen.", role => role != "pr"),
+        new("planning-export", "Planning exporteren", "De gegevens voor de planning exporteren.", role => role != "pr"),
+        new("waitlist-placement", "Wachtlijst plaatsen", "Een koor vanaf of terug op de wachtlijst plaatsen.", role => role != "pr")
     ]);
 
     public async Task<BeheerPermissionSnapshot> ReadAsync()

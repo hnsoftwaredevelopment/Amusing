@@ -9,9 +9,9 @@ public class RegistrationFinancialTests
  [InlineData(" ADMIN ",true)] [InlineData("Penningmeester",true)]
  [InlineData("algemeen",false)] [InlineData("contactpersoon",false)]
  [InlineData("vrijwilligers",false)] [InlineData("pr",false)]
- [InlineData("",false)] [InlineData(null,false)] [InlineData("admin,algemeen",false)]
- public void OnlyKnownFinancialRolesCanEditPayments(string? role,bool allowed)
-  =>Assert.Equal(allowed,RegistrationEditService.MayEditPayments(role));
+ [InlineData("",false)] [InlineData(null,false)] [InlineData("admin,algemeen",true)]
+ public void OnlyKnownFinancialRolesCanEditTariffsByDefault(string? role,bool allowed)
+  =>Assert.Equal(allowed,BeheerActionAuthorization.Resolve(role ?? "", true, new Dictionary<BeheerPermissionCell, bool>()).Contains(BeheerActionAuthorization.Tariff));
  [Fact]public void CombinedStatusColumnsShowNoOrTheirStoredValue()
  {
   var row=new RegistrationFinancialFields();Assert.Equal("Nee",row.BetaaldTekst);Assert.Equal("Nee",row.BevestigdTekst);Assert.Equal("Nee",row.AfgehaaktTekst);

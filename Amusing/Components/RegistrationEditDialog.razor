@@ -37,12 +37,12 @@
     {
      <p>Festivalvenster: @FestivalAvailability.Format(current.First) – @FestivalAvailability.Format(current.Last)</p>
      <label for="registration-from">Beschikbaar van</label>
-     <select id="registration-from" class="form-select" @bind="from" @bind:after="AdjustUntil" disabled="@busy">
+     <select id="registration-from" class="form-select" @bind="from" @bind:after="AdjustUntil" disabled="@(busy || !availabilityEditable)">
       @if(!current.Window.Starts.Contains(current.From)){<option value="@FestivalAvailability.Format(current.From)">@FestivalAvailability.Format(current.From) (huidig)</option>}
       @foreach(var time in current.Window.Starts){<option value="@FestivalAvailability.Format(time)">@FestivalAvailability.Format(time)</option>}
      </select>
      <label for="registration-until">Beschikbaar tot</label>
-     <select id="registration-until" class="form-select" @bind="until" disabled="@busy">
+     <select id="registration-until" class="form-select" @bind="until" disabled="@(busy || !availabilityEditable)">
       @if(!EndOptions.Contains(current.Until) && from==FestivalAvailability.Format(current.From)){<option value="@FestivalAvailability.Format(current.Until)">@FestivalAvailability.Format(current.Until) (huidig)</option>}
       @foreach(var time in EndOptions){<option value="@FestivalAvailability.Format(time)">@FestivalAvailability.Format(time)</option>}
      </select>
@@ -68,7 +68,7 @@
  private decimal? amount;
  private string from="",until="";
  private int inside,outside;
- private bool battle,busy,paymentEditable;
+ private bool battle,busy,paymentEditable,availabilityEditable;
  private readonly RegistrationDialogOpening opening=new();
  private string? message;
  private string Title=>action switch{RegistrationEditAction.Payment=>"Betaling",RegistrationEditAction.Confirmation=>"Bevestiging",RegistrationEditAction.Cancellation=>"Afhaken",_=>"Inschrijving wijzigen"};
@@ -76,10 +76,16 @@
  public async Task OpenAsync(uint festival,uint group,RegistrationEditAction selectedAction=RegistrationEditAction.Details)
  {
   if(busy)return;
-  await opening.LoadAsync(()=>Service.ReadAsync(festival,group),Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>
+  var canEditAvailability=false;
+  await opening.LoadAsync(async () =>
+  {
+   if(selectedAction!=RegistrationEditAction.Payment && !await Service.CanAsync(BeheerActionAuthorization.ForRegistrationEdit(selectedAction)))return null;
+   canEditAvailability=selectedAction==RegistrationEditAction.Details && await Service.CanAsync(BeheerActionAuthorization.Availability);
+   return await Service.ReadAsync(festival,group);
+  },Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>
   {
   if(busy)return;
-  current=target;message=null;action=selectedAction;paymentEditable=editable;
+  current=target;message=null;action=selectedAction;paymentEditable=editable;availabilityEditable=canEditAvailability;
   if(current is not null)
   {
    var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam")));
