@@ -1,6 +1,6 @@
 # KAN-27 · WordPress-plugin en gegevenskoppeling
 
-## Bevindingen op 16 december 2026
+## Bevindingen op 15 december 2026
 
 De publieke WordPress-site en de Amusing-VPS staan op verschillende hosts. Op de VPS is geen WordPress-installatie aangetroffen in de gecontroleerde webroots. De [deelnemerspagina](https://amusing-hengelo.nl/deelnemers/) en bestaande koordetailpagina’s tonen de uitvoer die bij de pluginbron past. De actuele [programmapagina](https://amusing-hengelo.nl/programma/) meldt dat de nieuwe planning later volgt.
 
@@ -33,4 +33,4 @@ Werk toe naar een kleine C#-lees-API voor de vijf publieke leesroutes. De onderb
 3. Vergelijk op een WordPress-testpagina de deelnemerslijst, teller, koordetails en planning voor een huidige en een historische editie. Controleer NL, DE en EN in de werkelijk geïnstalleerde pluginconfiguratie, inclusief een ongepubliceerde planning.
 4. Beslis apart over de productie-omschakeling en eventuele uitfasering van PHP. Bewaar bij een omschakeling de vorige WordPress-configuratie als herstelroute.
 
-**Open voor KAN-28:** exacte actieve pluginversie, codevergelijking en ingestelde basis-URL op de externe WordPress-host. De VPS-kant, de routes en hun gebruik zijn geverifieerd. Een vervangende API is niet geïmplementeerd.
+**Open voor KAN-28:** exacte actieve pluginversie, codevergelijking en ingestelde basis-URL op de externe WordPress-host. De VPS-kant, de routes en hun gebruik zijn geverifieerd. De vervangende API valt onder een vervolgbesluit.
