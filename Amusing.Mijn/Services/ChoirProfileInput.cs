@@ -1,3 +1,4 @@
+using Amusing.Facturatie;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
@@ -25,25 +26,13 @@ public sealed class ChoirProfileInput : IValidatableObject
     {
         Name=Name?.Trim() ?? ""; City=City?.Trim() ?? ""; Country=Country?.Trim().ToUpperInvariant() ?? "";
         Website=Website?.Trim() ?? ""; Email=Email?.Trim();
-        Description=Description?.Trim() ?? ""; BankAccount=string.Concat((BankAccount ?? "").Where(c=>!char.IsWhiteSpace(c))).ToUpperInvariant();
+        Description=Description?.Trim() ?? ""; BankAccount=IbanValidation.Normalize(BankAccount);
     }
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         if (!string.IsNullOrEmpty(Website) && (!Uri.TryCreate(Website,UriKind.Absolute,out var uri) || uri.Scheme is not ("https" or "http") || string.IsNullOrEmpty(uri.Host) || uri.UserInfo.Length>0))
             yield return new(ValidationText.InvalidChoirWebsite,[nameof(Website)]);
-        if (!string.IsNullOrEmpty(BankAccount) && !IsIban(string.Concat(BankAccount.Where(c=>!char.IsWhiteSpace(c))).ToUpperInvariant())) yield return new(ValidationText.InvalidChoirIban,[nameof(BankAccount)]);
-    }
-    public static bool IsIban(string value)
-    {
-        if(value.Length is <15 or >34 || !char.IsAsciiLetterUpper(value[0]) || !char.IsAsciiLetterUpper(value[1]) || !char.IsAsciiDigit(value[2]) || !char.IsAsciiDigit(value[3])) return false;
-        int remainder=0;
-        foreach(var c in value[4..]+value[..4])
-        {
-            if(char.IsAsciiDigit(c)) remainder=(remainder*10+c-'0')%97;
-            else if(char.IsAsciiLetterUpper(c)) remainder=(remainder*100+c-'A'+10)%97;
-            else return false;
-        }
-        return remainder==1;
+        if (!IbanValidation.TryNormalizeOptional(BankAccount, out _)) yield return new(ValidationText.InvalidChoirIban,[nameof(BankAccount)]);
     }
     public static ChoirProfileInput From(ChoirProfile p)=>new(){Name=p.Name,City=p.City,Country=p.Country.Trim().ToUpperInvariant(),GenreId=p.GenreId,Website=p.Website,Email=p.Email,Description=ChoirDescription.ToPlainText(p.Description),BankAccount=p.BankAccount ?? "",Version=p.Version};
     internal string Stamp()=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new object?[]{Name,City,Country,GenreId,Website,Email ?? "",Description,BankAccount}))));

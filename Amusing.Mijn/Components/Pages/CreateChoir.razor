@@ -39,6 +39,7 @@ else
         <InputText id="email" @bind-Value="Input!.Email" maxlength="80" />
         <label for="iban">IBAN</label>
         <InputText id="iban" @bind-Value="Input!.BankAccount" maxlength="50" />
+        <ValidationMessage For="() => Input!.BankAccount" />
         <button type="submit">@T("CreateChoir")</button>
     </EditForm>
 }

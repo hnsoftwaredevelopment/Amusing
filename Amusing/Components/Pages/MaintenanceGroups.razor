@@ -66,7 +66,14 @@ else
                                                 Placeholder="Genre" DataSource="@Genres" Width="45%" @bind-Value="SelectedGroupGenreId" >
                                         <ComboBoxFieldSettings Value="GenreId" Text="Nl"></ComboBoxFieldSettings>
                                     </SfComboBox>
-                                    <SfTextBox Placeholder="Rekeningnummer" FloatLabelType="FloatLabelType.Always" Width="25%" @bind-Value="SelectedGroupBankAccount" />
+                                    <div style="width: 25%">
+                                        <SfTextBox ID="choir-bank-account" Placeholder="Rekeningnummer (IBAN)" FloatLabelType="FloatLabelType.Always"
+                                                   Width="100%" @bind-Value="SelectedGroupBankAccount" />
+                                        @if (bankAccountError is not null)
+                                        {
+                                            <p class="text-danger mb-0" role="alert">@bankAccountError</p>
+                                        }
+                                    </div>
                                 </div>
 
                                 <div class="form-row">

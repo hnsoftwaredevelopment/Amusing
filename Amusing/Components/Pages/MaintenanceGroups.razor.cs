@@ -1,3 +1,4 @@
+using Amusing.Facturatie;
 using Amusing.Models;
 using Amusing.Services;
 using Amusing.Helpers;
@@ -89,10 +90,12 @@ public partial class MaintenanceGroups : ComponentBase
         set { if (SelectedGroup != null) SelectedGroup.Country = value; }
     }
 
+    private string? bankAccountError;
+
     public string SelectedGroupBankAccount
     {
         get => SelectedGroup?.BankAccount ?? string.Empty;
-        set { if (SelectedGroup != null) SelectedGroup.BankAccount = value; }
+        set { if (SelectedGroup != null) SelectedGroup.BankAccount = value; bankAccountError = null; }
     }
 
     public string SelectedGroupWebsite
@@ -341,6 +344,7 @@ public partial class MaintenanceGroups : ComponentBase
 
     private async Task OnRowSelected(RowSelectEventArgs<GroupModel> args)
     {
+        bankAccountError = null;
         InvoicePreview = null;
         InvoiceMessage = null;
         SelectedGroup = args.Data;
@@ -390,10 +394,27 @@ public partial class MaintenanceGroups : ComponentBase
             return;
 
         await EnsureSelectedGroupDetailsLoadedAsync();
+        bankAccountError = null;
+        var validIban = IbanValidation.TryNormalizeOptional(SelectedGroup.BankAccount, out var iban);
+        if (!validIban && (SelectedGroup.GroupId == 0 || SelectedGroup.BankAccount != SelectedGroupOriginal?.BankAccount))
+        {
+            bankAccountError = GroupService.InvalidIbanMessage;
+            return;
+        }
+        if (validIban)
+            SelectedGroup.BankAccount = iban;
 
         if (SelectedGroup.GroupId != 0)
         {
-            await GroupService.UpdateGroupAsync(SelectedGroup);
+            try
+            {
+                await GroupService.UpdateGroupAsync(SelectedGroup);
+            }
+            catch (System.ComponentModel.DataAnnotations.ValidationException)
+            {
+                bankAccountError = GroupService.InvalidIbanMessage;
+                return;
+            }
             await GroupService.UpdateGroupDetailsAsync(SelectedGroup);
             await LogGroupChangesAsync();
             SelectedGroupOriginal = CloneGroup( SelectedGroup );
@@ -429,6 +450,7 @@ public partial class MaintenanceGroups : ComponentBase
 
     private async Task AddNewGroup()
     {
+        bankAccountError = null;
         InvoicePreview = null;
         InvoiceMessage = null;
         var newGroup = new GroupModel
