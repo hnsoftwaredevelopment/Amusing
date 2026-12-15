@@ -27,7 +27,16 @@ for schema in amusing amusingdev; do
           + (SELECT COUNT(*) FROM information_schema.EVENTS WHERE EVENT_SCHEMA='$schema')")"
     [[ "$unsupported" == 0 ]]
 done
-dump_live --skip-triggers --skip-routines amusing >"$scratch/source.sql"
+excluded_data=(
+    ah_personen_wachtwoorden tokens
+    mijn_account_activation mijn_password_reset mijn_emailwijziging mijn_role_invitations
+    mijn_inschrijfmail mijn_planningswaarschuwing_event beheer_mail_campaign beheer_mail_message
+)
+exclude=()
+for table in "${excluded_data[@]}"; do
+    exclude+=("--ignore-table-data=amusing.$table")
+done
+dump_live --skip-triggers --skip-routines "${exclude[@]}" amusing >"$scratch/source.sql"
 dump_live --triggers --routines amusingdev >"$scratch/previous.sql"
 dump_live --no-create-info --no-data --triggers --routines amusingdev >"$scratch/objects.sql"
 
@@ -61,7 +70,7 @@ snapshot() {
 digest_data() {
     mariadb-dump --no-defaults --protocol=socket --socket="$scratch/db.sock" \
         --no-create-info --skip-triggers --skip-routines --skip-lock-tables --skip-dump-date \
-        --order-by-primary amusingdev | sha256sum
+        --order-by-primary amusingdev "$@" | sha256sum
 }
 
 reset_target
@@ -75,6 +84,17 @@ read -r triggers routines < <(db -NB -e "
 
 reset_target
 db --binary-mode amusingdev <"$scratch/source.sql"
+contacts_before="$(digest_data ah_zanggroepen ah_personen ah_contactgegevens)"
+db amusingdev -e "START TRANSACTION;
+    UPDATE ah_beheer SET password='', PasswordHash=NULL;
+    UPDATE beheer_mail_gate SET last_attempt=NULL, paused_until=NULL, blocked_reason=NULL;
+    COMMIT;"
+[[ "$(db -NB amusingdev -e "SELECT COUNT(*) FROM ah_beheer WHERE password <> '' OR COALESCE(PasswordHash,'') <> ''")" == 0 ]]
+for table in "${excluded_data[@]}"; do
+    [[ "$(db -NB amusingdev -e "SELECT COUNT(*) FROM \`$table\`")" == 0 ]]
+done
+[[ "$contacts_before" == "$(digest_data ah_zanggroepen ah_personen ah_contactgegevens)" ]]
+echo 'PASS: choir and contact data preserved; excluded credentials, tokens and queues kept out of the candidate'
 db --binary-mode amusingdev <"$scratch/objects.sql"
 snapshot "$scratch/objects.candidate"
 cmp -s "$scratch/objects.before" "$scratch/objects.candidate"
