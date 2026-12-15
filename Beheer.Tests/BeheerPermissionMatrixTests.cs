@@ -54,7 +54,7 @@ public sealed class BeheerPermissionMatrixTests
         Assert.Empty(initial.Overrides);
         Assert.False(BeheerPermissionMatrix.Actions.Single(action => action.Key == "payment").DefaultAllowed(cell.Role));
 
-        var values = new Dictionary<BeheerPermissionCell, PermissionOverride> { [cell] = PermissionOverride.Allow };
+        var values = new Dictionary<BeheerPermissionCell, bool> { [cell] = true };
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => For(2).ReadAsync());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => For(2).SaveAsync(initial.Revision, values));
         Assert.True(await matrix.SaveAsync(initial.Revision, values));
@@ -62,11 +62,11 @@ public sealed class BeheerPermissionMatrixTests
 
         var current = await matrix.ReadAsync();
         Assert.Equal(1UL, current.Revision);
-        Assert.Equal(PermissionOverride.Allow, current.Overrides[cell]);
+        Assert.True(current.IsAllowed(cell));
         Assert.True(await matrix.SaveAsync(current.Revision, values));
         Assert.True(await matrix.SaveAsync(current.Revision,
-            new Dictionary<BeheerPermissionCell, PermissionOverride> { [cell] = PermissionOverride.Default }));
-        Assert.Empty((await matrix.ReadAsync()).Overrides);
+            new Dictionary<BeheerPermissionCell, bool> { [cell] = false }));
+        Assert.False((await matrix.ReadAsync()).Overrides[cell]);
 
         await using var audit = new MySqlCommand("""
             SELECT actor_id, old_allowed, new_allowed FROM beheer_role_permission_audit ORDER BY revision
@@ -74,11 +74,11 @@ public sealed class BeheerPermissionMatrixTests
         await using var reader = await audit.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());
         Assert.Equal(1U, reader.GetUInt32(0));
-        Assert.True(reader.IsDBNull(1));
+        Assert.False(reader.GetBoolean(1));
         Assert.True(reader.GetBoolean(2));
         Assert.True(await reader.ReadAsync());
         Assert.True(reader.GetBoolean(1));
-        Assert.True(reader.IsDBNull(2));
+        Assert.False(reader.GetBoolean(2));
         Assert.False(await reader.ReadAsync());
     }
 

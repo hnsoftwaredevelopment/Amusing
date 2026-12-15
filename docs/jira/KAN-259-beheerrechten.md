@@ -21,7 +21,7 @@ Bronnen in de repository zijn `Amusing/Components/App.razor`, `Amusing/Component
 
 ## Voorstel voor de beheerpagina
 
-Voeg onder **Onderhoud → Gebruikers** een pagina **Rechten per rol** toe. Links staat de actienaam met één korte uitleg. De zes rollen staan als kolommen, met leesbare labels en een vaste volgorde. Toon de effectieve standaardwaarde en laat een Administrator per rol en actie een afwijking instellen. Laat de Administrator vóór opslaan de wijzigingen zien en meld na afloop of deze zijn opgeslagen. Een wijziging in één rol moet geen verborgen wijzigingen in andere rollen veroorzaken.
+Voeg onder **Onderhoud → Gebruikers** een pagina **Rechten per rol** toe. Links staat de actienaam met één korte uitleg. De zes rollen staan als kolommen, met leesbare labels en een vaste volgorde. Gebruik een selectievakje per rol en actie. Aangevinkt betekent Toegestaan en leeg betekent Geweigerd. Laat de Administrator vóór opslaan de wijzigingen zien en meld na afloop of deze zijn opgeslagen. Een wijziging in één rol moet geen verborgen wijzigingen in andere rollen veroorzaken.
 
 Begin met de gecontroleerde acties: betalingen wijzigen, tarieven wijzigen, beoordeling instellen, inschrijvingen wijzigen, beschikbaarheid wijzigen, planning exporteren en wachtlijst plaatsen. Gebruik aparte regels voor betaalgegevens wijzigen en tarieven wijzigen. Voeg mail-, gebruikers- en andere onderhoudsacties pas aan het instelbare gedeelte toe nadat alle relevante serverpaden zijn geïnventariseerd. Geef gebruikersbeheer en beheer van de rechtenmatrix zelf voorlopig een vaste Administrator-grens.
 
@@ -31,16 +31,16 @@ Begin met de gecontroleerde acties: betalingen wijzigen, tarieven wijzigen, beoo
 - Gebruik één autorisatiecontrole voor bediening en serveracties. Controleer bij elke mutatie de actuele rollen en regels vanaf de server. Gebruik een transactie voor rechtenwijziging en auditregistratie. Leg actor, tijdstip, rol, actie en vorige en nieuwe waarde vast. Gebruik een versienummer tegen overschrijving vanuit twee open beheerschermen.
 - Houd rechtenbeheer en hersteltoegang voor Administrator buiten de instelbare matrix. Bewaak ook bij account- en rolwijzigingen dat de laatste bruikbare Administrator behouden blijft. Voer die controle samen met de wijziging uit, zodat gelijktijdige wijzigingen de bescherming niet passeren.
 - Leg de betekenis van meerdere rollen expliciet vast vóór implementatie. Voorstel is toestaan als minstens één rol de actie toestaat, met behoud van de bestaande strengere regel voor betaaldatum en betaald bedrag totdat de organisatie een wijziging daarvan goedkeurt.
-- Test per actie toestaan en weigeren op twee niveaus. Controleer de zichtbaarheid of beschikbaarheid van de bediening en het resultaat van een directe aanroep van de bevoegde serveractie. Voeg gevallen toe voor ingetrokken rechten tijdens een sessie, twee gelijktijdige wijzigingen, rolcombinaties, het laatste Administrator-account en het terugzetten naar de huidige standaard.
+- Test per actie toestaan en weigeren op twee niveaus. Controleer de zichtbaarheid of beschikbaarheid van de bediening en het resultaat van een directe aanroep van de bevoegde serveractie. Voeg gevallen toe voor ingetrokken rechten tijdens een sessie, twee gelijktijdige wijzigingen, rolcombinaties, het laatste Administrator-account en het bewaren van expliciet toestaan en weigeren.
 
 De 26 bestaande tests voor betaalrechten, tariefregels en mailwachtrij-instellingen zijn geslaagd. De inventarisatie is bedoeld als ontwerp en gebruikt alleen-lezen controles op productie.
 
 ## Eerste implementatie
 
-De pagina staat onder **Onderhoud → Rechten per rol**. Alleen een Administrator kan haar openen. De service controleert bovendien de actuele Administrator-rol in MariaDB voordat zij een matrix leest of wijzigt. De pagina toont de standaard en eventuele afwijking per actie en rol, met een overzicht van de voorgenomen wijzigingen vóór opslaan.
+De pagina staat onder **Onderhoud → Rechten per rol**. Alleen een Administrator kan haar openen. De service controleert bovendien de actuele Administrator-rol in MariaDB voordat zij een matrix leest of wijzigt. De pagina toont per actie en rol een selectievakje met de status Toegestaan of Geweigerd en geeft vóór opslaan een overzicht van de voorgenomen wijzigingen.
 
 `database/beheer/003-beheerrechten.sql` maakt de tabel voor afwijkingen, de revisie en het auditlog. De migratie is herhaalbaar. Een nieuwe installatie begint met lege afwijkingen en bestaande standaardwaarden. Wijzigingen en auditregels gaan in één transactie. Een verouderde revisie kan nieuwere instellingen niet overschrijven.
 
 De opgeslagen afwijkingen worden door deze implementatie nog niet toegepast op de onderliggende acties. Dat gebeurt in KAN-260. De dev-verversing bewaart de drie matrixtabellen uit amusingdev, inclusief instellingen, revisie en auditgeschiedenis. De ingestelde afwijkingen blijven daarmee dev-specifiek. De compatibiliteitsaanpassing en de proef staan in PR #85.
 
-Verificatie: 178 bestaande Beheer-tests geslaagd en 27 databasespecifieke tests overgeslagen in de standaardrun. De gerichte matrixproef draaide apart op een tijdelijke MariaDB-instantie en slaagde. Zij controleerde migratieherhaling, toegangsweigering, opslaan, revisieconflict, herstel van de standaard en beide auditregels.
+Verificatie: 178 bestaande Beheer-tests geslaagd en 27 databasespecifieke tests overgeslagen in de standaardrun. De gerichte matrixproef draaide apart op een tijdelijke MariaDB-instantie en slaagde. Zij controleerde migratieherhaling, toegangsweigering, opslaan, revisieconflict, het opslaan van beide keuzes en de bijbehorende auditregels.

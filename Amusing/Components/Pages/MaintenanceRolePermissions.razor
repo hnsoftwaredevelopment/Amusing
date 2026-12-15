@@ -43,14 +43,12 @@ else
                         {
                             var cell = new BeheerPermissionCell(role.Key, action.Key);
                             <td>
-                                <select class="form-select form-select-sm" aria-label="@($"{action.Label} voor {role.Label}")"
-                                        @bind="draft[cell]" disabled="@(saving || stale)">
-                                    <option value="@PermissionOverride.Default">
-                                        @(action.DefaultAllowed(role.Key) ? "Standaard · toegestaan" : "Standaard · geweigerd")
-                                    </option>
-                                    <option value="@PermissionOverride.Allow">Toestaan</option>
-                                    <option value="@PermissionOverride.Deny">Weigeren</option>
-                                </select>
+                                <label class="d-inline-flex align-items-center gap-2">
+                                    <input type="checkbox" class="form-check-input m-0"
+                                           aria-label="@($"{action.Label} voor {role.Label}")"
+                                           @bind="draft[cell]" disabled="@(saving || stale)" />
+                                    <span>@Describe(draft[cell])</span>
+                                </label>
                             </td>
                         }
                     </tr>
@@ -68,9 +66,9 @@ else
                 @foreach (var role in BeheerPermissionMatrix.Roles)
                 {
                     var cell = new BeheerPermissionCell(role.Key, action.Key);
-                    @if (draft[cell] != snapshot.Overrides.GetValueOrDefault(cell))
+                    @if (draft[cell] != snapshot.IsAllowed(cell))
                     {
-                        <li>@action.Label · @role.Label · @Describe(draft[cell], action.DefaultAllowed(role.Key))</li>
+                        <li>@action.Label · @role.Label · @Describe(draft[cell])</li>
                     }
                 }
             }
@@ -83,10 +81,6 @@ else
         {
             <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@saving">Opnieuw laden</button>
         }
-        else
-        {
-            <button type="button" class="btn btn-outline-secondary" @onclick="ResetDraft" disabled="@(saving || Changes == 0)">Wijzigingen verwerpen</button>
-        }
     </div>
 }
 
@@ -97,14 +91,14 @@ else
 
 @code {
     private BeheerPermissionSnapshot? snapshot;
-    private readonly Dictionary<BeheerPermissionCell, PermissionOverride> draft = [];
+    private readonly Dictionary<BeheerPermissionCell, bool> draft = [];
     private bool saving;
     private bool stale;
     private string? error;
     private string? message;
 
     private int Changes => snapshot is null ? 0
-        : draft.Count(entry => snapshot.Overrides.GetValueOrDefault(entry.Key) != entry.Value);
+        : draft.Count(entry => snapshot.IsAllowed(entry.Key) != entry.Value);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -116,7 +110,7 @@ else
         try
         {
             snapshot = await Matrix.ReadAsync();
-            ResetDraft();
+            InitializeDraft();
         }
         catch (UnauthorizedAccessException)
         {
@@ -129,7 +123,7 @@ else
         }
     }
 
-    private void ResetDraft()
+    private void InitializeDraft()
     {
         if (snapshot is null)
             return;
@@ -139,7 +133,7 @@ else
         foreach (var action in BeheerPermissionMatrix.Actions)
         {
             var cell = new BeheerPermissionCell(role.Key, action.Key);
-            draft.Add(cell, snapshot.Overrides.GetValueOrDefault(cell));
+            draft.Add(cell, snapshot.IsAllowed(cell));
         }
         stale = false;
     }
@@ -181,10 +175,5 @@ else
         }
     }
 
-    private static string Describe(PermissionOverride value, bool defaultAllowed) => value switch
-    {
-        PermissionOverride.Allow => "Toestaan",
-        PermissionOverride.Deny => "Weigeren",
-        _ => defaultAllowed ? "Standaard · toegestaan" : "Standaard · geweigerd"
-    };
+    private static string Describe(bool allowed) => allowed ? "Toegestaan" : "Geweigerd";
 }

@@ -3,12 +3,16 @@ using MySqlConnector;
 
 namespace Amusing.Services;
 
-public enum PermissionOverride { Default, Allow, Deny }
-
 public sealed record BeheerRole(string Key, string Label);
 public sealed record BeheerPermission(string Key, string Label, string Description, Func<string, bool> DefaultAllowed);
 public sealed record BeheerPermissionCell(string Role, string Action);
-public sealed record BeheerPermissionSnapshot(ulong Revision, IReadOnlyDictionary<BeheerPermissionCell, PermissionOverride> Overrides);
+public sealed record BeheerPermissionSnapshot(ulong Revision, IReadOnlyDictionary<BeheerPermissionCell, bool> Overrides)
+{
+    public bool IsAllowed(BeheerPermissionCell cell) =>
+        Overrides.TryGetValue(cell, out var allowed)
+            ? allowed
+            : BeheerPermissionMatrix.Actions.Single(action => action.Key == cell.Action).DefaultAllowed(cell.Role);
+}
 
 public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserContextHelper users)
 {
@@ -45,10 +49,10 @@ public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserCon
         return snapshot;
     }
 
-    public async Task<bool> SaveAsync(ulong revision, IReadOnlyDictionary<BeheerPermissionCell, PermissionOverride> values)
+    public async Task<bool> SaveAsync(ulong revision, IReadOnlyDictionary<BeheerPermissionCell, bool> values)
     {
         if (values.Any(entry => !Roles.Any(role => role.Key == entry.Key.Role)
-            || !Actions.Any(action => action.Key == entry.Key.Action) || !Enum.IsDefined(entry.Value)))
+            || !Actions.Any(action => action.Key == entry.Key.Action)))
             throw new ArgumentException("Onbekende rol, actie of instelling.", nameof(values));
 
         await using var connection = await OpenAsync();
@@ -58,22 +62,20 @@ public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserCon
         if (current.Revision != revision)
             return false;
 
-        var changes = values.Where(entry => current.Overrides.GetValueOrDefault(entry.Key) != entry.Value).ToArray();
+        var changes = values.Where(entry => current.IsAllowed(entry.Key) != entry.Value).ToArray();
         if (changes.Length == 0)
             return true;
 
         var next = checked(revision + 1);
         foreach (var (cell, value) in changes)
         {
-            await using var write = new MySqlCommand(value == PermissionOverride.Default
-                ? "DELETE FROM beheer_role_permission WHERE role_key=@role AND action_key=@action"
-                : """
-                  INSERT INTO beheer_role_permission(role_key, action_key, allowed) VALUES(@role, @action, @new)
-                  ON DUPLICATE KEY UPDATE allowed=VALUES(allowed)
-                  """, connection, transaction);
+            await using var write = new MySqlCommand("""
+                INSERT INTO beheer_role_permission(role_key, action_key, allowed) VALUES(@role, @action, @new)
+                ON DUPLICATE KEY UPDATE allowed=VALUES(allowed)
+                """, connection, transaction);
             write.Parameters.AddWithValue("@role", cell.Role);
             write.Parameters.AddWithValue("@action", cell.Action);
-            write.Parameters.AddWithValue("@new", ToDatabase(value));
+            write.Parameters.AddWithValue("@new", value);
             await write.ExecuteNonQueryAsync();
 
             await using var audit = new MySqlCommand("""
@@ -85,8 +87,8 @@ public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserCon
             audit.Parameters.AddWithValue("@revision", next);
             audit.Parameters.AddWithValue("@role", cell.Role);
             audit.Parameters.AddWithValue("@action", cell.Action);
-            audit.Parameters.AddWithValue("@old", ToDatabase(current.Overrides.GetValueOrDefault(cell)));
-            audit.Parameters.AddWithValue("@new", ToDatabase(value));
+            audit.Parameters.AddWithValue("@old", current.IsAllowed(cell));
+            audit.Parameters.AddWithValue("@new", value);
             await audit.ExecuteNonQueryAsync();
         }
 
@@ -141,13 +143,11 @@ public sealed class BeheerPermissionMatrix(IConfiguration configuration, UserCon
         await using var command = new MySqlCommand(
             "SELECT role_key, action_key, allowed FROM beheer_role_permission", connection, transaction);
         await using var reader = await command.ExecuteReaderAsync();
-        var values = new Dictionary<BeheerPermissionCell, PermissionOverride>();
+        var values = new Dictionary<BeheerPermissionCell, bool>();
         while (await reader.ReadAsync())
-            values.Add(new(reader.GetString(0), reader.GetString(1)), reader.GetBoolean(2) ? PermissionOverride.Allow : PermissionOverride.Deny);
+            values.Add(new(reader.GetString(0), reader.GetString(1)), reader.GetBoolean(2));
 
         return new(revision, values);
     }
 
-    private static object ToDatabase(PermissionOverride value) =>
-        value == PermissionOverride.Default ? DBNull.Value : value == PermissionOverride.Allow;
 }
