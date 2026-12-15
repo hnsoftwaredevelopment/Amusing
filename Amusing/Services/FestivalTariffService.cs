@@ -97,14 +97,8 @@ public sealed class FestivalTariffService(IConfiguration config, UserContextHelp
         if (actor <= 0)
             throw new UnauthorizedAccessException();
 
-        await using var command = new MySqlCommand(
-            "SELECT role FROM ah_beheer WHERE user_id=@actor" + (transaction is null ? "" : " FOR UPDATE"),
-            connection, transaction);
-        command.Parameters.AddWithValue("@actor", actor);
-        var roles = await command.ExecuteScalarAsync() as string;
-        if (string.IsNullOrWhiteSpace(roles))
-            throw new UnauthorizedAccessException();
-        return (actor, roles.Split(',').Any(RegistrationEditService.MayEditPayments));
+        var actions = await BeheerActionAuthorization.ReadAsync(connection, transaction, actor, requireAccount: true);
+        return (actor, actions.Contains(BeheerActionAuthorization.Tariff));
     }
 
     private async Task<FestivalTariff?> ReadAsync(MySqlConnection connection, MySqlTransaction? transaction, uint festivalId, bool canEdit)

@@ -18,11 +18,8 @@ public sealed class WaitlistService(IConfiguration configuration,TimeProvider? t
             return "Log opnieuw in op Beheer.";
         await using var connection=Connection();await connection.OpenAsync();
         await using var tx=await connection.BeginTransactionAsync();
-        await using(var auth=new MySqlCommand("SELECT user_id FROM ah_beheer WHERE user_id=@actor AND NULLIF(TRIM(role),'') IS NOT NULL AND COALESCE(NULLIF(PasswordHash,''),NULLIF(password,'')) IS NOT NULL",connection,tx))
-        {
-            auth.Parameters.AddWithValue("@actor",actor);
-            if(await auth.ExecuteScalarAsync() is null)return "Je hebt geen toegang tot Beheer.";
-        }
+        if (!(await BeheerActionAuthorization.ReadAsync(connection,tx,actor)).Contains(BeheerActionAuthorization.Waitlist))
+            return "Je hebt geen rechten om de wachtlijst te wijzigen.";
         // Match the placement worker's lock order before changing the registration.
         await using(var placement=new MySqlCommand("SELECT festival_id FROM mijn_wachtlijstplaatsingen WHERE festival_id=@festival AND zanggroep_id=@group FOR UPDATE",connection,tx))
         {
@@ -124,11 +121,8 @@ public sealed class WaitlistService(IConfiguration configuration,TimeProvider? t
         await using var connection=Connection();
         await connection.OpenAsync();
         await using var tx=await connection.BeginTransactionAsync();
-        await using(var admin=new MySqlCommand("SELECT user_id FROM ah_beheer WHERE user_id=@actor AND NULLIF(TRIM(role),'') IS NOT NULL AND COALESCE(NULLIF(PasswordHash,''),NULLIF(password,'')) IS NOT NULL",connection,tx))
-        {
-            admin.Parameters.AddWithValue("@actor",actor);
-            if(await admin.ExecuteScalarAsync() is null) return new(0,0,"Je hebt geen toegang tot Beheer.");
-        }
+        if (!(await BeheerActionAuthorization.ReadAsync(connection,tx,actor)).Contains(BeheerActionAuthorization.Waitlist))
+            return new(0,0,"Je hebt geen rechten om de wachtlijst te wijzigen.");
         DateOnly closing,date;
         await using(var read=new MySqlCommand("SELECT DATE(eind_inschrijving),festivaldatum FROM ah_festivals WHERE festival_id=@festival",connection,tx))
         {

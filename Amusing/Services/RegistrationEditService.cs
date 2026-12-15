@@ -27,23 +27,16 @@ public sealed class RegistrationEditService(IConfiguration config,UserContextHel
  };
  private MySqlConnection Connection()=>new(config.GetConnectionString("DefaultConnection"));
  public static bool MayEditPayments(string? role)=>role?.Trim().ToLowerInvariant() is "admin" or "penningmeester";
- public async Task<bool> CanManagePaymentsAsync()
+ public Task<bool> CanManagePaymentsAsync() => CanAsync(BeheerActionAuthorization.Payment);
+ public async Task<bool> CanAsync(string action)
  {
   await using var connection=Connection();await connection.OpenAsync();
-  try{await AuthorizeAsync(connection,null,payment:true);return true;}
-  catch(UnauthorizedAccessException){return false;}
- }
- private async Task<int> AuthorizeAsync(MySqlConnection connection,MySqlTransaction? tx,bool payment=false)
- {
-  var actor=await users.GetUserIdAsync();if(actor<=0)throw new UnauthorizedAccessException();
-  await using var cmd=new MySqlCommand("SELECT role FROM ah_beheer WHERE user_id=@actor"+(tx is null?"":" FOR UPDATE"),connection,tx);
-  cmd.Parameters.AddWithValue("@actor",actor);
-  var role=await cmd.ExecuteScalarAsync() as string;
-  if(string.IsNullOrWhiteSpace(role) || (payment && !MayEditPayments(role)))throw new UnauthorizedAccessException();return actor;
+  return (await BeheerActionAuthorization.ReadAsync(connection,null,await users.GetUserIdAsync())).Contains(action);
  }
  public async Task<RegistrationEdit?> ReadAsync(uint festival,uint group)
  {
-  await using var connection=Connection();await connection.OpenAsync();await AuthorizeAsync(connection,null);
+  await using var connection=Connection();await connection.OpenAsync();
+  await BeheerActionAuthorization.ReadAsync(connection,null,await users.GetUserIdAsync(),requireAccount:true);
   return await ReadAsync(connection,null,festival,group);
  }
  private static async Task<RegistrationEdit?> ReadAsync(MySqlConnection connection,MySqlTransaction? tx,uint festival,uint group)
@@ -79,7 +72,12 @@ public sealed class RegistrationEditService(IConfiguration config,UserContextHel
  public async Task<string?> SaveAsync(RegistrationEdit original,RegistrationEdit edited,RegistrationEditAction action=RegistrationEditAction.Details)
  {
   await using var connection=Connection();await connection.OpenAsync();await using var tx=await connection.BeginTransactionAsync();
-  var actor=await AuthorizeAsync(connection,tx,payment:action==RegistrationEditAction.Payment);
+  var actor=await users.GetUserIdAsync();
+  var permission=action==RegistrationEditAction.Payment?BeheerActionAuthorization.Payment:BeheerActionAuthorization.Registration;
+  var allowed=await BeheerActionAuthorization.ReadAsync(connection,tx,actor);
+  if(!allowed.Contains(permission) ||
+     ((edited.From!=original.From || edited.Until!=original.Until) && !allowed.Contains(BeheerActionAuthorization.Availability)))
+   throw new UnauthorizedAccessException();
   var current=await ReadAsync(connection,tx,original.FestivalId,original.GroupId);
   if(current is null || current!=original)return "De inschrijving is inmiddels gewijzigd. Open deze opnieuw.";
   if(edited.FestivalId!=original.FestivalId || edited.GroupId!=original.GroupId || edited.Waitlisted!=original.Waitlisted || edited.Name!=original.Name)

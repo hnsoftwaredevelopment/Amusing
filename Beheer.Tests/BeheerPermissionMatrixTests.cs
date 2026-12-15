@@ -68,8 +68,35 @@ public sealed class BeheerPermissionMatrixTests
             new Dictionary<BeheerPermissionCell, bool> { [cell] = false }));
         Assert.False((await matrix.ReadAsync()).Overrides[cell]);
 
+        var actor = new UserContextHelper(new TestAuth(2), new HttpContextAccessor());
+        var registration = new RegistrationEdit(10, 20, "Fixture", null, null, null, null, 1, 1, false, false, false);
+        var registrationService = new RegistrationEditService(configuration, actor);
+        Assert.False(await registrationService.CanManagePaymentsAsync());
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            registrationService.SaveAsync(registration, registration with { PaidAmount = 20 }, RegistrationEditAction.Payment));
+
+        var restricted = new Dictionary<BeheerPermissionCell, bool>
+        {
+            [new("algemeen", BeheerActionAuthorization.Availability)] = false,
+            [new("algemeen", BeheerActionAuthorization.PlanningExport)] = false,
+            [new("algemeen", BeheerActionAuthorization.Waitlist)] = false,
+        };
+        Assert.True(await matrix.SaveAsync((await matrix.ReadAsync()).Revision, restricted));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            registrationService.SaveAsync(registration, registration with { From = TimeSpan.FromHours(12) }));
+        Assert.True(await matrix.SaveAsync((await matrix.ReadAsync()).Revision,
+            new Dictionary<BeheerPermissionCell, bool> { [new("algemeen", BeheerActionAuthorization.Registration)] = false }));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => registrationService.SaveAsync(registration, registration));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new RegistrationAvailabilityService(configuration, actor)
+            .SaveAsync(new(10, 20, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, false), TimeSpan.Zero, TimeSpan.Zero));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new RegistrationPlanningExportService(configuration, actor).ReadAsync(10));
+        var principal = (await new TestAuth(2).GetAuthenticationStateAsync()).User;
+        var waitlist = new WaitlistService(configuration);
+        Assert.NotNull(await waitlist.ReturnToWaitlistAsync(principal, 10, 20));
+        Assert.NotNull((await waitlist.PlaceAsync(principal, 10, [20], null)).Error);
+
         await using var audit = new MySqlCommand("""
-            SELECT actor_id, old_allowed, new_allowed FROM beheer_role_permission_audit ORDER BY revision
+            SELECT actor_id, old_allowed, new_allowed FROM beheer_role_permission_audit WHERE action_key='payment' ORDER BY revision
             """, connection);
         await using var reader = await audit.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());

@@ -32,8 +32,7 @@ public sealed class RegistrationAvailabilityService(IConfiguration config,UserCo
  {
   var actor=await users.GetUserIdAsync();if(actor<=0)throw new UnauthorizedAccessException();
   await using var connection=Connection();await connection.OpenAsync();await using var tx=await connection.BeginTransactionAsync();
-  await using(var account=new MySqlCommand("SELECT COUNT(*) FROM ah_beheer WHERE user_id=@actor AND NULLIF(TRIM(role),'') IS NOT NULL",connection,tx))
-  {account.Parameters.AddWithValue("@actor",actor);if(Convert.ToInt32(await account.ExecuteScalarAsync())!=1)throw new UnauthorizedAccessException();}
+  await BeheerActionAuthorization.RequireAsync(connection,tx,actor,BeheerActionAuthorization.Availability);
   var current=await ReadAsync(connection,tx,original.FestivalId,original.GroupId);
   if(current is null || current.Cancelled)return "Deze inschrijving kan niet worden gewijzigd.";
   if(current.From!=original.From || current.Until!=original.Until)return "De beschikbaarheid is inmiddels gewijzigd. Open de tijden opnieuw.";

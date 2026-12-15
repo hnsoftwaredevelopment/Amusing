@@ -49,8 +49,11 @@ public partial class MaintenanceSubscriptions : ComponentBase
         }
     }
 
+    private IReadOnlySet<string> permissions = new HashSet<string>();
+
     protected override async Task OnInitializedAsync()
     {
+        permissions = await ActionAuthorization.ReadAsync();
         Editions = await EditionService.GetEditionsAsync();
         AvailableStageTypes = await StageTypeService.GetActiveStageTypesListAsync();
 

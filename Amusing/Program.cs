@@ -133,6 +133,7 @@ builder.Services.AddScoped<VolunteerService>();
 builder.Services.AddScoped<FieldMappingService>();
 builder.Services.AddScoped<UserContextHelper>();
 builder.Services.AddScoped<BeheerPermissionMatrix>();
+builder.Services.AddScoped<BeheerActionAuthorization>();
 builder.Services.AddScoped<PlanningService>();
 builder.Services.AddScoped<MobilePlanningService>();
 builder.Services.AddScoped<ToastService>();
