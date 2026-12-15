@@ -163,6 +163,8 @@ class Refresh:
         return schema
 
     def refresh(self, execute):
+        if execute and self.target == "amusingdev":
+            raise RefreshError("Live dev replacement requires preservation of routines and triggers")
         if self.journal.exists():
             raise RefreshError("Pending recovery. Run the recover command first")
         users = [self.sql(role, "SELECT CURRENT_USER()")[0] for role in self.accounts]

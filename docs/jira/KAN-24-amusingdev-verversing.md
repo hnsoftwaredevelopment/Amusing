@@ -59,3 +59,13 @@ bash scripts/database/test-refresh-dev.sh
 ```
 
 De test start een eigen MariaDB-instantie met `--skip-networking` in een tijdelijke map. Hij gebruikt synthetische records en controleert de proefmodus, een SQL-fout na gedeeltelijke import, herstel met een nieuw proces na SIGKILL en een geslaagde verversing. De SIGKILL-proef simuleert een abrupt afgebroken runner. De koppeling van de persistente startblokkade aan de echte dev-services vereist nog een afzonderlijke VPS-proef vóór ingebruikname.
+
+## VPS-controle van 15 december 2026
+
+Beide actieve dev-processen wijzen naar `amusingdev`. Beheer heeft de mailwachtrij aan. Mijn draait met testmodus en test-SMTP naar de Postfix-listener op loopback. Deze instellingen bewijzen op zichzelf geen volledige uitgaande blokkade. Controle van de rechten per databaseaccount en afscherming van alle mailpaden blijven vereist.
+
+`inventory-refresh-objects.sql` inventariseert de objecten via een administratief account met zicht op beide schema’s. Op de VPS bevatte `amusing` 50 InnoDB-tabellen en `amusingdev` 49. Beide hadden vier triggers en elf procedures. Negen procedures gebruiken in dev `SQL SECURITY INVOKER` en in productie `DEFINER`. De uitvoerbare verversing van `amusingdev` is geblokkeerd totdat de dev-objecten met hun juiste rechten zowel in de kandidaat als in de herstelkopie behouden blijven. Verifieer die objecten in een geïsoleerde proef, inclusief de triggers voor planningswaarschuwingen. Behoud de dev-varianten en inspecteer verwijzingen en definers vóór uitvoering.
+
+De startvoorwaarde staat in `scripts/database/kan24-dev-start.conf`. Gebruik die bij toekomstige installatie als drop-in voor de twee dev-apps en de instanties `amusing-mijn-retention@dev-requests.service` en `amusing-mijn-retention@dev-mail.service`. Laat de generieke retentie-unit buiten die installatie. Maak de private persistente map `/var/lib/amusing-refresh` beschikbaar voor de uitvoerende beheerder. De scriptadapter accepteert de opdrachten `check-dev-gate amusingdev`, `quiesce-dev amusingdev` en `resume-dev amusingdev`. Hang ze via afzonderlijke wrappers aan de verversingshooks. De adapter controleert via systemd de geladen, ontkennende bestandsvoorwaarde op alle vier units. Herstart van de opruimtaken volgt hun eigen timer.
+
+Een tijdelijke systemd-testunit op dezelfde VPS ging niet aan toen het blokkadebestand bestond en startte nadat het bestand werd verwijderd. Die unit en het testbestand zijn verwijderd. Test de werkelijke vier units en hun controles bij de begeleide ingebruikname. De drop-ins zijn nog niet op de apps geïnstalleerd.
