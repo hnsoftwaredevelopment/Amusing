@@ -132,6 +132,7 @@ builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<VolunteerService>();
 builder.Services.AddScoped<FieldMappingService>();
 builder.Services.AddScoped<UserContextHelper>();
+builder.Services.AddScoped<BeheerPermissionMatrix>();
 builder.Services.AddScoped<PlanningService>();
 builder.Services.AddScoped<MobilePlanningService>();
 builder.Services.AddScoped<ToastService>();
