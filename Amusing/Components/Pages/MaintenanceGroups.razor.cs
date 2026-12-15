@@ -388,21 +388,34 @@ public partial class MaintenanceGroups : ComponentBase
         await UnrelatedPersonGridRef.SearchAsync(args.Value);
     }
 
+    private bool ValidateBankAccount()
+    {
+        bankAccountError = null;
+        if (SelectedGroup is null || IbanValidation.TryNormalizeOptional(SelectedGroup.BankAccount, out _) ||
+            (SelectedGroup.GroupId != 0 && SelectedGroup.BankAccount == SelectedGroupOriginal?.BankAccount))
+            return true;
+
+        bankAccountError = GroupService.InvalidIbanMessage;
+        return false;
+    }
+
     private async Task SaveGroup()
     {
         if (SelectedGroup is null)
             return;
 
-        await EnsureSelectedGroupDetailsLoadedAsync();
-        bankAccountError = null;
-        var validIban = IbanValidation.TryNormalizeOptional(SelectedGroup.BankAccount, out var iban);
-        if (!validIban && (SelectedGroup.GroupId == 0 || SelectedGroup.BankAccount != SelectedGroupOriginal?.BankAccount))
-        {
-            bankAccountError = GroupService.InvalidIbanMessage;
+        var selected = SelectedGroup;
+        var proposedBankAccount = selected.BankAccount;
+        if (!ValidateBankAccount())
             return;
-        }
-        if (validIban)
-            SelectedGroup.BankAccount = iban;
+
+        await EnsureSelectedGroupDetailsLoadedAsync();
+        if (SelectedGroup is null || SelectedGroup.GroupId != selected.GroupId)
+            return;
+
+        SelectedGroup.BankAccount = IbanValidation.TryNormalizeOptional(proposedBankAccount, out var iban)
+            ? iban
+            : proposedBankAccount;
 
         if (SelectedGroup.GroupId != 0)
         {

@@ -71,7 +71,7 @@ else
                                         <input id="choir-bank-account" class="form-control" maxlength="50"
                                                aria-invalid="@(bankAccountError is null ? "false" : "true")"
                                                aria-describedby="@(bankAccountError is null ? null : "choir-bank-account-error")"
-                                               @bind="SelectedGroupBankAccount" @bind:event="oninput" />
+                                               @bind="SelectedGroupBankAccount" @bind:event="oninput" @onblur="@(() => ValidateBankAccount())" />
                                         @if (bankAccountError is not null)
                                         {
                                             <p id="choir-bank-account-error" class="text-danger mb-0" role="alert">@bankAccountError</p>
