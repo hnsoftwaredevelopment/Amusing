@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using Amusing.Models
 @using Amusing.Services
 @using Syncfusion.Blazor.Charts
@@ -57,7 +57,6 @@
                                                 <GridColumn Field="Total" HeaderText="Inschrijvingen" Width="100" />
                                                 <GridColumn Field="InQueue" HeaderText="In Wacht" Width="80" />
                                                 <GridColumn Field="Paid" HeaderText="Betaald" Width="80" />
-                                                <GridColumn Field="DroppedOut" HeaderText="Afgehaakt" Width="100" />
                                             </GridColumns>
                                         </SfGrid>
                                     </ContentTemplate>
@@ -79,7 +78,6 @@
                                                 <GridColumn Field="Total" HeaderText="Inschrijvingen" Width="100" />
                                                 <GridColumn Field="InQueue" HeaderText="In Wacht" Width="80" />
                                                 <GridColumn Field="Paid" HeaderText="Betaald" Width="80" />
-                                                <GridColumn Field="DroppedOut" HeaderText="Afgehaakt" Width="100" />
                                             </GridColumns>
                                         </SfGrid>
                                     </ContentTemplate>
@@ -100,7 +98,6 @@
                                                 <GridColumn Field="Total" HeaderText="Inschrijvingen" Width="100" />
                                                 <GridColumn Field="InQueue" HeaderText="In Wacht" Width="80" />
                                                 <GridColumn Field="Paid" HeaderText="Betaald" Width="80" />
-                                                <GridColumn Field="DroppedOut" HeaderText="Afgehaakt" Width="100" />
                                             </GridColumns>
                                         </SfGrid>
                                     </ContentTemplate>
@@ -121,7 +118,6 @@
                                                 <GridColumn Field="Total" HeaderText="Inschrijvingen" Width="100" />
                                                 <GridColumn Field="InQueue" HeaderText="In Wacht" Width="80" />
                                                 <GridColumn Field="Paid" HeaderText="Betaald" Width="80" />
-                                                <GridColumn Field="DroppedOut" HeaderText="Afgehaakt" Width="100" />
                                             </GridColumns>
                                         </SfGrid>
                                     </ContentTemplate>
@@ -155,6 +151,19 @@
                     else
                     {
                         <p>Voor de geselecteerde editie zijn nog geen statistieken beschikbaar</p>
+                    }
+
+                    @if (_totals.FirstOrDefault() is { } totals)
+                    {
+                        <table class="table table-sm border" style="max-width: 600px">
+                            <caption class="caption-top">Afgehaakte koren in deze editie</caption>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Aantal afgehaakt</th>
+                                    <td class="text-end">@totals.DroppedOut</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     }
                 </div>
 

@@ -18,6 +18,7 @@ public partial class Home : ComponentBase
     private bool _isLoading = false;
     private bool _firstRenderDone = false;
     private bool _hasData = false;
+    private int _dashboardLoadVersion;
 
     protected string FileName = "Log bestanden";
     private readonly string[] _dutchMonths = { "", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec", "Jan", "Feb", "Mrt", "Apr", "Mei" };
@@ -145,11 +146,15 @@ public partial class Home : ComponentBase
         // Basic sanity check
         if ( string.IsNullOrWhiteSpace( selectedId ) )
         {
+            ++_dashboardLoadVersion;
+            SelectedEditionId = null;
             _hasData = false;
+            _totals = [];
             await InvokeAsync( StateHasChanged );
             return;
         }
 
+        SelectedEditionId = selectedId;
         var editionInt = int.Parse(selectedId);
 
         await LoadSelectedEditionDashboardAsync( editionInt );
@@ -181,11 +186,17 @@ public partial class Home : ComponentBase
 
     private async Task LoadSelectedEditionDashboardAsync( int editionId )
     {
-        var subscriptions = await DashboardService.GetNumberOfSubscriptions( editionId );
-        if ( subscriptions <= 0 )
+        var version = ++_dashboardLoadVersion;
+        _totals = [];
+        _hasData = false;
+        var totals = await DashboardService.GetDashboardStatisticsTotalsAsync( editionId );
+        if (version != _dashboardLoadVersion)
+            return;
+
+        if (totals.All(row => row.Total == 0 && row.DroppedOut == 0))
         {
             _hasData = false;
-            _totals = [];
+            _totals = totals;
             _genre = [];
             _country = [];
             _stage = [];
@@ -194,15 +205,16 @@ public partial class Home : ComponentBase
             return;
         }
 
-        var totalsTask = DashboardService.GetDashboardStatisticsTotalsAsync( editionId );
         var genreTask = DashboardService.GetDashboardStatisticsGenreAsync( editionId );
         var countryTask = DashboardService.GetDashboardStatisticsCountryAsync( editionId );
         var stageTask = DashboardService.GetDashboardStatisticsStageAsync( editionId );
         var pivotTask = DashboardService.GetSubscriptionsPivotAsync( editionId );
 
-        await Task.WhenAll( totalsTask, genreTask, countryTask, stageTask, pivotTask );
+        await Task.WhenAll( genreTask, countryTask, stageTask, pivotTask );
+        if (version != _dashboardLoadVersion)
+            return;
 
-        _totals = await totalsTask;
+        _totals = totals;
         _genre = await genreTask;
         _country = await countryTask;
         _stage = await stageTask;
