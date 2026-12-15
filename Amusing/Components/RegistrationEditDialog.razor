@@ -79,7 +79,7 @@
   var canEditAvailability=false;
   await opening.LoadAsync(async () =>
   {
-   if(selectedAction!=RegistrationEditAction.Payment && !await Service.CanAsync(BeheerActionAuthorization.Registration))return null;
+   if(selectedAction!=RegistrationEditAction.Payment && !await Service.CanAsync(BeheerActionAuthorization.ForRegistrationEdit(selectedAction)))return null;
    canEditAvailability=selectedAction==RegistrationEditAction.Details && await Service.CanAsync(BeheerActionAuthorization.Availability);
    return await Service.ReadAsync(festival,group);
   },Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>

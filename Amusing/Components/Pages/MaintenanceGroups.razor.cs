@@ -124,6 +124,7 @@ public partial class MaintenanceGroups : ComponentBase
         GroupRegistrations.Any(registration => registration.FestivalId == LatestFestival.FestivalId);
 
     private bool CanRegisterForLatestFestival =>
+        permissions.Contains(BeheerActionAuthorization.RegistrationCreate) &&
         SelectedGroup is not null &&
         SelectedGroup.GroupId != 0 &&
         LatestFestival is not null &&

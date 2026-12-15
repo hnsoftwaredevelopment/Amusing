@@ -26,7 +26,6 @@ public sealed class RegistrationEditService(IConfiguration config,UserContextHel
   _=>current
  };
  private MySqlConnection Connection()=>new(config.GetConnectionString("DefaultConnection"));
- public static bool MayEditPayments(string? role)=>role?.Trim().ToLowerInvariant() is "admin" or "penningmeester";
  public Task<bool> CanManagePaymentsAsync() => CanAsync(BeheerActionAuthorization.Payment);
  public async Task<bool> CanAsync(string action)
  {
@@ -73,7 +72,7 @@ public sealed class RegistrationEditService(IConfiguration config,UserContextHel
  {
   await using var connection=Connection();await connection.OpenAsync();await using var tx=await connection.BeginTransactionAsync();
   var actor=await users.GetUserIdAsync();
-  var permission=action==RegistrationEditAction.Payment?BeheerActionAuthorization.Payment:BeheerActionAuthorization.Registration;
+  var permission=BeheerActionAuthorization.ForRegistrationEdit(action);
   var allowed=await BeheerActionAuthorization.ReadAsync(connection,tx,actor);
   if(!allowed.Contains(permission) ||
      ((edited.From!=original.From || edited.Until!=original.Until) && !allowed.Contains(BeheerActionAuthorization.Availability)))

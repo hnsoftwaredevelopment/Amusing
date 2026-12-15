@@ -6,7 +6,7 @@ namespace Beheer.Tests;
 public sealed class BeheerActionAuthorizationTests
 {
     [Theory]
-    [InlineData("admin", true, true, true)]
+    [InlineData("admin", false, true, true)]
     [InlineData("penningmeester", true, true, false)]
     [InlineData("algemeen", false, false, false)]
     [InlineData("admin,algemeen", false, true, true)]
@@ -38,5 +38,18 @@ public sealed class BeheerActionAuthorizationTests
         Assert.DoesNotContain(BeheerActionAuthorization.Waitlist, general);
         Assert.DoesNotContain(BeheerActionAuthorization.Review, BeheerActionAuthorization.Resolve("admin", true, allowed));
         Assert.DoesNotContain(BeheerActionAuthorization.Payment, BeheerActionAuthorization.Resolve("admin,algemeen", true, allowed));
+    }
+
+    [Fact]
+    public void PrCanEditOnlyRegistrationDetails()
+    {
+        var overrides = new Dictionary<BeheerPermissionCell, bool>
+        {
+            [new("pr", BeheerActionAuthorization.PlanningExport)] = false
+        };
+        var allowed = BeheerActionAuthorization.Resolve("pr", true, overrides);
+        Assert.Equal(BeheerActionAuthorization.Registration, Assert.Single(allowed));
+        Assert.DoesNotContain(BeheerActionAuthorization.ForRegistrationEdit(RegistrationEditAction.Confirmation), allowed);
+        Assert.DoesNotContain(BeheerActionAuthorization.ForRegistrationEdit(RegistrationEditAction.Cancellation), allowed);
     }
 }

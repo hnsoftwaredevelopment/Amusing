@@ -33,7 +33,7 @@ public sealed class BeheerPermissionMatrixTests
             CREATE TABLE ah_beheer (
                 user_id INT UNSIGNED PRIMARY KEY, role VARCHAR(50) NOT NULL,
                 password VARCHAR(50) NOT NULL, PasswordHash VARCHAR(128) NULL);
-            INSERT INTO ah_beheer VALUES (1,'admin','','fixture'), (2,'algemeen','','fixture');
+            INSERT INTO ah_beheer VALUES (1,'admin','','fixture'), (2,'algemeen','','fixture'), (3,'pr','','fixture');
             """, connection);
         await schema.ExecuteNonQueryAsync();
         await using var migration = new MySqlCommand(
@@ -94,6 +94,21 @@ public sealed class BeheerPermissionMatrixTests
         var waitlist = new WaitlistService(configuration);
         Assert.NotNull(await waitlist.ReturnToWaitlistAsync(principal, 10, 20));
         Assert.NotNull((await waitlist.PlaceAsync(principal, 10, [20], null)).Error);
+
+        var prUser = new UserContextHelper(new TestAuth(3), new HttpContextAccessor());
+        var prRegistration = new RegistrationEditService(configuration, prUser);
+        Assert.True(await prRegistration.CanAsync(BeheerActionAuthorization.Registration));
+        Assert.False(await prRegistration.CanManagePaymentsAsync());
+        Assert.False(await prRegistration.CanAsync(BeheerActionAuthorization.Availability));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            prRegistration.SaveAsync(registration, registration with { From = TimeSpan.FromHours(12) }));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            prRegistration.SaveAsync(registration, registration, RegistrationEditAction.Confirmation));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            prRegistration.SaveAsync(registration, registration, RegistrationEditAction.Cancellation));
+        var registrations = new RegistrationService(new GenericDataService(configuration), configuration, prUser);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => registrations.AddRegistrationAsync(10, 20, 10, "A"));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => registrations.RegisterGroupForCurrentFestivalAsync(20, 10));
 
         await using var audit = new MySqlCommand("""
             SELECT actor_id, old_allowed, new_allowed FROM beheer_role_permission_audit WHERE action_key='payment' ORDER BY revision

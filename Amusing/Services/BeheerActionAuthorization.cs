@@ -9,9 +9,21 @@ public sealed class BeheerActionAuthorization(IConfiguration configuration, User
     public const string Tariff = "festival-tariff";
     public const string Review = "festival-review";
     public const string Registration = "registration";
+    public const string RegistrationCreate = "registration-create";
+    public const string RegistrationConfirm = "registration-confirm";
+    public const string RegistrationCancel = "registration-cancel";
     public const string Availability = "availability";
     public const string PlanningExport = "planning-export";
     public const string Waitlist = "waitlist-placement";
+
+    public static string ForRegistrationEdit(RegistrationEditAction action) => action switch
+    {
+        RegistrationEditAction.Details => Registration,
+        RegistrationEditAction.Payment => Payment,
+        RegistrationEditAction.Confirmation => RegistrationConfirm,
+        RegistrationEditAction.Cancellation => RegistrationCancel,
+        _ => throw new ArgumentOutOfRangeException(nameof(action))
+    };
 
     public async Task<IReadOnlySet<string>> ReadAsync()
     {
