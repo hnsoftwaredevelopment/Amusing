@@ -76,9 +76,13 @@
  public async Task OpenAsync(uint festival,uint group,RegistrationEditAction selectedAction=RegistrationEditAction.Details)
  {
   if(busy)return;
-  if(selectedAction!=RegistrationEditAction.Payment && !await Service.CanAsync(BeheerActionAuthorization.Registration))return;
-  var canEditAvailability=selectedAction==RegistrationEditAction.Details && await Service.CanAsync(BeheerActionAuthorization.Availability);
-  await opening.LoadAsync(()=>Service.ReadAsync(festival,group),Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>
+  var canEditAvailability=false;
+  await opening.LoadAsync(async () =>
+  {
+   if(selectedAction!=RegistrationEditAction.Payment && !await Service.CanAsync(BeheerActionAuthorization.Registration))return null;
+   canEditAvailability=selectedAction==RegistrationEditAction.Details && await Service.CanAsync(BeheerActionAuthorization.Availability);
+   return await Service.ReadAsync(festival,group);
+  },Service.CanManagePaymentsAsync,selectedAction,(target,editable)=>
   {
   if(busy)return;
   current=target;message=null;action=selectedAction;paymentEditable=editable;availabilityEditable=canEditAvailability;
