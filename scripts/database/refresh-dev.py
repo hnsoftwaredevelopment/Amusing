@@ -41,7 +41,7 @@ class Refresh:
         if len(set(self.accounts.values())) != 3:
             raise RefreshError("Use separate option files for source, stage and target")
         self.hooks = {}
-        for name in ("preflight", "prepare", "check", "quiesce", "probe", "resume"):
+        for name in ("preflight", "prepare", "restore-objects", "check", "quiesce", "probe", "resume"):
             command = Path(config["hooks"][name])
             if not command.is_absolute() or not command.is_file() or not os.access(command, os.X_OK):
                 raise RefreshError(f"Missing executable hook: {name}")
@@ -134,6 +134,7 @@ class Refresh:
             self.hook("quiesce", self.target)
             with self.backup.open("rb") as backup:
                 self.restore("target", self.target, record["schema"], backup)
+            self.hook("restore-objects", self.target)
             self.hook("probe", self.target)
             self.write_phase("verified")
         elif phase not in ("quiescing", "verified"):
@@ -147,6 +148,7 @@ class Refresh:
             self.sql("stage", f"DROP DATABASE IF EXISTS `{database}`")
 
     def save_backup(self):
+        self.hook("check", self.target)
         schema = self.inventory("target", self.target)
         temporary = self.state / "previous.tmp"
         try:
@@ -155,6 +157,7 @@ class Refresh:
                 output.flush()
                 os.fsync(output.fileno())
                 self.restore("stage", self.checkpoint, schema, output)
+                self.hook("restore-objects", self.checkpoint)
                 self.hook("check", self.checkpoint)
             temporary.replace(self.backup)
             self.sync_state()
@@ -177,6 +180,7 @@ class Refresh:
                 self.dump("source", self.source, raw)
                 self.restore("stage", self.candidate, source_schema, raw)
             self.hook("prepare", self.candidate)
+            self.hook("restore-objects", self.candidate)
             self.hook("check", self.candidate)
             if not execute:
                 print("Candidate verified")
@@ -190,6 +194,7 @@ class Refresh:
                 previous_schema = self.save_backup()
                 self.write_phase("replacing", previous_schema)
                 self.restore("target", self.target, candidate_schema, candidate)
+                self.hook("restore-objects", self.target)
                 self.hook("probe", self.target)
                 self.write_phase("verified")
                 self.recover()
