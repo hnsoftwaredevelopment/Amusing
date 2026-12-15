@@ -1,0 +1,179 @@
+@page "/Maintenance-RolePermissions"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "admin")]
+@inject BeheerPermissionMatrix Matrix
+@inject ILogger<MaintenanceRolePermissions> Logger
+
+<h3>Rechten per rol</h3>
+
+@if (error is not null)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+@if (snapshot is null)
+{
+    @if (error is null)
+    {
+        <p role="status">Rechten worden geladen…</p>
+    }
+}
+else
+{
+    <p>Wijzigingen worden opgeslagen als voorbereiding. De bestaande acties blijven voorlopig de huidige rechten gebruiken.</p>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Actie</th>
+                    @foreach (var role in BeheerPermissionMatrix.Roles)
+                    {
+                        <th scope="col">@role.Label</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var action in BeheerPermissionMatrix.Actions)
+                {
+                    <tr>
+                        <th scope="row">
+                            @action.Label
+                            <small class="d-block text-body-secondary fw-normal">@action.Description</small>
+                        </th>
+                        @foreach (var role in BeheerPermissionMatrix.Roles)
+                        {
+                            var cell = new BeheerPermissionCell(role.Key, action.Key);
+                            <td>
+                                <label class="d-inline-flex align-items-center gap-2">
+                                    <input type="checkbox" class="form-check-input m-0"
+                                           aria-label="@($"{action.Label} voor {role.Label}")"
+                                           @bind="draft[cell]" disabled="@(saving || stale)" />
+                                    <span>@Describe(draft[cell])</span>
+                                </label>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Changes > 0 && !stale)
+    {
+        <p role="status">Aantal wijzigingen om op te slaan: @Changes</p>
+        <ul>
+            @foreach (var action in BeheerPermissionMatrix.Actions)
+            {
+                @foreach (var role in BeheerPermissionMatrix.Roles)
+                {
+                    var cell = new BeheerPermissionCell(role.Key, action.Key);
+                    @if (draft[cell] != snapshot.IsAllowed(cell))
+                    {
+                        <li>@action.Label · @role.Label · @Describe(draft[cell])</li>
+                    }
+                }
+            }
+        </ul>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary" @onclick="SaveAsync" disabled="@(saving || stale || Changes == 0)">Opslaan</button>
+        @if (stale)
+        {
+            <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@saving">Opnieuw laden</button>
+        }
+    </div>
+}
+
+@if (message is not null)
+{
+    <p class="mt-3" role="status">@message</p>
+}
+
+@code {
+    private BeheerPermissionSnapshot? snapshot;
+    private readonly Dictionary<BeheerPermissionCell, bool> draft = [];
+    private bool saving;
+    private bool stale;
+    private string? error;
+    private string? message;
+
+    private int Changes => snapshot is null ? 0
+        : draft.Count(entry => snapshot.IsAllowed(entry.Key) != entry.Value);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        error = null;
+        message = null;
+        snapshot = null;
+        try
+        {
+            snapshot = await Matrix.ReadAsync();
+            InitializeDraft();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            error = "Je hebt geen rechten om deze matrix te bekijken.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "De rechtenmatrix kon niet worden geladen.");
+            error = "De rechtenmatrix kon niet worden geladen.";
+        }
+    }
+
+    private void InitializeDraft()
+    {
+        if (snapshot is null)
+            return;
+
+        draft.Clear();
+        foreach (var role in BeheerPermissionMatrix.Roles)
+        foreach (var action in BeheerPermissionMatrix.Actions)
+        {
+            var cell = new BeheerPermissionCell(role.Key, action.Key);
+            draft.Add(cell, snapshot.IsAllowed(cell));
+        }
+        stale = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving || stale || snapshot is null || Changes == 0)
+            return;
+
+        saving = true;
+        message = null;
+        error = null;
+        try
+        {
+            if (!await Matrix.SaveAsync(snapshot.Revision, draft))
+            {
+                stale = true;
+                error = "De rechten zijn intussen gewijzigd. Laad de matrix opnieuw.";
+                return;
+            }
+
+            await LoadAsync();
+            if (snapshot is not null)
+                message = "De wijzigingen zijn opgeslagen.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            snapshot = null;
+            error = "Je hebt geen rechten om deze matrix te wijzigen.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "De rechtenmatrix kon niet worden opgeslagen.");
+            error = "De wijzigingen konden niet worden opgeslagen.";
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private static string Describe(bool allowed) => allowed ? "Toegestaan" : "Geweigerd";
+}
