@@ -67,11 +67,14 @@ else
                                         <ComboBoxFieldSettings Value="GenreId" Text="Nl"></ComboBoxFieldSettings>
                                     </SfComboBox>
                                     <div style="width: 25%">
-                                        <SfTextBox ID="choir-bank-account" Placeholder="Rekeningnummer (IBAN)" FloatLabelType="FloatLabelType.Always"
-                                                   Width="100%" @bind-Value="SelectedGroupBankAccount" />
+                                        <label for="choir-bank-account" class="form-label">Rekeningnummer (IBAN)</label>
+                                        <input id="choir-bank-account" class="form-control" maxlength="50"
+                                               aria-invalid="@(bankAccountError is null ? "false" : "true")"
+                                               aria-describedby="@(bankAccountError is null ? null : "choir-bank-account-error")"
+                                               @bind="SelectedGroupBankAccount" @bind:event="oninput" />
                                         @if (bankAccountError is not null)
                                         {
-                                            <p class="text-danger mb-0" role="alert">@bankAccountError</p>
+                                            <p id="choir-bank-account-error" class="text-danger mb-0" role="alert">@bankAccountError</p>
                                         }
                                     </div>
                                 </div>
