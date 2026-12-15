@@ -1,0 +1,36 @@
+# KAN-27 · WordPress-plugin en gegevenskoppeling
+
+## Bevindingen op 16 december 2026
+
+De publieke WordPress-site en de Amusing-VPS staan op verschillende hosts. Op de VPS is geen WordPress-installatie aangetroffen in de gecontroleerde webroots. De [deelnemerspagina](https://amusing-hengelo.nl/deelnemers/) en bestaande koordetailpagina’s tonen de uitvoer die bij de pluginbron past. De actuele [programmapagina](https://amusing-hengelo.nl/programma/) meldt dat de nieuwe planning later volgt.
+
+De VPS-logs van de huidige en vorige rotatie bevatten succesvolle GET-verzoeken vanaf het IPv4-adres dat voor de publieke WordPress-site resolveert. De telling was drie verzoeken voor inschrijvingen, één voor festivalgegevens, één voor planning en 24 elk voor koordetails en genres. Dit ondersteunt de actieve koppeling. Een bronadres op gedeelde hosting bewijst op zichzelf niet welke geïnstalleerde plugin-build het verzoek deed.
+
+De huidige Nginx-configuratie stuurt `/api/1.0/` op het Beheer-domein naar PHP-FPM 8.2. Het overige Beheer-verkeer gaat naar de C#-toepassing. De PHP-configuratie verwijst naar productiedatabase `amusing`. De logcontrole en bronlezing waren alleen-lezen. Er zijn geen tokens of persoonsgegevens opgenomen in dit document.
+
+## Contract uit de pluginbron
+
+Bronreferentie is [commit 418e685](https://github.com/amusing-hengelo/amusing-wordpress-plugin/tree/418e685db0931365bd1f684a9db8c659b434c4ef). GitHub labelt die versie `v1.0.7`, terwijl de WordPress-pluginheader in diezelfde code `0.4.1` vermeldt. Voor de werkelijke installatie zijn de pluginheader én een vergelijking van bestanden met deze commit nodig. Die controle vereist toegang tot de WordPress-host of een door de beheerder aangeleverde export van de pluginbestanden en de ingestelde API-basis-URL. De waarde van het API-token is hiervoor overbodig.
+
+De referentieplugin verwerkt inhoudstags in WordPress. De GET-verzoeken lopen server-side via PHP cURL, gebruiken een ingestelde API-basis-URL en sturen een token en taalheader. De code bewaart resultaten per route binnen hetzelfde request. De onderzochte inhoudstags gebruiken geen directe koppeling naar de Amusing-database.
+
+| Route onder `/api/1.0/` | Publieke weergave en gelezen velden |
+| --- | --- |
+| `festival/enrollments/{jaar of next}` | Inschrijfteller en deelnemerslijst met koor-ID, naam, genre en plaats. |
+| `festival/{jaar, next of previous}` | Festivalcontext met festivaldatum voor het jaar in de weergave. |
+| `festival/planning/{jaar, next of previous}` | Deelnemers op basis van planning en optredens per tijd, koor of podium. Gebruikt tijd, podiumnaam en publieksnummer, koor-ID, naam, genre en plaats. |
+| `group/{id}` | Koordetail met naam, genre-ID, plaats, website, beschrijving en foto. |
+| `genre` | Genre-ID en naam voor het koordetail. |
+
+De PHP-modellen voor deze routes lezen uit tabellen voor festivals, inschrijvingen, koren, genres en optredens. De planningroute respecteert de publicatievlag van de betreffende editie. De API vereist tokenauthenticatie. Het bestaande tokenmodel geldt op de gedeelde PHP-API en de koorroute geeft meer terug dan de referentieplugin gebruikt, waaronder een e-mailveld. De nieuwe koppeling moet uitsluitend de publieke velden vrijgeven en een eigen leesidentiteit gebruiken. Houd ook rekening met website-URL’s, beschrijvingen en historische foto's bij de uitvoercontrole.
+
+## Advies voor KAN-29
+
+Werk toe naar een kleine C#-lees-API voor de vijf publieke leesroutes. De onderbouwing is de aantoonbare afhankelijkheid van de oude PHP-runtime en de brede gegevensset van de huidige koppeling. Een omschakeling is pas verantwoord nadat de daadwerkelijke WordPress-installatie en haar basis-URL zijn gecontroleerd. De huidige site kan intussen op de bestaande koppeling blijven draaien.
+
+1. Bevestig de actieve pluginbuild, API-basis-URL en alle gebruikte inhoudstags op de WordPress-host. Controleer ook bestaande consumenten van de gedeelde PHP-API vóór een afbouwbesluit.
+2. Leg het leescontract vast en bouw het parallel op dev met een aparte leesidentiteit en expliciete projectie van publieke velden. Neem sortering, jaarselectie, lege edities, koorfoto’s en de publicatiegrens voor de planning op in de tests.
+3. Vergelijk op een WordPress-testpagina de deelnemerslijst, teller, koordetails en planning voor een huidige en een historische editie. Controleer NL, DE en EN in de werkelijk geïnstalleerde pluginconfiguratie, inclusief een ongepubliceerde planning.
+4. Beslis apart over de productie-omschakeling en eventuele uitfasering van PHP. Bewaar bij een omschakeling de vorige WordPress-configuratie als herstelroute.
+
+**Open voor KAN-28:** exacte actieve pluginversie, codevergelijking en ingestelde basis-URL op de externe WordPress-host. De VPS-kant, de routes en hun gebruik zijn geverifieerd. Een vervangende API is niet geïmplementeerd.
