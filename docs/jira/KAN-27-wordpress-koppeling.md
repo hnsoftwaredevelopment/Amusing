@@ -34,3 +34,20 @@ Werk toe naar een kleine C#-lees-API voor de vijf publieke leesroutes. De onderb
 4. Beslis apart over de productie-omschakeling en eventuele uitfasering van PHP. Bewaar bij een omschakeling de vorige WordPress-configuratie als herstelroute.
 
 **Open voor KAN-28:** exacte actieve pluginversie, codevergelijking en ingestelde basis-URL op de externe WordPress-host. De VPS-kant, de routes en hun gebruik zijn geverifieerd. De vervangende API valt onder een vervolgbesluit.
+
+## Voorbereiding voor de sessie met de websitebeheerder
+
+Verzamel in WordPress eerst de installatiemap, pluginnaam, weergegeven versie en activatiestatus. Noteer in de plugininstellingen de API-basis-URL en het patroon voor de koordetailpagina. Deel uitsluitend de basis-URL, zonder queryparameters of inloggegevens, en laat het API-token uit exports en screenshots. Een export van de geïnstalleerde pluginmap is voldoende voor bestandsvergelijking buiten WordPress. Neem geen WordPress-configuratie, database-export of logbestanden mee.
+
+Controleer in de pagina-editor de inhoudstags voor de huidige deelnemerspagina, een historische deelnemerspagina, een koordetail en de planning. Noteer per pagina de titel, openbare URL, inhoudstag, jaarparameter of `next`, en beschikbare talen. Vergelijk de resultaten met deze proefgevallen:
+
+| Proefgeval | Verwacht resultaat bij vergelijking |
+| --- | --- |
+| Huidige deelnemerspagina | Dezelfde teller, namen, genres, plaatsen, sortering en koordetaillinks. |
+| Historische deelnemerspagina | Dezelfde editie en deelnemers. |
+| Koordetail met en zonder foto of website | Herkenbare naam, genre, plaats en beschrijving, met hetzelfde gedrag voor ontbrekende gegevens. |
+| Gepubliceerde planning | Dezelfde tijden, podia, optredens en koppelingen naar koren. |
+| Ongepubliceerde planning | Geen ongepubliceerde optredens in de publieke weergave. |
+| Beschikbare talen | Dezelfde pagina-inhoud en festivalkeuze in NL, DE en EN waar de pagina’s bestaan. |
+
+Vink KAN-28 af zodra de daadwerkelijk actieve bestanden en instellingen met de VPS-inventaris zijn vergeleken. Laat die vergelijking eerst uitwijzen of het voorgestelde C#-contract moet worden aangepast. Maak daarna pas een implementatiebesluit.
