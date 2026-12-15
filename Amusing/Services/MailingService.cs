@@ -28,6 +28,7 @@ public class MailingService : IParticipationInvoiceSender
     private readonly EmailSettings _emailSettings;
     private readonly Amusing.Mail.SharedMailBudget? _budget;
     private readonly IMailingLogger _logger;
+    private readonly IConfiguration? _configuration;
     private readonly GenericDataService _dataService;
     private readonly FieldMappingService _mappingService;
 
@@ -35,11 +36,13 @@ public class MailingService : IParticipationInvoiceSender
         GenericDataService dataService,
         EmailSettings emailSettings,
         FieldMappingService mappingService,
-        IMailingLogger logger, Amusing.Mail.SharedMailBudget? budget = null)
+        IMailingLogger logger, Amusing.Mail.SharedMailBudget? budget = null,
+        IConfiguration? configuration = null)
     {
         _emailSettings = emailSettings;
         _logger = logger;
         _budget = budget;
+        _configuration = configuration;
         _dataService = dataService;
         _mappingService = mappingService;
     }
@@ -75,6 +78,9 @@ public class MailingService : IParticipationInvoiceSender
 
     private async Task<string?> SendMimeMessageAsync(MimeMessage message, bool account = false)
     {
+        if (_configuration?.GetValue<bool>("Amusing:BlockOutboundMail") == true)
+            return "Uitgaande e-mail is geblokkeerd in deze omgeving.";
+
         try
         {
             using var client = new SmtpClient();

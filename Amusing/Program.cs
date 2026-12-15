@@ -147,7 +147,7 @@ builder.Services.AddSingleton(sp => new Amusing.Services.MailQueue.MailQueueStor
     sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")!,
     logger: sp.GetRequiredService<ILogger<Amusing.Services.MailQueue.MailQueueStore>>()));
 builder.Services.AddSingleton<Amusing.Services.MailQueue.IQueueMailTransport>(sp =>
-    new Amusing.Services.MailQueue.SmtpQueueTransport(sp.GetRequiredService<EmailSettings>(), sp.GetRequiredService<Amusing.Mail.SharedMailBudget>()));
+    new Amusing.Services.MailQueue.SmtpQueueTransport(sp.GetRequiredService<EmailSettings>(), sp.GetRequiredService<Amusing.Mail.SharedMailBudget>(), configuration: sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddHostedService<Amusing.Services.MailQueue.MailQueueWorker>();
 builder.Services.AddScoped<IParticipationInvoiceSender>(sp => sp.GetRequiredService<MailingService>());
 builder.Services.AddScoped<IParticipationInvoiceData, ParticipationInvoiceData>();
@@ -187,7 +187,7 @@ builder.Services.AddScoped<BeheerPasswordRecoveryService>(sp=>
     var fallback=sp.GetRequiredService<EmailSettings>();
     var settings=BeheerPasswordRecoveryService.ResolveMailSettings(builder.Configuration,fallback);
     var transport = new Amusing.Services.MailQueue.SmtpQueueTransport(settings,
-        sp.GetRequiredService<Amusing.Mail.SharedMailBudget>(), account: true);
+        sp.GetRequiredService<Amusing.Mail.SharedMailBudget>(), account: true, configuration: sp.GetRequiredService<IConfiguration>());
     return new BeheerPasswordRecoveryService(sp.GetRequiredService<Amusing.Authentication.MySql.BeheerPasswordRecoveryStore>(),builder.Configuration,
         sp.GetRequiredService<IHostEnvironment>(),settings,transport,sp.GetRequiredService<ILogger<BeheerPasswordRecoveryService>>());
 });

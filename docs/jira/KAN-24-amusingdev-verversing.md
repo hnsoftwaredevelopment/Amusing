@@ -90,3 +90,9 @@ Een metadata-controle vond geen directe globale of productie-schema-, tabel- of 
 Organisatiegebruikers gebruiken dev ook om een wijziging te oefenen vóór ze die in productie doen. Behoud daarom namen, contactgegevens en bestaande relaties. Bied de kopie alleen aan geautoriseerde dev-gebruikers aan en zorg vóór aansluiting van de portalen voor herkenbare dev-aanduidingen, uitsluitend dev-inlogmogelijkheden en een geverifieerde uitgaande mailblokkade. Een oefenwijziging kan bij de volgende verversing verdwijnen.
 
 De geïsoleerde snapshotproef vergelijkt de datahash van de koren-, personen- en contacttabellen vóór en na het voorbereiden van de kandidaat. Die hash bleef gelijk. De proef sloot de wachtwoordtabel van Mijn, tijdelijke aanvragen en mailwachtrijen uit van de data-export. De productiecredentials van Beheer werden in de geïsoleerde kandidaat gewist. Het uitkomstbericht bevat alleen de controlestatus.
+
+## Uitgaande mail op de oefenportalen
+
+Publiceer de dev-assemblies met `scripts/publish-dev-assembly.ps1 -BlockOutboundMail`. De optie activeert `Amusing__BlockOutboundMail=true` via een drop-in voor de gekozen dev-unit. De publish controleert de actieve instelling, DLL-hash, nieuwe proces-ID en lokale HTTP-respons. Bij een mislukte verificatie herstelt het script de vorige DLL en verwijdert het een nieuw aangemaakte drop-in.
+
+Mijn bewaart berichten in de bestaande testopvang met een ongeldig ontvangeradres. Beheer stopt verwerking van de mailwachtrij, blokkeert directe SMTP-verzending en kan wachtwoordherstel lokaal opvangen. De twee gerichte tests gebruiken elk een lokale TCP-listener als bewijs dat de SMTP-verbinding uitblijft. Ze verzenden geen berichten. De blokkade dekt de applicatiepaden en staat los van de eerder geteste netwerkisolatie in tijdelijke systemd-units.

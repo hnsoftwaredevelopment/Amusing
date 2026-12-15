@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Amusing.Models;
 using Amusing.Services.MailQueue;
+using Microsoft.Extensions.Configuration;
 using MimeKit;
 using Xunit;
 
@@ -12,6 +13,34 @@ namespace Beheer.Tests;
 
 public class SmtpQueueTransportTests
 {
+    [Fact]
+    public async Task OutboundBlockPreventsConnectionEvenWhenQueueSendingIsEnabled()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Amusing:BlockOutboundMail"] = "true",
+            ["MailQueue:Enabled"] = "true",
+            ["MailQueue:SendEnabled"] = "true",
+        }).Build();
+        var settings = new EmailSettings { SmtpHost = "127.0.0.1", SmtpPort = ((IPEndPoint)listener.LocalEndpoint).Port };
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse("sender@example.invalid"));
+        message.To.Add(MailboxAddress.Parse("recipient@example.invalid"));
+        message.Body = new TextPart("plain") { Text = "Synthetic message" };
+        using var stream = new MemoryStream();
+        await message.WriteToAsync(stream);
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var result = await new SmtpQueueTransport(settings, configuration: configuration)
+            .SendAsync(stream.ToArray(), timeout.Token);
+
+        Assert.Equal(MailOutcome.PermanentFailure, result.Outcome);
+        Assert.False(listener.Pending());
+        Assert.False(MailQueueEnvironment.MaySend(configuration, "Production"));
+    }
+
     [Theory]
     [InlineData("451 4.7.0 Exceeding quota", MailOutcome.TemporaryFailure)]
     [InlineData("550 5.1.1 Unknown recipient", MailOutcome.PermanentFailure)]
