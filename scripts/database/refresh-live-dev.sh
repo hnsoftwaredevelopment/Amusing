@@ -67,8 +67,13 @@ done
 [[ "$(live -e "SELECT COUNT(*) FROM mysql.procs_priv WHERE Db='amusingdev'")" == 0 ]]
 [[ "$(live -e "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='amusingdev'")" == 4 ]]
 [[ "$(live -e "SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='amusingdev'")" == 11 ]]
-[[ "$(live -e "SELECT COUNT(*) FROM information_schema.TABLES p LEFT JOIN information_schema.TABLES d ON d.TABLE_SCHEMA='amusingdev' AND d.TABLE_NAME=p.TABLE_NAME WHERE p.TABLE_SCHEMA='amusing' AND p.TABLE_NAME<>'flyway_schema_history' AND d.TABLE_NAME IS NULL")" == 0 ]]
-[[ "$(live -e "SELECT COUNT(*) FROM information_schema.COLUMNS d LEFT JOIN information_schema.COLUMNS p ON p.TABLE_SCHEMA='amusing' AND p.TABLE_NAME=d.TABLE_NAME AND p.COLUMN_NAME=d.COLUMN_NAME AND p.COLUMN_TYPE=d.COLUMN_TYPE AND p.IS_NULLABLE=d.IS_NULLABLE WHERE d.TABLE_SCHEMA='amusingdev' AND p.COLUMN_NAME IS NULL")" == 0 ]]
+permission_tables=(beheer_permission_revision beheer_role_permission beheer_role_permission_audit)
+permission_names="'beheer_permission_revision','beheer_role_permission','beheer_role_permission_audit'"
+permission_count="$(live -e "SELECT COUNT(*) FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA='amusingdev' AND TABLE_NAME IN ($permission_names)")"
+[[ "$permission_count" == 0 || "$permission_count" == "${#permission_tables[@]}" ]]
+[[ "$(live -e "SELECT COUNT(*) FROM information_schema.TABLES p LEFT JOIN information_schema.TABLES d ON d.TABLE_SCHEMA='amusingdev' AND d.TABLE_NAME=p.TABLE_NAME WHERE p.TABLE_SCHEMA='amusing' AND p.TABLE_NAME<>'flyway_schema_history' AND p.TABLE_NAME NOT IN ($permission_names) AND d.TABLE_NAME IS NULL")" == 0 ]]
+[[ "$(live -e "SELECT COUNT(*) FROM information_schema.COLUMNS d LEFT JOIN information_schema.COLUMNS p ON p.TABLE_SCHEMA='amusing' AND p.TABLE_NAME=d.TABLE_NAME AND p.COLUMN_NAME=d.COLUMN_NAME AND p.COLUMN_TYPE=d.COLUMN_TYPE AND p.IS_NULLABLE=d.IS_NULLABLE WHERE d.TABLE_SCHEMA='amusingdev' AND d.TABLE_NAME NOT IN ($permission_names) AND p.COLUMN_NAME IS NULL")" == 0 ]]
 
 scratch="$(mktemp -d "$state/work.XXXXXXXX")"
 server_pid=
@@ -104,6 +109,7 @@ stage -e 'CREATE DATABASE amusingdev CHARACTER SET utf8mb3 COLLATE utf8mb3_gener
 excluded=(tokens mijn_account_activation mijn_password_reset mijn_emailwijziging mijn_role_invitations
           mijn_inschrijfmail mijn_planningswaarschuwing_event beheer_mail_campaign beheer_mail_message)
 exclude=(--ignore-table=amusing.flyway_schema_history)
+for table in "${permission_tables[@]}"; do exclude+=("--ignore-table=amusing.$table"); done
 for table in "${excluded[@]}"; do exclude+=("--ignore-table-data=amusing.$table"); done
 dump --skip-triggers --skip-routines "${exclude[@]}" amusing |
     stage --binary-mode amusingdev 2>"$scratch/candidate.err"
@@ -158,15 +164,28 @@ choir="$(stage amusingdev -e "SELECT r.zanggroep_id FROM ah_personen_rollen r JO
 for table in "${excluded[@]}"; do
     [[ "$(stage amusingdev -e "SELECT COUNT(*) FROM \`$table\`")" == 0 ]]
 done
-# Stage the data without definers. Install the original dev objects after data import.
-mariadb-dump --no-defaults --protocol=socket --socket="$scratch/db.sock" --skip-lock-tables \
-    --skip-routines --skip-triggers --skip-events amusingdev >"$scratch/candidate.sql"
+preserve_dev_permissions() {
+    if [[ "$permission_count" == 0 ]]; then return; fi
+
+    # Capture dev state in one consistent snapshot. In execute mode the writers
+    # are already stopped, so updates made during candidate preparation survive.
+    dump --compact --order-by-primary --skip-triggers --skip-routines \
+        amusingdev "${permission_tables[@]}" >"$scratch/dev-permissions.sql"
+    stage --binary-mode amusingdev <"$scratch/dev-permissions.sql" 2>"$scratch/dev-permissions.err"
+    [[ "$(stage amusingdev -e 'SELECT COUNT(*) FROM beheer_permission_revision WHERE id=1')" == 1 ]]
+    mariadb-dump --no-defaults --protocol=socket --socket="$scratch/db.sock" --single-transaction --quick \
+        --skip-lock-tables --skip-events --skip-dump-date --compact --order-by-primary \
+        --skip-triggers --skip-routines amusingdev "${permission_tables[@]}" >"$scratch/staged-permissions.sql"
+    cmp -s "$scratch/dev-permissions.sql" "$scratch/staged-permissions.sql"
+    echo 'Verified the three dev permissions tables in the candidate.'
+}
+
 dump --no-data --no-create-info --triggers --routines amusingdev >"$scratch/objects.sql"
 stage --binary-mode amusingdev <"$scratch/objects.sql" 2>"$scratch/objects.err"
 [[ "$(stage -e "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='amusingdev'")" == 4 ]]
 [[ "$(stage -e "SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='amusingdev'")" == 11 ]]
 echo 'Prepared the isolated candidate with mail queues empty.'
-if [[ "$1" == preview ]]; then exit 0; fi
+if [[ "$1" == preview ]]; then preserve_dev_permissions; exit 0; fi
 
 # Apply the persistent gate to dev units only. No timer is installed or enabled here.
 for unit in "${units[@]}"; do
@@ -178,6 +197,10 @@ systemctl daemon-reload
 gate check-dev-gate
 phase quiescing
 gate quiesce-dev
+preserve_dev_permissions
+# Export the prepared data after capturing the latest dev-only settings.
+mariadb-dump --no-defaults --protocol=socket --socket="$scratch/db.sock" --skip-lock-tables \
+    --skip-routines --skip-triggers --skip-events amusingdev >"$scratch/candidate.sql"
 dump --triggers --routines amusingdev >"$scratch/previous.sql"
 stage -e 'DROP DATABASE amusingdev; CREATE DATABASE amusingdev CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci;'
 stage --binary-mode amusingdev <"$scratch/previous.sql" 2>"$scratch/checkpoint.err"
