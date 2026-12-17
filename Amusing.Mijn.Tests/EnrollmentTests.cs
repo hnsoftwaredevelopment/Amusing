@@ -132,6 +132,7 @@ public partial class LoginTests
         await Execute("UPDATE ah_festivals SET beoordeling_beschikbaar=0 WHERE festival_id=2027");
         var html=await client.GetStringAsync("/koor/1/inschrijven");
         Assert.DoesNotContain("Input.Review", html);
+        Assert.DoesNotMatch("<input[^>]*id=\"headcount\"[^>]*value=\"[0-9]+\"", html);
         var token=System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(html,"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
         var fields=new Dictionary<string,string>{["_handler"]="festival-enrollment",["Input.FestivalId"]="2027",["Input.Headcount"]="35",["Input.PodiumType"]="A",["Input.Preference"]="02",["Input.Review"]="true"};
         Assert.Equal(System.Net.HttpStatusCode.BadRequest,(await client.PostAsync("/koor/1/inschrijven",new FormUrlEncodedContent(fields))).StatusCode);
@@ -139,6 +140,11 @@ public partial class LoginTests
         var rejected = await client.PostAsync("/koor/1/inschrijven", new FormUrlEncodedContent(fields));
         Assert.Contains("De beoordeling of competitie is niet beschikbaar", await rejected.Content.ReadAsStringAsync());
         fields.Remove("Input.Review");
+        fields.Remove("Input.Headcount");
+        var withoutHeadcount = await client.PostAsync("/koor/1/inschrijven", new FormUrlEncodedContent(fields));
+        Assert.Contains("Vul een positief aantal deelnemers in.", await withoutHeadcount.Content.ReadAsStringAsync());
+        Assert.Null((await new ChoirEnrollments(source, new FixedFestivalClock()).ViewAsync(42, 1, default))!.Registration);
+        fields["Input.Headcount"] = "35";
         var response=await client.PostAsync("/koor/1/inschrijven",new FormUrlEncodedContent(fields));
         var body=await response.Content.ReadAsStringAsync();
         Assert.Equal(System.Net.HttpStatusCode.OK,response.StatusCode);

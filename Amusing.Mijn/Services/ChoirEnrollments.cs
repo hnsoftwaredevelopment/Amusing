@@ -117,7 +117,7 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
         if(!festival.IsOpen(DateOnly.FromDateTime(clock.Now))) return EnrollmentResult.Closed;
         if(Missing(info,roles).Count>0) return EnrollmentResult.Incomplete;
         input.PodiumType=input.PodiumType?.Trim().ToUpperInvariant() ?? "";
-        if(!Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true)) return EnrollmentResult.Invalid;
+        if(input.Headcount is not int headcount || !Validator.TryValidateObject(input,new ValidationContext(input),new List<ValidationResult>(),true)) return EnrollmentResult.Invalid;
         var previousReview = existing?.Review == true;
         if (!festival.ReviewSettings.Enabled && input.Review is { } requestedReview && requestedReview != previousReview)
             return EnrollmentResult.ReviewUnavailable;
@@ -154,7 +154,7 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
                   """;
             await using(var cmd=Command(connection,tx,save))
             {
-                Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",input.Headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
+                Add(cmd,"@festival",festival.Id);Add(cmd,"@group",group);Add(cmd,"@count",headcount);Add(cmd,"@stage",input.PodiumType);Add(cmd,"@review",review?"ja":"nee");Add(cmd,"@now",now);Add(cmd,"@waiting",festival.WaitingList);Add(cmd,"@inside",input.Preference[0]-'0');Add(cmd,"@outside",input.Preference[1]-'0');
                 Add(cmd,"@from",from);Add(cmd,"@until",until);Add(cmd,"@custom",from!=festival.FirstPerformance || until!=festival.LastPerformance);
                 if (existing is not null) Add(cmd,"@event",reenrollmentId);
                 try{await cmd.ExecuteNonQueryAsync(ct);}catch(MySqlException error) when(error.Number==1062){return EnrollmentResult.AlreadyRegistered;}
