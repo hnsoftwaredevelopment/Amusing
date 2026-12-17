@@ -18,8 +18,16 @@ public class StageScheduleRow : DynamicObject
         set => _slots [ slot ] = value ?? "";
     }
 
-    public void SetSlot( string slot, string groupName )
+    private readonly Dictionary<string, List<(uint Id, string Name)>> _groups = new();
+
+    public IReadOnlyList<(uint Id, string Name)> GroupsAt(string slot) =>
+        _groups.TryGetValue(slot, out var groups) ? groups : [];
+
+    public void SetSlot(string slot, string groupName, uint groupId = 0)
     {
+        if (!_groups.TryGetValue(slot, out var groups))
+            _groups[slot] = groups = [];
+        groups.Add((groupId, groupName));
         if ( _slots.ContainsKey( slot ) && !string.IsNullOrEmpty( _slots [ slot ] ) )
             _slots [ slot ] += ", " + groupName;
         else

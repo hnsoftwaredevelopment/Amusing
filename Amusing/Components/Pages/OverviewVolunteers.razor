@@ -53,7 +53,14 @@
 
 						<GridColumns>
 							<GridColumn Field="Datum" HeaderText="Datum" TextAlign="TextAlign.Center" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="90" />
-							<GridColumn Field="Naam" HeaderText="Naam" />
+							<GridColumn Field="Naam" HeaderText="Naam">
+							    <Template Context="record">
+							        @if (record is Amusing.Models.VolunteerModel linked)
+							        {
+							            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Naam" />
+							        }
+							    </Template>
+							</GridColumn>
 							<GridColumn Field="Van" HeaderText="Van" Width="70" />
 							<GridColumn Field="Tot" HeaderText="Tot" Width="70" />
 							<GridColumn Field="Uren" HeaderText="Uren" Width="70" TextAlign="TextAlign.Right" />
@@ -102,7 +109,14 @@
 
 							<GridColumns>
 								<GridColumn Field="Datum" HeaderText="Datum" TextAlign="TextAlign.Center" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="90"/>
-								<GridColumn Field="Naam" HeaderText="Naam"/>
+								<GridColumn Field="Naam" HeaderText="Naam">
+								    <Template Context="record">
+								        @if (record is Amusing.Models.VolunteerModel linked)
+								        {
+								            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Naam" />
+								        }
+								    </Template>
+								</GridColumn>
 								<GridColumn Field="Van" HeaderText="Van" Width="70"/>
 								<GridColumn Field="Tot" HeaderText="Tot" Width="70"/>
 								<GridColumn Field="Uren" HeaderText="Uren" Width="70" TextAlign="TextAlign.Right"/>
@@ -148,7 +162,14 @@
 
 							<GridColumns>
 								<GridColumn Field="Datum" HeaderText="Datum" TextAlign="TextAlign.Center" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="90"/>
-								<GridColumn Field="Naam" HeaderText="Naam"/>
+								<GridColumn Field="Naam" HeaderText="Naam">
+								    <Template Context="record">
+								        @if (record is Amusing.Models.VolunteerModel linked)
+								        {
+								            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Naam" />
+								        }
+								    </Template>
+								</GridColumn>
 								<GridColumn Field="Van" HeaderText="Van" Width="70"/>
 								<GridColumn Field="Tot" HeaderText="Tot" Width="70"/>
 								<GridColumn Field="Uren" HeaderText="Uren" Width="70" TextAlign="TextAlign.Right"/>
@@ -194,7 +215,14 @@
 
 							<GridColumns>
 								<GridColumn Field="Datum" HeaderText="Datum" TextAlign="TextAlign.Center" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="90"/>
-								<GridColumn Field="Naam" HeaderText="Naam"/>
+								<GridColumn Field="Naam" HeaderText="Naam">
+								    <Template Context="record">
+								        @if (record is Amusing.Models.VolunteerModel linked)
+								        {
+								            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Naam" />
+								        }
+								    </Template>
+								</GridColumn>
 								<GridColumn Field="Van" HeaderText="Van" Width="70"/>
 								<GridColumn Field="Tot" HeaderText="Tot" Width="70"/>
 								<GridColumn Field="Uren" HeaderText="Uren" Width="70" TextAlign="TextAlign.Right"/>

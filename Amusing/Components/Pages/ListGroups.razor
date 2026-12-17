@@ -92,7 +92,14 @@ else
             </SfToolbar>
             
             <GridColumns>
-                <GridColumn Field="Naam" HeaderText="Naam" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" />
+                <GridColumn Field="Naam" HeaderText="Naam" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true">
+                    <Template Context="record">
+                        @if (record is Amusing.Models.FestivalParticipationDynamicViewModel linked)
+                        {
+                            <Amusing.Components.RecordLink GroupId="@linked.ZanggroepId" Name="@linked.Naam" />
+                        }
+                    </Template>
+                </GridColumn>
                 <GridColumn Field="Stad" HeaderText="Stad" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" />
                 <GridColumn Field="Aangemaakt" HeaderText="Aangemaakt" Format="dd-MM-yyyy" Width="100" TextAlign="TextAlign.Center" AllowSorting=false AllowResizing="true" />
 

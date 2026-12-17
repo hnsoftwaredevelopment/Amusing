@@ -100,7 +100,14 @@
                                     <GridColumn Field="StageNumber" HeaderText="Nr" Width="55" TextAlign="TextAlign.Left"></GridColumn>
                                     <GridColumn Field="StartTime" HeaderText="Van" Width="70" Format="t"></GridColumn>
                                     <GridColumn Field="EndTime" HeaderText="Tot" Width="70" Format="t"></GridColumn>
-                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="180"></GridColumn>
+                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="180">
+                                        <Template Context="record">
+                                            @if (record is Amusing.Models.PlanningCalamityListRow linked)
+                                            {
+                                                <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Volunteer" />
+                                            }
+                                        </Template>
+                                    </GridColumn>
                                     <GridColumn Field="PhoneNumber" HeaderText="Telefoonnummer" Width="140"></GridColumn>
                                 </GridColumns>
                             </SfGrid>

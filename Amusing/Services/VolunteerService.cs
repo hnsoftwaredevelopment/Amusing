@@ -13,6 +13,7 @@ public class VolunteerService( GenericDataService dataService )
             QueryDefinitions.GetVolunteersByFestivalId,
             reader => new VolunteerModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
                 FestivalId = Convert.ToUInt32( reader [ "festival_id" ] ),
                 Datum = Convert.ToDateTime( reader [ "Datum" ] ),
                 Naam = reader [ "Naam" ].ToString(),

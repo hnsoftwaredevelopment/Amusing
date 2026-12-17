@@ -2,6 +2,7 @@
 
 public class PersonOverviewModel
 {
+    public List<PersonRoleAssignmentModel> RoleLinks { get; set; } = [];
     public uint PersoonId { get; set; }
     public string Naam { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

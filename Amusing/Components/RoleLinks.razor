@@ -1,0 +1,8 @@
+@foreach (var role in Roles)
+{
+    <div>@role.Role <RecordLink GroupId="@role.GroupId" Name="@role.GroupName" /></div>
+}
+
+@code {
+    [Parameter] public List<Amusing.Models.PersonRoleAssignmentModel> Roles { get; set; } = [];
+}

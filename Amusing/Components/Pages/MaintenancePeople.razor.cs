@@ -30,6 +30,10 @@ public partial class MaintenancePeople : ComponentBase
     [Inject] protected GroupService GroupService { get; set; } = default!;
     [Inject] protected ToastService ToastService { get; set; } = default!;
 
+    [Microsoft.AspNetCore.Components.SupplyParameterFromQuery(Name = "personId")]
+    public long? RequestedPersonId { get; set; }
+
+    private int initialPage = 1;
     private bool _initialLoadDone = false;
     private bool IsDeleteEnabled => SelectedPerson?.PersonId != 0 || SelectedPerson?.IsActive == true;
     private bool _isLoading = false;
@@ -168,9 +172,12 @@ public partial class MaintenancePeople : ComponentBase
             .ToList();
         LatestFestival = await latestFestivalTask;
 
-        SelectedPerson = Persons.FirstOrDefault();
+        SelectedPerson = RequestedPersonId is long id
+            ? Persons.FirstOrDefault(person => person.PersonId == id)
+            : Persons.FirstOrDefault();
         SelectedPersonOriginal = ClonePerson( SelectedPerson );
         await ApplyFilterAsync();
+        initialPage = FilteredPersons.IndexOf(SelectedPerson!) / 50 + 1;
 
         _isLoading = false;
         StateHasChanged();
@@ -182,7 +189,12 @@ public partial class MaintenancePeople : ComponentBase
         {
             _initialLoadDone = true;
             await UpdateVisibleRowCountAsync();
-            await GridRef.SelectRowAsync( 0 );
+            if (SelectedPerson is not null)
+            {
+                var index = await GridRef.GetRowIndexByPrimaryKeyAsync(SelectedPerson.PersonId);
+                if (index >= 0)
+                    await GridRef.SelectRowAsync(index);
+            }
         }
     }
 

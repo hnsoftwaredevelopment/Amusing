@@ -6,7 +6,10 @@ using MySqlConnector;
 namespace Amusing.Services;
 
 public sealed record WaitlistChoir(uint Id,string Name,uint Headcount,string Stage,DateTime? Registered,string? Problem);
-public sealed record WaitlistPlacement(string Name,DateTime Placed,DateTime Due,bool Queued,string? Problem);
+public sealed record WaitlistPlacement(string Name,DateTime Placed,DateTime Due,bool Queued,string? Problem)
+{
+    public uint GroupId { get; init; }
+}
 public sealed record WaitlistOverview(DateTime Festival,DateTime Closing,List<WaitlistChoir> Choirs,List<WaitlistPlacement> Placements);
 public sealed record WaitlistResult(int Placed,int Skipped,string? Error);
 
@@ -75,14 +78,14 @@ public sealed class WaitlistService(IConfiguration configuration,TimeProvider? t
             choirs[index]=choirs[index] with { Problem=await ProblemAsync(connection,null,festival,choirs[index].Id) };
         var placements=new List<WaitlistPlacement>();
         await using(var cmd=new MySqlCommand("""
-            SELECT g.naam,p.geplaatst_op,p.uiterste_betaaldatum,p.verwerkt_op IS NOT NULL AND p.foutmelding IS NULL,p.foutmelding
+            SELECT g.naam,p.geplaatst_op,p.uiterste_betaaldatum,p.verwerkt_op IS NOT NULL AND p.foutmelding IS NULL,p.foutmelding,g.zanggroep_id
             FROM mijn_wachtlijstplaatsingen p JOIN ah_zanggroepen g USING(zanggroep_id)
             WHERE p.festival_id=@festival ORDER BY p.geplaatst_op DESC LIMIT 20
             """,connection))
         {
             cmd.Parameters.AddWithValue("@festival",festival);
             await using var reader=await cmd.ExecuteReaderAsync();
-            while(await reader.ReadAsync()) placements.Add(new(reader.GetString(0),reader.GetDateTime(1),reader.GetDateTime(2),reader.GetBoolean(3),reader.IsDBNull(4)?null:reader.GetString(4)));
+            while(await reader.ReadAsync()) placements.Add(new(reader.GetString(0),reader.GetDateTime(1),reader.GetDateTime(2),reader.GetBoolean(3),reader.IsDBNull(4)?null:reader.GetString(4)) { GroupId = reader.GetUInt32(5) });
         }
         return new(date,closing,choirs,placements);
     }

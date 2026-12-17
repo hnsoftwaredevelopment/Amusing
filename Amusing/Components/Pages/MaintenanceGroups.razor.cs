@@ -252,6 +252,12 @@ public partial class MaintenanceGroups : ComponentBase
         await Task.WhenAll( groupsTask, genresTask, countriesTask, latestFestivalTask );
 
         Groups = await groupsTask;
+        if (RequestedGroupId is long id && Groups.All(group => group.GroupId != id)
+            && (await GroupService.GetInactiveGroupsAsync()).Any(group => group.GroupId == id))
+        {
+            NavManager.NavigateTo($"/Maintenance-DeactivatedGroups?groupId={id}", replace: true);
+            return;
+        }
         Genres = await genresTask;
         Countries = await countriesTask;
         LatestFestival = await latestFestivalTask;

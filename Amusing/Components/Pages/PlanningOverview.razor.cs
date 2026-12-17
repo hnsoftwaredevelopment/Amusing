@@ -304,7 +304,7 @@ public partial class PlanningOverview
             foreach (var perf in g)
             {
                 var key = SlotToStartTime(perf.Timeslot).ToString("HH:mm");
-                row.SetSlot(key, perf.GroupName);
+                row.SetSlot(key, perf.GroupName, perf.GroupId);
             }
 
             return row;

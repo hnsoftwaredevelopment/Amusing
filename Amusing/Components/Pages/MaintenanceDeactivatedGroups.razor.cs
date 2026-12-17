@@ -21,6 +21,9 @@ public partial class MaintenanceDeactivatedGroups : ComponentBase
 
     protected bool _initialLoadDone = false;
     protected bool IsLoading = false;
+    [Microsoft.AspNetCore.Components.SupplyParameterFromQuery(Name = "groupId")]
+    public long? RequestedGroupId { get; set; }
+
     protected GroupModel? SelectedGroup;
     protected int VisibleRowCount = 0;
     protected List<GroupModel> Groups = [];
@@ -38,7 +41,9 @@ public partial class MaintenanceDeactivatedGroups : ComponentBase
 
         Groups = await GroupService.GetInactiveGroupsAsync();
 
-        SelectedGroup = Groups.FirstOrDefault();
+        SelectedGroup = RequestedGroupId is long id
+            ? Groups.FirstOrDefault(group => group.GroupId == id)
+            : Groups.FirstOrDefault();
 
         IsLoading = false;
     }
@@ -57,7 +62,12 @@ public partial class MaintenanceDeactivatedGroups : ComponentBase
         {
             _initialLoadDone = true;
             await UpdateVisibleRowCountAsync();
-            await GridRef.SelectRowAsync( 0 );
+            if (SelectedGroup is not null)
+            {
+                var index = await GridRef.GetRowIndexByPrimaryKeyAsync(SelectedGroup.GroupId);
+                if (index >= 0)
+                    await GridRef.SelectRowAsync(index);
+            }
         }
     }
 

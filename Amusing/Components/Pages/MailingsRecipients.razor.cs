@@ -1073,6 +1073,8 @@ public class MailingsRecipientsBase : ComponentBase
         var source = (IDictionary<string, object?>)row;
         IDictionary<string, object?> recipient = new ExpandoObject();
 
+        recipient["GroupId"] = GetFirstValue(source, "GroupId");
+        recipient["PersonId"] = GetFirstValue(source, "PersonId");
         recipient["Name"] = GetFirstValue(source, "Name", "FullName") ?? string.Empty;
         recipient["GroupName"] = GetFirstValue(source, "GroupName") ?? string.Empty;
         recipient["Email"] = GetFirstValue(source, "Email", "PersonEmail", "GroupEmail") ?? string.Empty;
