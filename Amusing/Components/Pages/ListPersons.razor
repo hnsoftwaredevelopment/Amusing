@@ -83,12 +83,19 @@ else
             </SfToolbar>
 
             <GridColumns>
-                <GridColumn Field="Naam" HeaderText="Naam" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="20%"/>
+                <GridColumn Field="Naam" HeaderText="Naam" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="20%">
+                    <Template Context="record">
+                        @if (record is Amusing.Models.PersonOverviewModel linked)
+                        {
+                            <Amusing.Components.RecordLink PersonId="@linked.PersoonId" Name="@linked.Naam" />
+                        }
+                    </Template>
+                </GridColumn>
                 <GridColumn Field="Email" HeaderText="E-Mail" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="30%"/>
 
                 <GridColumn HeaderText="Rollen" TextAlign="TextAlign.Left" AllowSorting="false" Width="25%">
                     <Template Context="persoon">
-                        @string.Join( ", ", ( ( PersonOverviewModel ) persoon ).Rollen )
+                        <Amusing.Components.RoleLinks Roles="@(((PersonOverviewModel)persoon).RoleLinks)" />
                     </Template>
                 </GridColumn>
 

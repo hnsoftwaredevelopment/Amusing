@@ -13,6 +13,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetNewsletterEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -27,6 +29,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetAllKnownEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -40,6 +44,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetNewlyAddedEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -54,6 +60,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetOldEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -68,6 +76,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetPreviousEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -82,6 +92,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetUpcommingEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -96,6 +108,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetQueueUpcommingEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),
@@ -111,6 +125,8 @@ public class EmailAddressesService( GenericDataService dataService )
             QueryDefinitions.GetIncompleteEmailAddresses,
             reader => new EmailAddressesModel
             {
+                PersonId = Convert.ToInt32(reader["PersonId"]),
+                GroupId = Convert.ToInt32(reader["GroupId"]),
                 Groep = reader [ "Groep" ].ToString(),
                 Naam = reader [ "Naam" ].ToString(),
                 Email = reader [ "E-Mail" ].ToString(),

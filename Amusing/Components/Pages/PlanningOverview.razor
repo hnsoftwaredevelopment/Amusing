@@ -187,7 +187,10 @@
 											}
 											<div class="@cssClass"
 												 title="@value">
-												@value
+												@foreach (var group in row!.GroupsAt(slot))
+                                                {
+                                                    <div><Amusing.Components.RecordLink GroupId="@group.Id" Name="@group.Name" /></div>
+                                                }
 											</div>
 										</Template>
 									</GridColumn>
@@ -247,7 +250,14 @@
 								</Template>
 							</GridColumn>
 
-							<GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="200"></GridColumn>
+							<GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="200">
+							    <Template Context="record">
+							        @if (record is Amusing.Models.PlanningStageVolunteersModel linked)
+							        {
+							            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Volunteer" />
+							        }
+							    </Template>
+							</GridColumn>
 							<GridColumn Field="StartTime" HeaderText="Van" Width="60" Format="t"></GridColumn>
 							<GridColumn Field="EndTime" HeaderText="Tot" Width="60" Format="t"></GridColumn>
 
@@ -282,7 +292,14 @@
 											}
 										</Template>
 									</GridColumn>
-									<GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="200"></GridColumn>
+									<GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="200">
+									    <Template Context="record">
+									        @if (record is Amusing.Models.PlanningOtherVolunteerTasksModel linked)
+									        {
+									            <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Volunteer" />
+									        }
+									    </Template>
+									</GridColumn>
 									<GridColumn Field="StartTime" HeaderText="Van" Width="60" Format="t"></GridColumn>
 									<GridColumn Field="EndTime" HeaderText="Tot" Width="60" Format="t"></GridColumn>
 								</GridColumns>

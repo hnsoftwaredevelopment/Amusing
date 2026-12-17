@@ -27,6 +27,10 @@
         <p>@FileName worden geladen...</p>
     </div>
 }
+else if (RequestedGroupId.HasValue && SelectedGroup is null)
+{
+    <p role="alert">Groep niet gevonden. <a href="/">Terug naar Beheer</a></p>
+}
 else
 {
     <div class="page-container maintenance-page">
@@ -161,7 +165,14 @@ else
                                         <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Single" 
                                                                Mode="Syncfusion.Blazor.Grids.SelectionMode.Row" />
                                         <GridColumns>
-                                            <GridColumn Field="Name" HeaderText="Naam" Width="60px"/>
+                                            <GridColumn Field="Name" HeaderText="Naam" Width="60px">
+                                                <Template Context="record">
+                                                    @if (record is Amusing.Models.PersonModel linked)
+                                                    {
+                                                        <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Name" />
+                                                    }
+                                                </Template>
+                                            </GridColumn>
                                             <GridColumn Field="Email" HeaderText="E-Mail" Width="80px" />
                                             <GridColumn Field="Role" HeaderText="Rol" Width="60px" />
                                         </GridColumns>
@@ -184,9 +195,23 @@ else
                                         <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Single"
                                                                Mode="Syncfusion.Blazor.Grids.SelectionMode.Row" />
                                         <GridColumns>
-                                            <GridColumn Field="Name" HeaderText="Naam" Width="150px" />
+                                            <GridColumn Field="Name" HeaderText="Naam" Width="150px">
+                                                <Template Context="record">
+                                                    @if (record is Amusing.Models.PersonModel linked)
+                                                    {
+                                                        <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Name" />
+                                                    }
+                                                </Template>
+                                            </GridColumn>
                                             <GridColumn Field="Email" HeaderText="E-Mail" Width="150px" />
-                                            <GridColumn Field="GroupName" HeaderText="Koor" Width="250px" />
+                                            <GridColumn Field="GroupName" HeaderText="Koor" Width="250px">
+                                                <Template Context="record">
+                                                    @if (record is PersonModel person)
+                                                    {
+                                                        <Amusing.Components.RoleLinks Roles="@person.RoleLinks" />
+                                                    }
+                                                </Template>
+                                            </GridColumn>
                                         </GridColumns>
                                     </SfGrid>
                                 </div>

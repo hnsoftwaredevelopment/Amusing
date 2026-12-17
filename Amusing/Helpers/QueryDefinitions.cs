@@ -10,6 +10,7 @@ public static class QueryDefinitions
     SELECT YEAR(festivaldatum) AS Festival FROM ah_festivals ORDER BY YEAR(festivaldatum) DESC";
     public static readonly string GetNewsletterEmailAddresses = @"
         SELECT DISTINCT  
+            grp.zanggroep_id AS GroupId, pers.persoon_id AS PersonId,
             grp.naam AS Groep,
             CONCAT_WS(' ', pers.voornaam, NULLIF(pers.tussenvoegsel, ''), pers.achternaam) AS Naam,
             pers.email AS 'E-Mail',
@@ -21,6 +22,7 @@ public static class QueryDefinitions
     ";
     public static readonly string GetAllKnownEmailAddresses = @"
         SELECT DISTINCT  
+            grp.zanggroep_id AS GroupId, pers.persoon_id AS PersonId,
             grp.naam AS Groep,
             CONCAT_WS(' ', pers.voornaam, NULLIF(pers.tussenvoegsel, ''), pers.achternaam) AS Naam,
             pers.email AS 'E-Mail',
@@ -31,6 +33,8 @@ public static class QueryDefinitions
         WHERE prol.rol = 'contactpersoon1' AND pers.email <> '';";
     public static readonly string GetNewlyAddedEmailAddresses = @"
     SELECT 
+        CASE WHEN COUNT(DISTINCT ah_zanggroepen.zanggroep_id) = 1 THEN MIN(ah_zanggroepen.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT ah_personen.persoon_id) = 1 THEN MIN(ah_personen.persoon_id) ELSE 0 END AS PersonId,
         MIN(ah_zanggroepen.naam) AS `Groep`,
         MIN(CONCAT_WS(' ', ah_personen.voornaam, NULLIF(ah_personen.tussenvoegsel, ''), ah_personen.achternaam)) AS `Naam`,
         MIN(ah_personen.email) AS `E-Mail`,
@@ -65,6 +69,8 @@ public static class QueryDefinitions
         `Naam` ASC;";
     public static readonly string GetOldEmailAddresses = @"
     SELECT
+        CASE WHEN COUNT(DISTINCT ah_zanggroepen.zanggroep_id) = 1 THEN MIN(ah_zanggroepen.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT ah_personen.persoon_id) = 1 THEN MIN(ah_personen.persoon_id) ELSE 0 END AS PersonId,
         MIN(`ah_zanggroepen`.`naam`) AS `Groep`,
         MIN(concat_ws(' ', `ah_personen`.`voornaam`, NULLIF(`ah_personen`.`tussenvoegsel`, ''), `ah_personen`.`achternaam`)) AS `Naam`,
         MIN(`ah_personen`.`email`) AS `E-Mail`,
@@ -104,6 +110,8 @@ public static class QueryDefinitions
         `Groep`;";
     public static readonly string GetPreviousEmailAddresses = @"
     SELECT 
+        CASE WHEN COUNT(DISTINCT zg.zanggroep_id) = 1 THEN MIN(zg.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT p.persoon_id) = 1 THEN MIN(p.persoon_id) ELSE 0 END AS PersonId,
         MIN(zg.naam) AS `Groep`,
         MIN(CONCAT_WS(' ', p.voornaam, NULLIF(p.tussenvoegsel, ''), p.achternaam)) AS `Naam`,
         p.email AS `E-Mail`,
@@ -134,6 +142,8 @@ public static class QueryDefinitions
         MIN(zg.naam) ASC;";
     public static readonly string GetUpcommingEmailAddresses = @"
     SELECT 
+        CASE WHEN COUNT(DISTINCT zg.zanggroep_id) = 1 THEN MIN(zg.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT p.persoon_id) = 1 THEN MIN(p.persoon_id) ELSE 0 END AS PersonId,
         MIN(zg.naam) AS `Groep`,
         MIN(CONCAT_WS(' ', p.voornaam, NULLIF(p.tussenvoegsel, ''), p.achternaam)) AS `Naam`,
         p.email AS `E-Mail`,
@@ -163,6 +173,8 @@ public static class QueryDefinitions
         MIN(zg.naam) ASC;";
     public static readonly string GetQueueUpcommingEmailAddresses = @"
     SELECT 
+        CASE WHEN COUNT(DISTINCT ah_zanggroepen.zanggroep_id) = 1 THEN MIN(ah_zanggroepen.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT ah_personen.persoon_id) = 1 THEN MIN(ah_personen.persoon_id) ELSE 0 END AS PersonId,
         MIN(ah_zanggroepen.naam) AS `Groep`,
         MIN(CONCAT_WS(' ', ah_personen.voornaam, NULLIF(ah_personen.tussenvoegsel, ''), ah_personen.achternaam)) AS `Naam`,
         MIN(ah_personen.email) AS `E-Mail`,
@@ -186,6 +198,8 @@ public static class QueryDefinitions
     ORDER BY `Groep` ASC;";
     public static readonly string GetIncompleteEmailAddresses = @"
     SELECT 
+        CASE WHEN COUNT(DISTINCT ah_zanggroepen.zanggroep_id) = 1 THEN MIN(ah_zanggroepen.zanggroep_id) ELSE 0 END AS GroupId,
+        CASE WHEN COUNT(DISTINCT ah_personen.persoon_id) = 1 THEN MIN(ah_personen.persoon_id) ELSE 0 END AS PersonId,
         MIN(ah_zanggroepen.naam) AS `Groep`,
         MIN(CONCAT_WS(' ', ah_personen.voornaam, NULLIF(ah_personen.tussenvoegsel, ''), ah_personen.achternaam)) AS `Naam`,
         MIN(ah_personen.email) AS `E-Mail`,
@@ -263,7 +277,8 @@ public static class QueryDefinitions
         ";
     public static readonly string GetVolunteersByFestivalId = @"
         SELECT 
-            vw.festival_id, DATE(vw.datum) AS Datum, 
+            pers.persoon_id AS PersonId,
+            vw.festival_id, DATE(vw.datum) AS Datum,
             CONCAT_WS(' ', pers.voornaam, NULLIF(pers.tussenvoegsel,''), pers.achternaam) AS Naam,
             TIME_FORMAT(vw.beschikbaar_van, '%H:%i') AS Van,
             TIME_FORMAT(vw.beschikbaar_tot, '%H:%i') AS Tot,
@@ -291,6 +306,7 @@ public static class QueryDefinitions
             p.persoon_id AS PersonId,
             CONCAT_WS(' ', p.voornaam, NULLIF(p.tussenvoegsel, ''), p.achternaam) AS Name,
             p.email AS Email,
+            rollen.RoleLinks,
             rollen.rollen AS Role,
             vrijwilligers.vrijwilligers AS Volunteer
         FROM 
@@ -298,6 +314,9 @@ public static class QueryDefinitions
         LEFT JOIN (
             SELECT 
                 pr.persoon_id,
+                JSON_ARRAYAGG(DISTINCT JSON_OBJECT('Role', COALESCE(pr.rol, ''),
+                    'GroupId', COALESCE(zg.zanggroep_id, 0), 'GroupName', COALESCE(zg.naam, ''))
+                    ORDER BY pr.rol, zg.naam) AS RoleLinks,
                 GROUP_CONCAT(DISTINCT
                     CASE
                         WHEN pr.rol IS NOT NULL AND zg.naam IS NOT NULL THEN 
@@ -1111,7 +1130,8 @@ public static class QueryDefinitions
             per.persoon_id AS PersonId,
             CONCAT_WS(' ', per.voornaam, NULLIF(per.tussenvoegsel, ''), per.achternaam) AS Name,
             COALESCE(per.email, '') AS Email,
-            COALESCE(GROUP_CONCAT(DISTINCT rol.zanggroep_id), '') AS GroupIds,
+            JSON_ARRAYAGG(DISTINCT JSON_OBJECT('GroupId', COALESCE(grp.zanggroep_id, 0),
+                'GroupName', COALESCE(grp.naam, '')) ORDER BY grp.naam) AS RoleLinks,
             COALESCE(GROUP_CONCAT(DISTINCT grp.naam), '') AS GroupNames
         FROM amusing.ah_personen per
         LEFT JOIN amusing.ah_personen_rollen rol 
@@ -1194,6 +1214,7 @@ public static class QueryDefinitions
             adr.telefoon_mobiel AS Mobile,
             adr.telefoon_vast AS Phone,
             p.infomailing AS InfoMailing,
+            rollen.RoleLinks,
             rollen.rollen AS Roles,
             vrijwilligers.vrijwilligers AS Volunteer,
             p.actief AS Active
@@ -1204,6 +1225,9 @@ public static class QueryDefinitions
         LEFT JOIN (
             SELECT 
                 pr.persoon_id,
+                JSON_ARRAYAGG(DISTINCT JSON_OBJECT('Role', COALESCE(pr.rol, ''),
+                    'GroupId', COALESCE(zg.zanggroep_id, 0), 'GroupName', COALESCE(zg.naam, ''))
+                    ORDER BY pr.rol, zg.naam) AS RoleLinks,
                 GROUP_CONCAT(DISTINCT
                     CASE
                         WHEN pr.rol IS NOT NULL AND zg.naam IS NOT NULL THEN 
@@ -1407,7 +1431,8 @@ public static class QueryDefinitions
 	        per.infomailing AS Infomailing,
 	        per.actief AS Active,
 	        rol.rol AS ROLE,
-	        grp.naam AS GroupName
+	        grp.zanggroep_id AS GroupId,
+            grp.naam AS GroupName
         FROM amusing.ah_personen per
         LEFT JOIN amusing.ah_personen_rollen rol ON per.persoon_id = rol.persoon_id
         LEFT JOIN amusing.ah_zanggroepen grp ON rol.zanggroep_id = grp.zanggroep_id
@@ -1423,7 +1448,8 @@ public static class QueryDefinitions
 	        per.infomailing AS Infomailing,
 	        per.actief AS Active,
 	        rol.rol AS ROLE,
-	        grp.naam AS GroupName,
+	        grp.zanggroep_id AS GroupId,
+            grp.naam AS GroupName,
 	        sub.podiumsoort AS StageType,
 	        IF(sub.ingeschreven IS NOT NULL, 1, 0) AS Subscribed,
 	        IF(sub.afgehaakt IS NOT NULL, 1, 0) AS Canceled,
@@ -1450,7 +1476,8 @@ public static class QueryDefinitions
 	        per.infomailing AS Infomailing,
 	        per.actief AS Active,
 	        rol.rol AS ROLE,
-	        grp.naam AS GroupName,
+	        grp.zanggroep_id AS GroupId,
+            grp.naam AS GroupName,
 	        YEAR(fes.festivaldatum) AS Festival,
 	        sub.podiumsoort AS StageType,
 	        IF(sub.ingeschreven IS NOT NULL, 1, 0) AS Subscribed,
@@ -1557,6 +1584,7 @@ public static class QueryDefinitions
         SELECT 
             grp.zanggroep_id  AS GroupId,
             grp.naam          AS GroupName,
+            per.persoon_id   AS PersonId,
             per.voornaam      AS FirstName,
             CONCAT_WS(' ', NULLIF(per.tussenvoegsel, ''), per.achternaam) AS LastName,
             CONCAT_WS(' ', per.voornaam, NULLIF(per.tussenvoegsel, ''), per.achternaam) AS FullName,
@@ -2045,6 +2073,7 @@ public static class QueryDefinitions
         WHERE pv.festival_id = @FestivalId;";
     public static readonly string GetPlanningVolunteersPerStageOverview = @"
         SELECT
+            COALESCE(vd.persoon_id, 0) AS PersonId,
             p.kaart_nummer AS StageNumber,
             p.podium_id AS StageId,
             p.naam AS StageName,
@@ -2061,6 +2090,7 @@ public static class QueryDefinitions
         ORDER BY p.kaart_nummer, vd.van;";
     public static readonly string GetPlanningOtherVolunteerTasksOverview = @"
         SELECT
+            COALESCE(vd.persoon_id, 0) AS PersonId,
 	        t.naam AS Task,
 	        CONCAT_WS(' ', v.voornaam, NULLIF(v.tussenvoegsel, ''), v.achternaam) AS Volunteer,
 	        vd.van AS StartTime,
@@ -2144,6 +2174,7 @@ public static class QueryDefinitions
         ORDER BY Volunteer, StartTime, Description;";
     public static readonly string GetPlanningVolunteerOverviewByTask = @"
         SELECT
+            COALESCE(vd.persoon_id, 0) AS PersonId,
             t.naam AS GroupName,
             CONCAT_WS(' ', p.voornaam, NULLIF(p.tussenvoegsel, ''), p.achternaam) AS Volunteer,
             vd.van AS StartTime,
@@ -2159,6 +2190,7 @@ public static class QueryDefinitions
         ORDER BY t.naam, vd.van, Volunteer;";
     public static readonly string GetPlanningVolunteerOverviewByStage = @"
         SELECT
+            COALESCE(vd.persoon_id, 0) AS PersonId,
             CONCAT(pod.kaart_nummer, ' ', pod.naam) AS GroupName,
             CONCAT_WS(' ', person.voornaam, NULLIF(person.tussenvoegsel, ''), person.achternaam) AS Volunteer,
             vd.van AS StartTime,
@@ -2174,6 +2206,7 @@ public static class QueryDefinitions
         ORDER BY pod.kaart_nummer, vd.van, Volunteer;";
     public static readonly string GetPlanningCalamityList = @"
         SELECT
+            COALESCE(vd.persoon_id, 0) AS PersonId,
             pod.naam AS StageName,
             pod.kaart_nummer AS StageNumber,
             vd.van AS StartTime,
@@ -2198,6 +2231,7 @@ public static class QueryDefinitions
             s.podium_id AS StageId,
             s.naam AS StageName,
             p.tijdvak AS Timeslot,
+            g.zanggroep_id AS GroupId,
             g.naam AS GroupName
         FROM amusing.planner_optredens p
         INNER JOIN amusing.ah_podia s 

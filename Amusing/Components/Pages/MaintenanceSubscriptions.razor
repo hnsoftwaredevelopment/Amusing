@@ -90,7 +90,14 @@
 
 							<GridColumns>
 								<GridColumn Field="Datum" HeaderText="Datum" TextAlign="TextAlign.Center" Type="ColumnType.Date" Format="dd-MM-yyyy" Width="90"></GridColumn>
-								<GridColumn Field="Naam" HeaderText="Naam" Width="200"></GridColumn>
+								<GridColumn Field="Naam" HeaderText="Naam" Width="200">
+								    <Template Context="record">
+								        @if (record is Amusing.Models.RegistrationModel linked)
+								        {
+								            <Amusing.Components.RecordLink GroupId="@linked.GroepId" Name="@linked.Naam" />
+								        }
+								    </Template>
+								</GridColumn>
 								<GridColumn Field="Stad" HeaderText="Stad" Width="180"></GridColumn>
 								<GridColumn Field="AvailableFrom" HeaderText="Beschikbaar van" Width="135"><Template Context="row"><button type="button" class="btn btn-link p-0" disabled="@(!permissions.Contains(BeheerActionAuthorization.Availability))" @onclick="() => availabilityDialog.OpenAsync(((RegistrationModel)row).FestivalId,((RegistrationModel)row).GroepId)">@(((RegistrationModel)row).AvailableFrom)</button></Template></GridColumn>
                                 <GridColumn Field="AvailableUntil" HeaderText="Beschikbaar tot" Width="135"><Template Context="row"><button type="button" class="btn btn-link p-0" disabled="@(!permissions.Contains(BeheerActionAuthorization.Availability))" @onclick="() => availabilityDialog.OpenAsync(((RegistrationModel)row).FestivalId,((RegistrationModel)row).GroepId)">@(((RegistrationModel)row).AvailableUntil)</button></Template></GridColumn>

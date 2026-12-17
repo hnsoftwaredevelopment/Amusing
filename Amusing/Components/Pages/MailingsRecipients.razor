@@ -292,8 +292,24 @@ else
                     AllowResizing="true">
                 <GridPageSettings PageSize="50" PageSizes="@(new int[] { 25, 50, 100 })" />
                 <GridColumns>
-                    <GridColumn Field="Name" HeaderText="Volledige naam" TextAlign="TextAlign.Left" Width="300px"></GridColumn>
-                    <GridColumn Field="GroupName" HeaderText="Groep" TextAlign="TextAlign.Left" Width="300px"></GridColumn>
+                    <GridColumn Field="Name" HeaderText="Volledige naam" TextAlign="TextAlign.Left" Width="300px">
+                        <Template>
+                            @{
+                                var row = (ExpandoObject)context;
+                                long.TryParse(GetExpandoString(row, "PersonId"), out var id);
+                            }
+                            <Amusing.Components.RecordLink PersonId="@id" Name='@GetExpandoString(row, "Name")' />
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="GroupName" HeaderText="Groep" TextAlign="TextAlign.Left" Width="300px">
+                        <Template>
+                            @{
+                                var row = (ExpandoObject)context;
+                                long.TryParse(GetExpandoString(row, "GroupId"), out var id);
+                            }
+                            <Amusing.Components.RecordLink GroupId="@id" Name='@GetExpandoString(row, "GroupName")' />
+                        </Template>
+                    </GridColumn>
                     <GridColumn Field="Email" HeaderText="E-Mail" TextAlign="TextAlign.Left" Width="270px"></GridColumn>
                     <GridColumn Field="Status" HeaderText="Status" TextAlign="TextAlign.Left" Width="220px" Visible="@RecipientListChecked">
                         <Template>

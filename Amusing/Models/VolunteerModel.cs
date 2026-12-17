@@ -2,6 +2,7 @@
 
 public class VolunteerModel
 {
+    public int PersonId { get; set; }
     public uint FestivalId { get; set; }
     public DateTime Datum { get; set; }
     public string? Naam { get; set; }

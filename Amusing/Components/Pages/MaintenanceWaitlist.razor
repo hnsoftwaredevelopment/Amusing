@@ -43,7 +43,7 @@
                 <tbody>@foreach(var choir in view.Choirs)
                 {
                     <tr><td><input type="checkbox" aria-label="@($"{choir.Name} selecteren voor plaatsing")" checked="@selected.Contains(choir.Id)" @onchange="e=>Toggle(choir.Id,e)" disabled="@(!canPlace || busy || choir.Problem is not null)" /></td>
-                        <th scope="row">@choir.Name</th><td>@(choir.Registered?.ToString("dd-MM-yyyy") ?? "Onbekend")</td><td>@choir.Headcount</td><td>@choir.Stage</td><td class="text-danger">@choir.Problem</td></tr>
+                        <th scope="row"><Amusing.Components.RecordLink GroupId="@choir.Id" Name="@choir.Name" /></th><td>@(choir.Registered?.ToString("dd-MM-yyyy") ?? "Onbekend")</td><td>@choir.Headcount</td><td>@choir.Stage</td><td class="text-danger">@choir.Problem</td></tr>
                 }</tbody>
             </table></div>
         }
@@ -54,7 +54,7 @@
                 <thead><tr><th scope="col">Koor</th><th scope="col">Geplaatst</th><th scope="col">Uiterste betaaldatum</th><th scope="col">Bericht en nota</th></tr></thead>
                 <tbody>@foreach(var placement in view.Placements)
                 {
-                    <tr><th scope="row">@placement.Name</th><td>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(placement.Placed,DateTimeKind.Utc),TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam")).ToString("dd-MM-yyyy HH:mm")</td><td>@placement.Due.ToString("dd-MM-yyyy")</td><td>@(placement.Queued ? "Klaargezet voor verzending" : placement.Problem ?? "Worden klaargezet")</td></tr>
+                    <tr><th scope="row"><Amusing.Components.RecordLink GroupId="@placement.GroupId" Name="@placement.Name" /></th><td>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(placement.Placed,DateTimeKind.Utc),TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam")).ToString("dd-MM-yyyy HH:mm")</td><td>@placement.Due.ToString("dd-MM-yyyy")</td><td>@(placement.Queued ? "Klaargezet voor verzending" : placement.Problem ?? "Worden klaargezet")</td></tr>
                 }</tbody>
             </table></div>
         }

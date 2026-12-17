@@ -1,4 +1,5 @@
 ﻿@page "/Maintenance-Persons"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @using Amusing.Models
 @using Amusing.Services
 @using Syncfusion.Blazor.Buttons
@@ -20,6 +21,10 @@
         <SfSpinner CssClass="e-spin-center" />
         <p>@FileName worden geladen...</p>
     </div>
+}
+else if (RequestedPersonId.HasValue && SelectedPerson is null)
+{
+    <p role="alert">Persoon niet gevonden. <a href="/">Terug naar Beheer</a></p>
 }
 else
 {
@@ -97,7 +102,14 @@ else
                                     <SfGrid TValue="PersonRoleAssignmentModel" DataSource="@SelectedPersonRoles" Height="180px">
                                         <GridColumns>
                                             <GridColumn Field="Role" HeaderText="Rol" Width="140px" />
-                                            <GridColumn Field="GroupName" HeaderText="Zanggroep" Width="260px" />
+                                            <GridColumn Field="GroupName" HeaderText="Zanggroep" Width="260px">
+                                                <Template Context="record">
+                                                    @if (record is Amusing.Models.PersonRoleAssignmentModel linked)
+                                                    {
+                                                        <Amusing.Components.RecordLink GroupId="@linked.GroupId" Name="@linked.GroupName" />
+                                                    }
+                                                </Template>
+                                            </GridColumn>
                                         </GridColumns>
                                     </SfGrid>
                                     <div class="person-detail-panel__actions">
@@ -191,7 +203,7 @@ else
                         AllowSorting="true"
                         AllowMultiSorting="true"
                         AllowSelection="true">
-                    <GridPageSettings PageSize="50" PageSizes="@(new int[] { 25, 50, 100 })" />
+                    <GridPageSettings CurrentPage="@initialPage" PageSize="50" PageSizes="@(new int[] { 25, 50, 100 })" />
                     <GridEvents TValue="PersonModel" DataBound="OnGridDataBound" RowSelected="OnRowSelected" />
                     <GridEditSettings AllowAdding="true" NewRowPosition="NewRowPosition.Top"></GridEditSettings>
                     <GridColumns>
@@ -199,7 +211,11 @@ else
                         <GridColumn Field="Name" HeaderText="Naam" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="150px" />
                         <GridColumn Field="PersonsEmail" HeaderText="E-Mail" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="100px" />
                         <GridColumn Field="Mobile" HeaderText="Mobiel" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="100px" />
-                        <GridColumn Field="Roles" HeaderText="Rollen" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="120px" />
+                        <GridColumn Field="Roles" HeaderText="Rollen" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="120px">
+                            <Template Context="record">
+                                <Amusing.Components.RoleLinks Roles="@(((PersonModel)record).RoleLinks)" />
+                            </Template>
+                        </GridColumn>
                         <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" TextAlign="TextAlign.Left" AllowSorting=true AllowResizing="true" Width="120px" />
                         <GridColumn Field="Active" HeaderText="Status" Width="60px">
                             <Template>

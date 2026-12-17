@@ -5,6 +5,7 @@ namespace Amusing.Models;
 
 public partial class PersonModel
 {
+    public List<PersonRoleAssignmentModel> RoleLinks { get; set; } = [];
     public uint PersonId { get; set; }
     public string? Name { get; set; } = "";
 

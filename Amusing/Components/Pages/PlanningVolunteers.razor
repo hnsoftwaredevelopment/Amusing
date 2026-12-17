@@ -54,7 +54,7 @@
                                                 if (showVolunteer)
                                                 {
                                                     <div class="volunteer-cell podium-start">
-                                                        <div class="volunteer-name">@row.Volunteer</div>
+                                                        <div class="volunteer-name"><Amusing.Components.RecordLink PersonId="@row.PersonId" Name="@row.Volunteer" /></div>
                                                         <div class="volunteer-contact">@row.Contact</div>
                                                     </div>
                                                 }
@@ -97,7 +97,14 @@
                                     </GridColumn>
                                     <GridColumn Field="StartTime" HeaderText="Van" Width="50" Format="t"></GridColumn>
                                     <GridColumn Field="EndTime" HeaderText="Tot" Width="50" Format="t"></GridColumn>
-                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="100"></GridColumn>
+                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="100">
+                                        <Template Context="record">
+                                            @if (record is Amusing.Models.PlanningVolunteerOverviewRow linked)
+                                            {
+                                                <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Volunteer" />
+                                            }
+                                        </Template>
+                                    </GridColumn>
                                     <GridColumn Field="Fixed" HeaderText="Vast" Width="50"></GridColumn>
                                 </GridColumns>
                             </SfGrid>
@@ -131,7 +138,14 @@
                                     </GridColumn>
                                     <GridColumn Field="StartTime" HeaderText="Van" Width="50" Format="t"></GridColumn>
                                     <GridColumn Field="EndTime" HeaderText="Tot" Width="50" Format="t"></GridColumn>
-                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="120"></GridColumn>
+                                    <GridColumn Field="Volunteer" HeaderText="Vrijwilliger" Width="120">
+                                        <Template Context="record">
+                                            @if (record is Amusing.Models.PlanningVolunteerOverviewRow linked)
+                                            {
+                                                <Amusing.Components.RecordLink PersonId="@linked.PersonId" Name="@linked.Volunteer" />
+                                            }
+                                        </Template>
+                                    </GridColumn>
                                     <GridColumn Field="Fixed" HeaderText="Vast" Width="50"></GridColumn>
                                 </GridColumns>
                             </SfGrid>

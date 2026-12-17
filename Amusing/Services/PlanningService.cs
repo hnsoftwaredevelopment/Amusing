@@ -399,6 +399,7 @@ public class PlanningService(GenericDataService dataService)
                 StageNumber = reader.GetMyInt("StageNumber"),
                 StageId = reader.GetMyInt("StageId"),
                 StageName = reader.GetMyString("StageName"),
+                PersonId = reader.GetMyInt("PersonId"),
                 Volunteer = reader.GetMyString("Volunteer"),
                 StartTime = reader.IsDBNull("StartTime") ? null : reader.GetMyTime("StartTime"),
                 EndTime = reader.IsDBNull("EndTime") ? null : reader.GetMyTime("EndTime")
@@ -416,6 +417,7 @@ public class PlanningService(GenericDataService dataService)
             reader => new PlanningOtherVolunteerTasksModel
             {
                 TaskName = reader.GetMyString("Task"),
+                PersonId = reader.GetMyInt("PersonId"),
                 Volunteer = reader.GetMyString("Volunteer"),
                 StartTime = reader.IsDBNull("StartTime") ? null : reader.GetMyTime("StartTime"),
                 EndTime = reader.IsDBNull("EndTime") ? null : reader.GetMyTime("EndTime")
@@ -451,6 +453,7 @@ public class PlanningService(GenericDataService dataService)
             reader => new PlanningVolunteerOverviewRow
             {
                 GroupName = reader.GetMyString("GroupName"),
+                PersonId = reader.GetMyInt("PersonId"),
                 Volunteer = reader.GetMyString("Volunteer"),
                 StartTime = reader.GetMyTime("StartTime"),
                 EndTime = reader.GetMyTime("EndTime"),
@@ -467,6 +470,7 @@ public class PlanningService(GenericDataService dataService)
             reader => new PlanningVolunteerOverviewRow
             {
                 GroupName = reader.GetMyString("GroupName"),
+                PersonId = reader.GetMyInt("PersonId"),
                 Volunteer = reader.GetMyString("Volunteer"),
                 StartTime = reader.GetMyTime("StartTime"),
                 EndTime = reader.GetMyTime("EndTime"),
@@ -486,6 +490,7 @@ public class PlanningService(GenericDataService dataService)
                 StageNumber = reader.GetMyInt("StageNumber"),
                 StartTime = reader.GetMyTime("StartTime"),
                 EndTime = reader.GetMyTime("EndTime"),
+                PersonId = reader.GetMyInt("PersonId"),
                 Volunteer = reader.GetMyString("Volunteer"),
                 PhoneNumber = reader.GetMyString("PhoneNumber")
             }, parameters);
@@ -576,6 +581,7 @@ public class PlanningService(GenericDataService dataService)
             QueryDefinitions.GetPlanningPerformancesOverview,
             reader => new StagePerformanceModel
             {
+                GroupId = reader.GetMyUInt("GroupId"),
                 SortOrder = reader.GetInt32("SortOrder"),
                 StageId = reader.GetInt32("StageId"),
                 StageName = reader.GetMyString("StageName"),

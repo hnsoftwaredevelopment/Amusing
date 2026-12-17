@@ -7,6 +7,9 @@ public class PersonService( GenericDataService dataService )
 {
     private readonly GenericDataService _dataService = dataService;
 
+    private static List<PersonRoleAssignmentModel> ReadRoleLinks(object value) =>
+        value is DBNull ? [] : System.Text.Json.JsonSerializer.Deserialize<List<PersonRoleAssignmentModel>>(value.ToString()!) ?? [];
+
     public Task<List<PersonOverviewModel>> GetPersonOverviewAsync()
     {
         return _dataService.ExecuteQueryAsync( QueryDefinitions.GetPersonsOverview,
@@ -15,6 +18,7 @@ public class PersonService( GenericDataService dataService )
                 PersoonId = Convert.ToUInt32( reader [ "PersonId" ] ),
                 Naam = reader [ "Name" ].ToString(),
                 Email = reader [ "Email" ].ToString(),
+                RoleLinks = ReadRoleLinks(reader["RoleLinks"]),
                 Rollen = reader [ "Role" ]?.ToString()
                          ?.Split( ", ", StringSplitOptions.RemoveEmptyEntries )
                          .ToList() ?? [ ],
@@ -54,6 +58,7 @@ public class PersonService( GenericDataService dataService )
                 Email = reader.IsDBNull( reader.GetOrdinal( "Email" ) )
                     ? string.Empty
                     : reader [ "Email" ]?.ToString(),
+                RoleLinks = ReadRoleLinks(reader["RoleLinks"]),
                 GroupName = reader.IsDBNull( reader.GetOrdinal( "GroupNames" ) )
                     ? string.Empty
                     : reader [ "GroupNames" ]?.ToString()
@@ -180,6 +185,7 @@ public class PersonService( GenericDataService dataService )
                 PersonId = Convert.ToUInt32( reader [ "PersonId" ] ),
                 Name = reader [ "Name" ].ToString(),
                 PersonsEmail = reader [ "Email" ]?.ToString(),
+                RoleLinks = ReadRoleLinks(reader["RoleLinks"]),
                 Roles = reader [ "Roles" ]?.ToString(),
                 Volunteer = reader [ "Volunteer" ]?.ToString(),
                 FirstName = reader [ "FirstName" ].ToString(),

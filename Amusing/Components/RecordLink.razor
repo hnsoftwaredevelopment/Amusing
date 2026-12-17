@@ -1,0 +1,19 @@
+@if (GroupId > 0 || PersonId > 0)
+{
+    <a href="@Url" title="@Title" style="text-decoration:underline">@Name</a>
+}
+else
+{
+    @Name
+}
+
+@code {
+    [Parameter] public long GroupId { get; set; }
+    [Parameter] public long PersonId { get; set; }
+    [Parameter] public string? Name { get; set; }
+
+    private string Url => GroupId > 0
+        ? $"/Maintenance-Groups?groupId={GroupId}"
+        : $"/Maintenance-Persons?personId={PersonId}";
+    private string Title => GroupId > 0 ? "Open in Groepen" : "Open in Personen";
+}
