@@ -3,15 +3,10 @@
 </div>
 
 <style>
-    .main-content:has(.split-maintenance),
-    .main-content > .content:has(.split-maintenance) {
-        min-width: 0;
-    }
-
     .page-container.split-maintenance {
         display: flex;
         flex-direction: column;
-        height: calc(100dvh - 5rem);
+        height: calc(100dvh - var(--maintenance-menu-height, 0px) - 2rem);
         min-height: 0;
         gap: 6px;
         overflow: hidden;
@@ -20,7 +15,7 @@
 
     .split-maintenance > .fixed-header {
         flex: 0 1 auto;
-        min-height: 0;
+        min-height: min(20%, 6rem);
         max-height: 52%;
         overflow: auto;
         overscroll-behavior: contain;
@@ -38,7 +33,7 @@
     }
 
     .maintenance-actions .maintenance-search {
-        flex: 0 1 15rem;
+        flex: 0 1 13rem;
         min-width: 0;
         margin-left: auto;
     }
@@ -62,6 +57,21 @@
 
     .split-maintenance .maintenance-grid-shell {
         min-height: 0;
+    }
+
+    @@media (max-width: 740px), (max-height: 480px) {
+        .split-maintenance > .maintenance-actions {
+            gap: 2px 6px;
+            padding: 3px;
+        }
+
+        .maintenance-actions .maintenance-search {
+            flex-basis: 10rem;
+        }
+
+        .maintenance-actions .toolbar-count {
+            font-size: 15px !important;
+        }
     }
 </style>
 

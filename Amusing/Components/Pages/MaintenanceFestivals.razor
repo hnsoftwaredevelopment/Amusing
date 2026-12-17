@@ -66,7 +66,7 @@ else
         <Amusing.Components.MaintenanceToolbar>
             <button class="custom-toolbar-btn"
                     @onclick="SaveFestival"
-                    title="Sla het podiumtype als nieuwe, of ge-(in)activeerde versie">
+                    title="Festival opslaan">
                 <img src="icons/button-save.svg" class="icon" alt="SAVE" />
             </button>
             <button class="custom-toolbar-btn" @onclick="AddNewFestival" title="Voeg een nieuwe editie toe met de tarieven van de vorige editie">
@@ -74,7 +74,7 @@ else
             </button>
             <button class="custom-toolbar-btn @(SelectedFestival?.Aktief == 1 ? "disabled" : "")"
                     @onclick="DeleteFestival"
-                    title="Verwijder geselecteerde podium type (versie)"
+                    title="Geselecteerd festival verwijderen"
                     disabled="@(SelectedFestival?.Aktief == 1)">
                 <img src="icons/button-del.svg" class="icon" alt="DEL" />
             </button>
