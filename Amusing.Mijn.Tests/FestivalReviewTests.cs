@@ -63,7 +63,7 @@ public partial class LoginTests
             ["ConnectionStrings:DefaultConnection"] = Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")
         }).Build();
         var service = new beheer::Amusing.Services.FestivalReviewService(
-            new beheer::Amusing.Services.GenericDataService(config),
+            config,
             new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(), new HttpContextAccessor()));
         var readOnly = (await service.ReadAsync(2027))!;
         Assert.False(readOnly.CanEdit);

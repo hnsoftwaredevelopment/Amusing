@@ -39,6 +39,7 @@ else
         <InputText id="email" @bind-Value="Input!.Email" maxlength="80" />
         <label for="iban">IBAN</label>
         <InputText id="iban" @bind-Value="Input!.BankAccount" maxlength="50" />
+        <ValidationMessage For="() => Input!.BankAccount" />
         <button type="submit">@T("CreateChoir")</button>
     </EditForm>
 }
@@ -53,12 +54,15 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        var newForm = Input is null;
+        Input ??= new();
         language = await SiteLanguage.GetAsync();
         var request = Context.HttpContext!;
         if (request.User.IsAdministrator()) return;
         countries = await Profiles.OptionsAsync(true, language, request.RequestAborted);
         genres = await Profiles.OptionsAsync(false, language, request.RequestAborted);
-        Input ??= new() { Country = countries.FirstOrDefault(c => c.Id.Equals("NL", StringComparison.OrdinalIgnoreCase))?.Id ?? "" };
+        if (newForm)
+            Input.Country = countries.FirstOrDefault(c => c.Id.Equals("NL", StringComparison.OrdinalIgnoreCase))?.Id ?? "";
     }
 
     private async Task CreateAsync(EditContext editContext)

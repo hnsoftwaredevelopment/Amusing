@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+using System.ComponentModel.DataAnnotations;
+using Amusing.Facturatie;
+using System.Globalization;
 
 using Amusing.Helpers;
 using Amusing.Models;
@@ -8,6 +10,7 @@ namespace Amusing.Services;
 public class GroupService( GenericDataService dataService )
 {
     private readonly GenericDataService _dataService = dataService;
+    public const string InvalidIbanMessage = "Vul een geldig IBAN in, of laat dit veld leeg.";
 
     public Task<List<GroupModel>> GetAllGroupsAsync()
     {
@@ -84,6 +87,9 @@ public class GroupService( GenericDataService dataService )
     }
     public async Task<uint> AddGroupAsync( GroupModel model )
     {
+        if (!IbanValidation.TryNormalizeOptional(model.BankAccount, out var iban))
+            throw new ValidationException(InvalidIbanMessage);
+
         string description = string.IsNullOrEmpty(model.Description) ? "" : model.Description;
 
         Dictionary<string, object> parameters = new()
@@ -94,7 +100,7 @@ public class GroupService( GenericDataService dataService )
             { "@CountryId", model.CountryId },
             { "@Website", model.Website },
             { "@Description", description },
-            { "@BankAccount", model.BankAccount },
+            { "@BankAccount", iban },
             { "@Active", model.Active },
             { "@Photo", model.Photo },
             { "@Logo", model.Logo }
@@ -114,6 +120,7 @@ public class GroupService( GenericDataService dataService )
     }
     public async Task UpdateGroupAsync( GroupModel model )
     {
+        var validIban = IbanValidation.TryNormalizeOptional(model.BankAccount, out var iban);
         string description = string.IsNullOrEmpty(model.Description) ? "" : model.Description;
 
         Dictionary<string, object> parameters = new()
@@ -125,13 +132,16 @@ public class GroupService( GenericDataService dataService )
             { "@CountryId", model.CountryId },
             { "@Website", model.Website },
             { "@Description", description },
-            { "@BankAccount", model.BankAccount },
+            { "@BankAccount", validIban ? iban : model.BankAccount ?? string.Empty },
+            { "@KeepBankAccount", !validIban },
             { "@Active", model.Active },
             { "@Photo", model.Photo },
             { "@Logo", model.Logo }
         };
 
-        await _dataService.ExecuteNonQueryAsync( QueryDefinitions.ModifyGroupByGroupId, parameters );
+        var changed = await _dataService.ExecuteNonQueryAsync(QueryDefinitions.ModifyGroupByGroupId, parameters);
+        if (!validIban && changed == 0)
+            throw new ValidationException(InvalidIbanMessage);
     }
     public async Task UpdateGroupDetailsAsync( GroupModel model )
     {
@@ -165,6 +175,7 @@ public class GroupService( GenericDataService dataService )
             { "@Website", string.Empty },
             { "@Description", string.Empty },
             { "@BankAccount", string.Empty },
+            { "@KeepBankAccount", false },
             { "@Active", 0 },
             { "@Photo", string.Empty },
             { "@Logo", string.Empty }

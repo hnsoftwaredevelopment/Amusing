@@ -37,6 +37,8 @@ public partial class LoginTests
   Assert.Null(await service.SaveAsync(correction,refunded,Action.Payment));
   Assert.Equal(0m,(await service.ReadAsync(2027,1))!.PaidAmount);
   await Execute("UPDATE ah_beheer SET role='admin' WHERE user_id=42");
+  Assert.False(await service.CanManagePaymentsAsync());
+  await Execute("INSERT INTO beheer_role_permission VALUES('admin','payment',1)");
   Assert.True(await service.CanManagePaymentsAsync());
   var received=refunded with{PaidAmount=125m,Paid=new DateTime(2026,12,1)};
   Assert.Null(await service.SaveAsync(refunded,received,Action.Payment));
@@ -65,12 +67,12 @@ public partial class LoginTests
  [DatabaseFact] public async Task BeheerRegistrationEditProtectsPricesAndRejectsStaleChanges()
  {
   await ReadyChoir();await Execute(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"025-betaald-bedrag.sql")));await new ChoirEnrollments(source,new FixedFestivalClock()).RegisterAsync(42,1,ValidEnrollment(),default);
-  await Execute("INSERT INTO ah_beheer(user_id,username,role,PasswordHash) VALUES(42,'registrationbeheer','admin',@hash)",originalHash);
+  await Execute("INSERT INTO ah_beheer(user_id,username,role,PasswordHash) VALUES(42,'registrationbeheer','penningmeester',@hash)",originalHash);
   var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:DefaultConnection",Environment.GetEnvironmentVariable("MIJN_TEST_CONNECTION")}}).Build();
   var service=new beheer::Amusing.Services.RegistrationEditService(config,new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(),new HttpContextAccessor()));
   await Execute("UPDATE ah_festival_deelnemerstarieven SET bedrag_incl_btw=123.45 WHERE festival_id=2027; UPDATE ah_podia_typen SET prijs=17 WHERE type='A'");
   await Execute("DELETE FROM mijn_deelname_notas; UPDATE mijn_inschrijfmail SET nota_gegevens=NULL");
-  var registrationList=new beheer::Amusing.Services.RegistrationService(new beheer::Amusing.Services.GenericDataService(config));
+  var registrationList=new beheer::Amusing.Services.RegistrationService(new beheer::Amusing.Services.GenericDataService(config),config,new beheer::Amusing.Helpers.UserContextHelper(new AvailabilityAuth(),new Microsoft.AspNetCore.Http.HttpContextAccessor()));
   Assert.Equal(140.45m,Assert.Single(await registrationList.GetRegistrationsByFestivalIdAsync(2027)).TeBetalen);
   var original=(await service.ReadAsync(2027,1))!;
   var edited=original with{Inside=2,Outside=0,Battle=!original.Battle};

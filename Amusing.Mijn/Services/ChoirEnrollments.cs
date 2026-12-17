@@ -1,3 +1,4 @@
+using Amusing.Facturatie;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Common;
 using MySqlConnector;
@@ -70,8 +71,7 @@ public sealed partial class ChoirEnrollments(MySqlDataSource source,IFestivalClo
         var missing=new List<string>();
         if(!group.Active) missing.Add("Dit koor is niet actief. Neem contact op met de organisatie.");
         if(string.IsNullOrWhiteSpace(group.Name)||string.IsNullOrWhiteSpace(group.City)||string.IsNullOrWhiteSpace(group.Country)||group.Genre<=0) missing.Add("Vul de naam, standplaats, het land en genre in bij het koorprofiel.");
-        var iban=string.Concat(group.Iban.Where(c=>!char.IsWhiteSpace(c))).ToUpperInvariant();
-        if(!ChoirProfileInput.IsIban(iban)) missing.Add("Vul een geldig IBAN in bij het koorprofiel.");
+        if(!IbanValidation.IsValid(group.Iban)) missing.Add("Vul een geldig IBAN in bij het koorprofiel.");
         if(!roles.Any(r=>r.Active&&r.Name=="dirigent")) missing.Add("Koppel een actieve dirigent via Personen en rollen.");
         var primary=roles.Where(r=>r.Active&&r.Name=="contactpersoon1").ToList();
         if(primary.Count==0) missing.Add("Koppel minstens één actieve eerste contactpersoon.");

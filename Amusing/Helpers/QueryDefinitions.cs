@@ -1077,11 +1077,12 @@ public static class QueryDefinitions
             land=@CountryId,
             website=@Website,
             beschrijving=@Description,
-            rekeningnr=@BankAccount,
+            rekeningnr=IF(@KeepBankAccount, rekeningnr, @BankAccount),
             actief=@Active,
             foto=@Photo,
             logo=@Logo
         WHERE zanggroep_id=@GroupId
+          AND (NOT @KeepBankAccount OR BINARY COALESCE(rekeningnr, '') = BINARY @BankAccount)
         ";
     public static readonly string ModifyGroupDetailsByGroupId = @"
         UPDATE ah_zanggroep_details 
