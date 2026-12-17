@@ -72,3 +72,33 @@ Onderstaande JSON-veldnamen komen uit de referentieplugin op commit `418e685`. G
 - Verifieer met hetzelfde proefkoor de publieksnaam, plaats, genre, website, beschrijving en foto. Controleer huidige en historische edities, lege lijsten, sortering en de grens tussen een gepubliceerde en een ongepubliceerde planning.
 
 Voor deze voorbereiding volstaat de referentieplugin. Voor de installatievergelijking kan de externe beheerder de geïnstalleerde pluginmap, activatiestatus en API-basis-URL aanleveren. Een account in WordPress is voor die vergelijking daarmee optioneel. Gebruik de actieve configuratie later voor de vergelijkingsproef. Bouw en omschakeling vallen onder het vervolgbesluit in KAN-27.
+
+## KAN-426 · Lokale contractproef op 17 december 2026
+
+De [contractproef](../../tools/WordPressContract.Tests/) gebruikt uitsluitend fictieve gegevens. Er is geen HTTP-server, databaseverbinding of installatie op de website. De vijf routes zijn nagebootst in C#. De PHP-proef gebruikt de vier weergavebestanden van de referentieplugin op commit 418e685 met lokale vervangers voor de instellingen en de gegevensbron.
+
+### Uitvoeren
+
+Voer vanuit de hoofdmap van Amusing het volgende commando uit.
+
+~~~powershell
+dotnet test tools/WordPressContract.Tests
+~~~
+
+Voor de extra PHP-controle zijn PHP CLI met GD en een vertrouwde lokale kopie van de bovengenoemde referentiecommit nodig. Stel KAN27_PHP in op het uitvoerbare PHP-bestand en KAN27_TRAITS op de map traits met group.php, participants.php, planning.php en enrollments.php. Voer hetzelfde commando opnieuw uit. Zonder deze variabelen wordt alleen de PHP-controle overgeslagen. Gebruik hier geen ongecontroleerde pluginexport.
+
+### Uitkomsten en vervolgbesluit
+
+Alle 27 tests slaagden met PHP 8.2.36 en GD. Gecontroleerd zijn de exacte veldnamen, selecties per jaar, volgorde, lege resultaten, planning vóór publicatie, fictieve adressen in tekst en URL’s, foutuitvoer en de verwerking van een PNG. De referentiecode genereerde HTML voor koordetails, deelnemers, inschrijfteller en planning per tijd, koor en podium.
+
+Bij een afzonderlijke proef met ongewijzigde referentiecode traden drie problemen op. De alternatieven in render.php zijn lokaal getest en staan los van de geïnstalleerde plugin.
+
+| Geval | Referentiecode | Voorstel voor WordPress |
+| --- | --- | --- |
+| Foto ontbreekt | PHP 8.2 stopt bij imagepng met een TypeError. | Laat het beeld weg bij ontbrekende of onleesbare gegevens. |
+| Website ontbreekt | De link verwijst naar alleen https://. | Toon uitsluitend een geldige HTTP- of HTTPS-link. |
+| Planning is leeg | Het festivaljaar is niet geïnitialiseerd. | Bepaal het jaar uit de festivaldatum voordat de planning wordt gecontroleerd. |
+
+De proef laat een volledig veld leeg bij aanwijzingen voor een e-mailadres. Ook gecodeerde voorbeelden zijn getest. Dit kan bij een beschrijving ook bruikbare tekst verbergen. De oorspronkelijke gegevens blijven intact. Foto’s zijn uitsluitend synthetisch. Beoordeel vóór publicatie van echte beelden ook de zichtbare inhoud en verwijder metadata. De referentieplugin groepeert deelnemers op koornaam. Controleer bij de definitieve koppeling of gelijknamige koren afzonderlijk zichtbaar blijven.
+
+Voorlopige aannames zijn één editie per jaar, de festivaldag zelf als onderdeel van next, alfabetische deelnemersvolgorde en een lege lijst voor een ongepubliceerde planning. Vergelijk deze keuzes, de opmaak van beschrijvingen en de automatische keuze van de juiste historische foto nog met de werkelijke koppeling. Controleer na ontvangst van de pluginversie en instellingen ook de taalafhandeling en de pagina’s in WordPress. De proef valideert geen live authenticatie, SQL-selectie of WordPress-installatie.
