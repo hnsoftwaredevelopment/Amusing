@@ -102,3 +102,11 @@ Bij een afzonderlijke proef met ongewijzigde referentiecode traden drie probleme
 De proef laat een volledig veld leeg bij aanwijzingen voor een e-mailadres. Ook gecodeerde voorbeelden zijn getest. Dit kan bij een beschrijving ook bruikbare tekst verbergen. De oorspronkelijke gegevens blijven intact. Foto’s zijn uitsluitend synthetisch. Beoordeel vóór publicatie van echte beelden ook de zichtbare inhoud en verwijder metadata. De referentieplugin groepeert deelnemers op koornaam. Controleer bij de definitieve koppeling of gelijknamige koren afzonderlijk zichtbaar blijven.
 
 Voorlopige aannames zijn één editie per jaar, de festivaldag zelf als onderdeel van next, alfabetische deelnemersvolgorde en een lege lijst voor een ongepubliceerde planning. Vergelijk deze keuzes, de opmaak van beschrijvingen en de automatische keuze van de juiste historische foto nog met de werkelijke koppeling. Controleer na ontvangst van de pluginversie en instellingen ook de taalafhandeling en de pagina’s in WordPress. De proef valideert geen live authenticatie, SQL-selectie of WordPress-installatie.
+
+### Publicatie van de planning per festival
+
+Herbert bevestigde op 17 december 2026 dat de organisatie **Publiceer planning** in Beheer → Festivals aanvinkt zodra de planning voor die editie is gevuld en op de website mag verschijnen. Lijsten → Festivals toont dezelfde instelling als **Gepubliceerd**. Beide gebruiken `ah_festivals.planning_publiceren`.
+
+De nieuwe koppeling moet de instelling van de gevraagde editie controleren. Alleen waarde 1 geeft de optredens vrij. Ook bij een al gevulde tabel blijft de planning verborgen zolang het vinkje uitstaat. Bij uitzetten moet ook een eerder getoonde planning verdwijnen. De inschrijfteller en de lijst op basis van inschrijvingen blijven onafhankelijk beschikbaar. Een eventuele cache in WordPress moet deze grens respecteren.
+
+De lokale proef schakelt dezelfde gevulde editie uit, aan en weer uit en controleert zowel `next` als het expliciete jaartal. De lege JSON-lijst is de voorlopige technische vorm voor een verborgen planning. De publicatieregel zelf is bevestigd.

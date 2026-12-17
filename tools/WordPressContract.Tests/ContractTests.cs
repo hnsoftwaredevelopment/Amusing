@@ -119,6 +119,28 @@ public class ContractTests
         }
     }
 
+    [Fact]
+    public void PublicationSwitchControlsTheCurrentScheduleIndependentlyOfItsRows()
+    {
+        Edition[] editions = [new(new(2026, 6, 6), [7], false, [new(new(12, 0), 5, "Plein", 7)])];
+        var api = new ReadContract(new(2026, 5, 1), editions, [Sample], new() { [3] = "Pop" });
+        var enrollments = api.Get("festival/enrollments/next");
+        Assert.Contains("Akkoord", enrollments.Json);
+
+        foreach (var published in new[] { false, true, false })
+        {
+            editions[0] = editions[0] with { Published = published };
+            var schedule = api.Get("festival/planning/next");
+            Assert.Equal(200, schedule.Status);
+            Assert.Equal(schedule, api.Get("festival/planning/2026"));
+            if (published)
+                Assert.Equal("Plein", JsonSerializer.Deserialize<JsonElement>(schedule.Json)[0].GetProperty("podium").GetString());
+            else
+                Assert.Equal("[]", schedule.Json);
+            Assert.Equal(enrollments, api.Get("festival/enrollments/next"));
+        }
+    }
+
     [ReferencePluginFact]
     public async Task RenderReferenceTraits()
     {
