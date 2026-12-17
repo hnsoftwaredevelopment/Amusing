@@ -30,8 +30,49 @@ else
                 <SfButton CssClass="e-outline" Disabled="@QueueInputsLocked" OnClick="ResetQueueRequest">Nieuwe mailing voorbereiden</SfButton>
             </div>
         }
+    <style>
+        .mail-template-page .mail-template-toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #e9f0f6;
+        }
+    </style>
     <div class="page-container mail-template-page">
-		<div class="groupbox top-info">
+		@if (SelectedMijnMailType is null)
+        {
+            <div class="mail-template-toolbar" role="group" aria-label="Sjabloonacties">
+                <button class="custom-toolbar-btn"
+                        @onclick="Save"
+                        disabled="@QueueInputsLocked"
+                        title="Bewaar sjabloon">
+                    <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+                </button>
+                <button class="custom-toolbar-btn" disabled="@QueueInputsLocked" @onclick="AddNew" title="Voeg een nieuw sjabloon toe">
+                    <img src="icons/button-add.svg" class="icon" alt="ADD" />
+                </button>
+                <button class="custom-toolbar-btn" disabled="@QueueInputsLocked" @onclick="Delete" title="verwijder de geselecteerde sjabloon">
+                    <img src="icons/button-del.svg" class="icon" alt="DELETE" />
+                </button>
+                <span class="border-start mx-1 align-self-stretch" aria-hidden="true"></span>
+                <button class="custom-toolbar-btn" @onclick="MailPreview" title="Bekijk het geselecteerde sjabloon op het scherm">
+                    <img src="icons/sendpreview.svg" class="icon" alt="MAILPREVIEW" Height="30"/>
+                </button>
+                <button class="custom-toolbar-btn" @onclick="MailTest" title="Verstuur een willekeurige selectie naar 1 mail adres">
+                    <img src="icons/sendtest.svg" class="icon" alt="MAILTEST" Height="30"/>
+                </button>
+                <button class="custom-toolbar-btn @(_isSendingMail ? "disabled" : string.Empty)"
+                        @onclick="MailSend"
+                        disabled="@(_isSaving || _isDeleting || _isSendingMail || _queuedCampaignId is not null)"
+                        title="Verstuur de mail uit het geselecteerde sjabloon naar alle e-mail adressen uit de ontvangerslijst">
+                    <img src="icons/send.svg" class="icon" alt="MAILSEND" Height="25"/>
+                </button>
+            </div>
+        }
+        <div class="groupbox top-info">
 			<div class="groupbox-header">Template informatie</div>
 			<div class="groupbox-content top-info-content">
 				@if ( TemplatesList.Any() )
@@ -108,63 +149,6 @@ else
 		}
 		else
 		{
-		<!-- Toolbar -->
-		<div class="mail-template-toolbar">
-			<SfToolbar>
-				<ToolbarItems>
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn"
-									@onclick="Save"
-									disabled="@QueueInputsLocked"
-									title="Bewaar sjabloon">
-								<img src="icons/button-save.svg" class="icon" alt="SAVE" />
-							</button>
-						</Template>
-					</ToolbarItem>
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn" disabled="@QueueInputsLocked" @onclick="AddNew" title="Voeg een nieuw sjabloon toe">
-								<img src="icons/button-add.svg" class="icon" alt="ADD" />
-							</button>
-						</Template>
-					</ToolbarItem>
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn" disabled="@QueueInputsLocked" @onclick="Delete" title="verwijder de geselecteerde sjabloon">
-								<img src="icons/button-del.svg" class="icon" alt="DELETE" />
-							</button>
-						</Template>
-					</ToolbarItem>
-					<ToolbarItem Type="ItemType.Separator" />
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn" @onclick="MailPreview" title="Bekijk het geselecteerde sjabloon op het scherm">
-								<img src="icons/sendpreview.svg" class="icon" alt="MAILPREVIEW" Height="30"/>
-							</button>
-						</Template>
-					</ToolbarItem>
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn" @onclick="MailTest" title="Verstuur een willekeurige selectie naar 1 mail adres">
-								<img src="icons/sendtest.svg" class="icon" alt="MAILTEST" Height="30"/>
-							</button>
-						</Template>
-					</ToolbarItem>
-					<ToolbarItem Type="ItemType.Button">
-						<Template>
-							<button class="custom-toolbar-btn @(_isSendingMail ? "disabled" : string.Empty)"
-									@onclick="MailSend"
-                                    disabled="@(_isSaving || _isDeleting || _isSendingMail || _queuedCampaignId is not null)"
-									title="Verstuur de mail uit het geselecteerde sjabloon naar alle e-mail adressen uit de ontvangerslijst">
-								<img src="icons/send.svg" class="icon" alt="MAILSEND" Height="25"/>
-							</button>
-						</Template>
-					</ToolbarItem>
-				</ToolbarItems>
-			</SfToolbar>
-		</div>
-
         <details class="beheer-variable-reference">
             <summary>Beschikbare variabelen</summary>
             @if (AvailableFields.Count == 0)

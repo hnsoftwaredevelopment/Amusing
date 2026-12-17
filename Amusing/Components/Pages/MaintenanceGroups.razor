@@ -33,7 +33,7 @@ else if (RequestedGroupId.HasValue && SelectedGroup is null)
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <div class="fixed-header maintenance-page__header">
             <h3>Onderhoud @FileName</h3>
             <SfTab @ref="GroupTab" @bind-SelectedItem="currentTabIndex">
@@ -317,54 +317,30 @@ else
             </SfTab>
 
             <div class="spacer-small" />
-
-            <!-- Toolbar -->
-            <div class="maintenance-toolbar-shell">
-                <SfToolbar Width="800px">
-                    <ToolbarItems>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn"
-                                        @onclick="SaveGroup"
-                                        title="Sla het podium op">
-                                    <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="AddNewGroup" title="Voeg een nieuw podium toe">
-                                    <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn @(!IsPersonsTabEnabled ? "disabled" : "")"
-                                        @onclick="DeleteGroup"
-                                        title="Verwijder geselecteerde podium"
-                                        disabled="@(!IsPersonsTabEnabled)">
-                                    <img src="icons/button-del.svg" class="icon" alt="DEL" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                            <Template>
-                                <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                            <Template>
-                                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                            </Template>
-                        </ToolbarItem>
-                    </ToolbarItems>
-                </SfToolbar>
-            </div>
         </div>
 
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn"
+                    @onclick="SaveGroup"
+                    title="Sla het podium op">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNewGroup" title="Voeg een nieuw podium toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <button class="custom-toolbar-btn @(!IsPersonsTabEnabled ? "disabled" : "")"
+                    @onclick="DeleteGroup"
+                    title="Verwijder geselecteerde podium"
+                    disabled="@(!IsPersonsTabEnabled)">
+                <img src="icons/button-del.svg" class="icon" alt="DEL" />
+            </button>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
+
         <div class="scrollable-content maintenance-page__content">
-            <div class="spacer-small"></div>
             <div class="maintenance-grid-shell maintenance-grid-shell--fit">
                 <SfGrid @ref="GridRef"
                     TValue="GroupModel"

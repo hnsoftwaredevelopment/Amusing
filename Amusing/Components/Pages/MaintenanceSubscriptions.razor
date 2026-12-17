@@ -15,7 +15,7 @@
 
 <AuthorizeView>
 	<Authorized>
-		<div class="page-container maintenance-page">
+		<div class="page-container split-maintenance maintenance-page">
 			<div class="fixed-header maintenance-page__header">
 				<h3>Beheer Inschrijvingen per Amusing editie</h3>
 				<p />
@@ -33,6 +33,21 @@
 			@if ( SelectedEditionId != null )
 			{
                 <a class="btn btn-outline-primary" href="@($"/Maintenance-Waitlist?festival={SelectedEditionId}")">Wachtlijst beheren</a>
+				<Amusing.Components.MaintenanceToolbar>
+				    <button type="button" class="custom-toolbar-btn" disabled="@(planningExportBusy || !permissions.Contains(BeheerActionAuthorization.PlanningExport))" @onclick="ExportPlanningAsync" title="Exporteer planning naar Excel"><img src="icons/excel.svg" class="icon" alt="Excel" /></button>
+				    <button type="button" class="custom-toolbar-btn" @onclick="ExportToCsv" title="Exporteer naar Csv"><img src="icons/csv.svg" class="icon" alt="Csv" /></button>
+				    <button type="button" class="custom-toolbar-btn" @onclick="ExportToPdf" title="Exporteer naar Pdf"><img src="icons/pdf.svg" class="icon" alt="Pdf" /></button>
+				    <button class="btn btn-blue"
+				            @onclick="OpenAddGroupDialog"
+				            hidden="@(!CanAddGroup)">
+				        Koor toevoegen
+				    </button>
+				    <span class="toolbar-count">Inschrijvingen: @VisibleRowCount</span>
+				    <div class="maintenance-search">
+				        <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+				    </div>
+				</Amusing.Components.MaintenanceToolbar>
+
 				<div class="scrollable-content maintenance-page__content">
 					<div class="maintenance-grid-shell maintenance-grid-shell--fit">
 						<SfGrid @ref="GridRef"
@@ -45,36 +60,6 @@
 								AllowMultiSorting="true">
 
 							<GridEvents TValue="RegistrationModel" OnRecordDoubleClick="OnRegistrationDoubleClick" DataBound="UpdateVisibleRowCount" />
-
-							<SfToolbar>
-								<ToolbarItems>
-<ToolbarItem Type="ItemType.Button"><Template><button type="button" class="custom-toolbar-btn" disabled="@(planningExportBusy || !permissions.Contains(BeheerActionAuthorization.PlanningExport))" @onclick="ExportPlanningAsync" title="Exporteer planning naar Excel"><img src="icons/excel.svg" class="icon" alt="Excel" /></button></Template></ToolbarItem>
-<ToolbarItem Type="ItemType.Button"><Template><button type="button" class="custom-toolbar-btn" @onclick="ExportToCsv" title="Exporteer naar Csv"><img src="icons/csv.svg" class="icon" alt="Csv" /></button></Template></ToolbarItem>
-<ToolbarItem Type="ItemType.Button"><Template><button type="button" class="custom-toolbar-btn" @onclick="ExportToPdf" title="Exporteer naar Pdf"><img src="icons/pdf.svg" class="icon" alt="Pdf" /></button></Template></ToolbarItem>
-
-									<ToolbarItem Type="ItemType.Input" Align="ItemAlign.Left">
-										<Template>
-											<button class="btn btn-blue"
-													@onclick="OpenAddGroupDialog"
-													hidden="@(!CanAddGroup)">
-												Koor toevoegen
-											</button>
-										</Template>
-									</ToolbarItem>
-
-									<ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-										<Template>
-											<span class="toolbar-count">Inschrijvingen: @VisibleRowCount</span>
-										</Template>
-									</ToolbarItem>
-
-									<ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-										<Template>
-											<SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-										</Template>
-									</ToolbarItem>
-								</ToolbarItems>
-							</SfToolbar>
 
 							<GridTemplates>
 								<EmptyRecordTemplate Context="data">

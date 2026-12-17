@@ -10,7 +10,6 @@
 @using Syncfusion.Blazor.Inputs
 @using Syncfusion.Blazor.Navigations
 
-<h3>Onderhoud Podium types</h3>
 @if (IsLoading)
 {
     <div class="text-center p-2">
@@ -20,8 +19,9 @@
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <div class="fixed-header maintenance-page__header">
+            <h3>Onderhoud Podium types</h3>
             <div class="form-grid">
                 <h5>Algemeen</h5>
                 <div class="form-row-1">
@@ -70,6 +70,22 @@ else
             </div>
         </div>
 
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn" @onclick="SaveStageType" title="Sla het podiumtype als nieuwe, of ge-(in)activeerde versie">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNewStageType" title="Voeg een nieuw podium type toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="DeleteStageTypeClicked" title="Verwijder geselecteerde podium type (versie)">
+                <img src="icons/button-del.svg" class="icon" alt="DEL" />
+            </button>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
+
         <div class="scrollable-content maintenance-page__content">
             <div class="spacer-medium"></div>
             <div class="maintenance-grid-shell maintenance-grid-shell--fit">
@@ -91,43 +107,6 @@ else
                     </GridSelectionSettings>
 
                     <GridEvents TValue="StageTypeModel" DataBound="OnGridDataBound" RowSelected="OnRowSelected" />
-
-                    <SfToolbar>
-                        <ToolbarItems>
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn" @onclick="SaveStageType" title="Sla het podiumtype als nieuwe, of ge-(in)activeerde versie">
-                                        <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn" @onclick="AddNewStageType" title="Voeg een nieuw podium type toe">
-                                        <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn" @onclick="DeleteStageTypeClicked" title="Verwijder geselecteerde podium type (versie)">
-                                        <img src="icons/button-del.svg" class="icon" alt="DEL" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-                            <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                                <Template>
-                                    <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                                <Template>
-                                    <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                                </Template>
-                            </ToolbarItem>
-                        </ToolbarItems>
-                    </SfToolbar>
 
                     <GridColumns>
                         <GridColumn Field="Type" HeaderText="Type" TextAlign="TextAlign.Center" AllowSorting=true AllowResizing="true" Width="60px" />

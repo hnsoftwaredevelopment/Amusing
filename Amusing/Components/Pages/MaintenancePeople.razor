@@ -28,7 +28,7 @@ else if (RequestedPersonId.HasValue && SelectedPerson is null)
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <!-- Static detail fields-->
         <div class="fixed-header maintenance-page__header">
             <h3>Onderhoud @FileName</h3>
@@ -141,56 +141,30 @@ else
                     </TabItem>
                 </TabItems>
             </SfTab>
-
-            <!-- Toolbar -->
-            <div class="maintenance-toolbar-shell">
-                <SfToolbar>
-                    <ToolbarItems>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn"
-                                        @onclick="Save"
-                                        title="Sla de persoonsgegevens">
-                                    <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw persoon toe">
-                                    <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                            <Template>
-                                <span class="toolbar-count">@FileName: @_visibleRowCount</span>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Text="Toon: ">
-                            <Template>
-                                <div class="status-filter" style="display:flex; align-items:center; gap:10px;">
-                                    <span style="font-weight:bold; margin-left:50px;">Toon: </span>    
-                                    <SfRadioButton Label="Alle" Name="status" Value="All" @bind-Checked="ActiveFilter" />
-                                    <SfRadioButton Label="Actief" Name="status" Value="Active" @bind-Checked="ActiveFilter" />
-                                    <SfRadioButton Label="Niet actief" Name="status" Value="Inactive" @bind-Checked="ActiveFilter" />
-                                </div>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                            <Template>
-                                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                            </Template>
-                        </ToolbarItem>
-                    </ToolbarItems>
-                </SfToolbar>
-            </div>
         </div>
 
-        <div class="spacer-small"></div>
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn"
+                    @onclick="Save"
+                    title="Sla de persoonsgegevens">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw persoon toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <span class="toolbar-count">@FileName: @_visibleRowCount</span>
+            <div class="status-filter" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-weight:bold; ">Toon: </span>
+                <SfRadioButton Label="Alle" Name="status" Value="All" @bind-Checked="ActiveFilter" />
+                <SfRadioButton Label="Actief" Name="status" Value="Active" @bind-Checked="ActiveFilter" />
+                <SfRadioButton Label="Niet actief" Name="status" Value="Inactive" @bind-Checked="ActiveFilter" />
+            </div>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
 
-        <!-- Scrollable area for main datagrid -->
-        <div class="scrollable-content maintenance-page__content">    
+        <div class="scrollable-content maintenance-page__content">
             <div class="maintenance-grid-shell maintenance-grid-shell--fit">
                 <SfGrid @ref="GridRef"
                         TValue="PersonModel"

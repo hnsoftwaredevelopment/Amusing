@@ -3,6 +3,30 @@
 @inject IConfiguration Configuration
 @using Amusing.Components.Shared
 
+<style>
+    .main-content:has(.split-maintenance, .mail-template-page),
+    .main-content > .content:has(.split-maintenance, .mail-template-page) {
+        min-width: 0;
+    }
+
+    @@media (max-width: 640.98px) {
+        .page:has(.split-maintenance, .mail-template-page) {
+            --maintenance-menu-height: 18dvh;
+        }
+
+        .page:has(.split-maintenance, .mail-template-page) > .sidebar {
+            width: 100%;
+            max-width: none;
+            height: var(--maintenance-menu-height);
+            overflow: auto;
+        }
+
+        .page .page-container.mail-template-page {
+            height: calc(100dvh - var(--maintenance-menu-height) - 2rem);
+        }
+    }
+</style>
+
 <div class="page">
     <div class="@SidebarCssClass">
         @if ( ShowEnvironmentMarker )

@@ -21,7 +21,7 @@
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <div class="fixed-header maintenance-page__header">
             <h3>Onderhoud Amusing editie: @(SelectedFestival?.Festival ?? "geen editie beschibaar")</h3>
                 @* Detail Fields *@
@@ -56,60 +56,35 @@ else
                     <hr />
                 </div>
             </EditForm>
+            @if (SelectedFestival is { FestivalId: > 0 } edition)
+            {
+                <FestivalTariffEditor @key="(edition.FestivalId, savedTariffEditorDate)" FestivalId="@edition.FestivalId" />
+                <FestivalReviewEditor @key="edition.FestivalId" FestivalId="@edition.FestivalId" />
+            }
         </div>
+
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn"
+                    @onclick="SaveFestival"
+                    title="Festival opslaan">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNewFestival" title="Voeg een nieuwe editie toe met de tarieven van de vorige editie">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <button class="custom-toolbar-btn @(SelectedFestival?.Aktief == 1 ? "disabled" : "")"
+                    @onclick="DeleteFestival"
+                    title="Geselecteerd festival verwijderen"
+                    disabled="@(SelectedFestival?.Aktief == 1)">
+                <img src="icons/button-del.svg" class="icon" alt="DEL" />
+            </button>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
 
         <div class="scrollable-content maintenance-page__content">
-        @* DataGrid *@ 
-        <div class="spacer-medium"></div>
-        <div class="maintenance-toolbar-shell maintenance-toolbar-shell--festival">
-            <SfToolbar Width="550px">
-                <ToolbarItems>
-                    <ToolbarItem Type="ItemType.Button">
-                        <Template>
-                            <button class="custom-toolbar-btn"
-                                    @onclick="SaveFestival"
-                                    title="Sla het podiumtype als nieuwe, of ge-(in)activeerde versie">
-                                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                            </button>
-                        </Template>
-                    </ToolbarItem>
-                    <ToolbarItem Type="ItemType.Button">
-                        <Template>
-                            <button class="custom-toolbar-btn" @onclick="AddNewFestival" title="Voeg een nieuwe editie toe met de tarieven van de vorige editie">
-                                <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                            </button>
-                        </Template>
-                    </ToolbarItem>
-                    <ToolbarItem Type="ItemType.Button">
-                        <Template>
-                            <button class="custom-toolbar-btn @(SelectedFestival?.Aktief == 1 ? "disabled" : "")"
-                                    @onclick="DeleteFestival"
-                                    title="Verwijder geselecteerde podium type (versie)"
-                                    disabled="@(SelectedFestival?.Aktief == 1)">
-                                <img src="icons/button-del.svg" class="icon" alt="DEL" />
-                            </button>
-                        </Template>
-                    </ToolbarItem>
-                    <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                        <Template>
-                            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                        </Template>
-                    </ToolbarItem>
-
-                    <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                        <Template>
-                            <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                        </Template>
-                    </ToolbarItem>
-                </ToolbarItems>
-            </SfToolbar>
-        </div>
-
-        @if (SelectedFestival is { FestivalId: > 0 } edition)
-        {
-            <FestivalTariffEditor @key="(edition.FestivalId, savedTariffEditorDate)" FestivalId="@edition.FestivalId" />
-            <FestivalReviewEditor @key="edition.FestivalId" FestivalId="@edition.FestivalId" />
-        }
         <div class="maintenance-grid-shell maintenance-grid-shell--fit">
             <SfGrid @ref="GridRef"
                 CssClass="maintenance-grid"
@@ -129,7 +104,6 @@ else
                 </GridColumns>          
             </SfGrid>
         </div>
-        <div class="spacer-large"></div>
         </div>
     </div>
 }
