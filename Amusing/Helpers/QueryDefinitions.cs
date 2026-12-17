@@ -1330,11 +1330,21 @@ public static class QueryDefinitions
             usr.begroetingsnaam AS GreetingName,
             usr.herstel_email AS RecoveryEmail,
             usr.role AS ROLE,
-            DATE(MAX(log.date)) AS LastLoginDate
+            DATE(log.LastLogin) AS LastLoginDate
         FROM amusing.ah_beheer usr
-        LEFT JOIN amusing.ah_beheer_log log 
-            ON usr.user_id = log.user_id
-        GROUP BY usr.user_id, usr.username, usr.password, usr.role, usr.weergavenaam, usr.begroetingsnaam, usr.herstel_email;";
+        LEFT JOIN (
+            SELECT user_id, MAX(date) AS LastLogin
+            FROM (
+                SELECT user_id, date
+                FROM amusing.user_log
+                WHERE area = 'Toegang' AND action = 'Inloggen' AND status = 'success'
+                UNION ALL
+                SELECT user_id, date
+                FROM amusing.ah_beheer_log
+                WHERE action = 'login'
+            ) logins
+            GROUP BY user_id
+        ) log ON usr.user_id = log.user_id;";
     public static readonly string AddNewUser = @"
         INSERT INTO amusing.ah_beheer
             (username, password, role, weergavenaam, begroetingsnaam, herstel_email)

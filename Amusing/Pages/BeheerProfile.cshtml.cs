@@ -24,8 +24,6 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
     [BindProperty]
     public ProfileInput Input { get; set; } = new();
 
-    [TempData]
-    public bool Saved { get; set; }
 
     public bool PasswordChangeRequested { get; private set; }
 
@@ -71,8 +69,6 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
 
         var username = Input.Username.Trim();
         var greetingName = Input.GreetingName?.Trim();
-        string storedUsername;
-        bool credentialsChanged;
         try
         {
             await using var connection = await OpenConnectionAsync(ct);
@@ -83,13 +79,13 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
             account.Parameters.AddWithValue("@id", userId);
             if (await account.ExecuteScalarAsync(ct) is not string existingUsername)
                 return Forbid();
-            storedUsername = existingUsername;
 
-            var verified = await authentication.ValidateUserAsync(storedUsername, currentPassword);
+
+            var verified = await authentication.ValidateUserAsync(existingUsername, currentPassword);
             if (verified?.UserId != userId)
                 return Error("Het huidige wachtwoord klopt niet.");
 
-            credentialsChanged = PasswordChangeRequested || !string.Equals(storedUsername, username, StringComparison.Ordinal);
+
             await using var update = new MySqlCommand("""
                 UPDATE ah_beheer
                 SET username = @username, herstel_email = NULLIF(@email, ''),
@@ -125,15 +121,14 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
             logger.LogWarning(ex, "Beheer kon een profielwijziging niet registreren.");
         }
 
-        if (credentialsChanged)
-        {
-            await HttpContext.SignOutAsync(CookieScheme);
-            return LocalRedirect("/login?profile=changed");
-        }
 
         var session = await HttpContext.AuthenticateAsync(CookieScheme);
         if (session.Principal?.Identity is ClaimsIdentity identity)
         {
+            foreach (var claim in identity.FindAll(identity.NameClaimType).ToArray())
+                identity.RemoveClaim(claim);
+            identity.AddClaim(new Claim(identity.NameClaimType, username));
+
             const string claimType = "beheer:greeting-name";
             foreach (var claim in identity.FindAll(claimType).ToArray())
                 identity.RemoveClaim(claim);
@@ -141,8 +136,7 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
                 identity.AddClaim(new Claim(claimType, greetingName));
             await HttpContext.SignInAsync(CookieScheme, session.Principal, session.Properties);
         }
-        Saved = true;
-        return RedirectToPage();
+        return LocalRedirect("/");
     }
 
     private bool TryGetUserId(out int id) =>

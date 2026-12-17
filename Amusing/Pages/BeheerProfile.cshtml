@@ -6,10 +6,7 @@
     ViewData["Title"] = "Profiel";
 }
 <h1>Profiel</h1>
-@if (Model.Saved)
-{
-    <p class="alert alert-success" role="status">Je profiel is opgeslagen.</p>
-}
+
 <form method="post" asp-antiforgery="true">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <div class="mb-3">
