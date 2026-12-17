@@ -1,0 +1,50 @@
+@page "/profiel"
+@model Amusing.Pages.BeheerProfileModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_RecoveryLayout";
+    ViewData["Title"] = "Profiel";
+}
+<h1>Profiel</h1>
+@if (Model.Saved)
+{
+    <p class="alert alert-success" role="status">Je profiel is opgeslagen.</p>
+}
+<form method="post" asp-antiforgery="true">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Username" class="form-label">Gebruikersnaam</label>
+        <input asp-for="Input.Username" class="form-control" maxlength="100" autocomplete="username" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.RecoveryEmail" class="form-label">E-mail adres voor herstel</label>
+        <input asp-for="Input.RecoveryEmail" type="email" class="form-control" maxlength="80" autocomplete="email" />
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Input.DisplayName" class="form-label">Weergavenaam voor koren</label>
+            <input asp-for="Input.DisplayName" class="form-control" maxlength="100" />
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Input.GreetingName" class="form-label">Weergavenaam</label>
+            <input asp-for="Input.GreetingName" class="form-control" maxlength="100" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="current-password" class="form-label">Huidig wachtwoord</label>
+        <input id="current-password" name="CurrentPassword" type="password" class="form-control" autocomplete="current-password" required />
+    </div>
+    <details class="mb-3" open="@Model.PasswordChangeRequested">
+        <summary>Wachtwoord wijzigen</summary>
+        <div class="mt-2">
+            <label for="new-password" class="form-label">Nieuw wachtwoord</label>
+            <input id="new-password" name="NewPassword" type="password" class="form-control" autocomplete="new-password" minlength="12" maxlength="72" />
+        </div>
+        <div class="mt-2">
+            <label for="repeat-password" class="form-label">Herhaal het nieuwe wachtwoord</label>
+            <input id="repeat-password" name="RepeatPassword" type="password" class="form-control" autocomplete="new-password" maxlength="72" />
+        </div>
+    </details>
+    <button class="btn btn-primary" type="submit">Opslaan</button>
+    <a class="btn btn-link" href="/">Terug naar Beheer</a>
+</form>

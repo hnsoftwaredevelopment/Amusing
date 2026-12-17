@@ -33,27 +33,42 @@ else
             <h3>Onderhoud @FileName</h3>
             <EditForm EditContext="@editContext">
 
-                <div class="form-grid"> 
+                <div class="form-grid user-form">
                     <div class="form-left"> 
-                        <div class="form-row" style="display:flex; align-items:flex-end; gap:8px;">
-                            <SfTextBox Placeholder="Gebruikersnaam" FloatLabelType="FloatLabelType.Always" Width="120px" @bind-Value="UserUsername" />
-                            <label>Privéhersteladres <input type="email" maxlength="80" @bind="UserRecoveryEmail" /></label>
-                            <label>Weergavenaam voor koren <input maxlength="100" @bind="UserDisplayName" /></label>
-                            <SfComboBox TValue="string" TItem="UserRoles" FloatLabelType="FloatLabelType.Always"
-                                        Placeholder="Rol" DataSource="@Roles" Width="170px" @bind-Value="UserRole" >
-                                <ComboBoxFieldSettings Value="Role" Text="Role"></ComboBoxFieldSettings>
-                            </SfComboBox>
-                            <div> 
+                        <div class="user-field" style="max-width: 13rem">
+                            <label for="managed-username">Gebruikersnaam</label>
+                            <input id="managed-username" class="form-control" maxlength="100" @bind="UserUsername" />
+                        </div>
+                        <div class="user-field" style="max-width: 32rem">
+                            <label for="managed-recovery-email">E-mail adres voor herstel</label>
+                            <input id="managed-recovery-email" class="form-control" type="email" maxlength="80" @bind="UserRecoveryEmail" />
+                        </div>
+                        <div class="user-name-fields">
+                            <div class="user-field">
+                                <label for="managed-choir-name">Weergavenaam voor koren</label>
+                                <input id="managed-choir-name" class="form-control" maxlength="100" @bind="UserDisplayName" />
+                            </div>
+                            <div class="user-field">
+                                <label for="managed-greeting-name">Weergavenaam</label>
+                                <input id="managed-greeting-name" class="form-control" maxlength="100" @bind="UserGreetingName" />
                             </div>
                         </div>
-
-                        <div class="form-row" style="display:flex; align-items:flex-end; gap:8px;">
-                            <label>Naam <input maxlength="100" @bind="UserGreetingName" /></label>
-                            <SfTextBox Placeholder="Wachtwoord" FloatLabelType="FloatLabelType.Always" Width="200px" @bind-Value="UserPassword"/>
+                        <div class="user-field" style="max-width: 16rem">
+                            <label for="managed-role">Rol</label>
+                            <SfComboBox ID="managed-role" TValue="string" TItem="UserRoles"
+                                        DataSource="@Roles" @bind-Value="UserRole">
+                                <ComboBoxFieldSettings Value="Role" Text="Role" />
+                            </SfComboBox>
+                        </div>
+                        <div class="d-flex align-items-end gap-2">
+                            <div class="user-field" style="max-width: 20rem">
+                                <label for="managed-password">Wachtwoord</label>
+                                <input id="managed-password" class="form-control" type="password" autocomplete="new-password" @bind="UserPassword" />
+                            </div>
                             @if (UserId != 0)
                             {
-                                <button class="custom-toolbar-btn" @onclick="SavePassword" title="Sla het wachtwoord op">
-                                    <img src="icons/button-savepassword.svg" class="icon" alt="PW" />
+                                <button type="button" class="custom-toolbar-btn" @onclick="SavePassword" title="Sla het wachtwoord op">
+                                    <img src="icons/button-savepassword.svg" class="icon" alt="Wachtwoord opslaan" />
                                 </button>
                             }
                         </div>
@@ -156,3 +171,11 @@ else
         </div>
     </div>
 }
+
+<style>
+    .form-grid.user-form { grid-template-columns: minmax(0, 40rem) minmax(0, 15rem); }
+    .user-form .user-field { display: grid; gap: .25rem; min-width: 0; }
+    .user-form label { font-size: 1rem; font-weight: 500; }
+    .user-form .user-name-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem 1rem; }
+    @@media (max-width: 900px) { .form-grid.user-form { grid-template-columns: minmax(0, 40rem); } }
+</style>

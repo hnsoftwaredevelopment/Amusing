@@ -146,6 +146,18 @@ public partial class MaintenanceUsers : ComponentBase
 
     protected async Task Save()
     {
+        try
+        {
+            await SaveUserAsync();
+        }
+        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+        {
+            await ToastService.ShowErrorAsync("Deze gebruikersnaam is al in gebruik.");
+        }
+    }
+
+    private async Task SaveUserAsync()
+    {
         if ( SelectedUser is null )
             return;
 
