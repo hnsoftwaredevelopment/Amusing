@@ -51,3 +51,24 @@ Controleer in de pagina-editor de inhoudstags voor de huidige deelnemerspagina, 
 | Beschikbare talen | Dezelfde pagina-inhoud en festivalkeuze in NL, DE en EN waar de pagina’s bestaan. |
 
 Vink KAN-28 af zodra de daadwerkelijk actieve bestanden en instellingen met de VPS-inventaris zijn vergeleken. Laat die vergelijking eerst uitwijzen of het voorgestelde C#-contract moet worden aangepast. Maak daarna pas een implementatiebesluit.
+
+## Voorlopig leescontract voor de nieuwe koppeling
+
+Onderstaande JSON-veldnamen komen uit de referentieplugin op commit `418e685`. Gebruik per route een expliciete SQL-selectie en een eigen C#-responstype. De lijst geldt als ontwerp voor de vergelijking met de geïnstalleerde plugin.
+
+| Route | Publieke JSON-velden | Vorm |
+| --- | --- | --- |
+| `festival/enrollments/{editie}` | `id`, `name`, `genre`, `city` | Lijst per editie. De plugin telt de lijst zelf. |
+| `festival/{editie}` | `date` | Object. De plugin bepaalt het weergavejaar uit de datum. |
+| `festival/planning/{editie}` | `time`, `podium`, `podium-id`, `group`, `group-id`, `genre`, `city` | Lijst met uitsluitend gepubliceerde optredens. De plugin groepeert op tijd, koor of podium. |
+| `group/{id}` | `name`, `genre`, `city`, `website`, `description`, `photo` | Object. `genre` verwijst naar de genre-ID en `photo` levert de beeldinhoud voor de bestaande weergave. |
+| `genre` | `id`, `name` | Lijst voor de genreweergave van het koor. |
+
+### Acceptatie voor gegevens die naar WordPress gaan
+
+- De koppeling leest en serialiseert geen e-mailkolommen. Koor- en contactadressen blijven beschikbaar binnen de eigen omgeving in Mijn, volgens de bestaande rechten.
+- Controleer de uiteindelijke gegevens vóór verzending. Een synthetisch e-mailadres in de koorbeschrijving, een `mailto:`-link of een e-mailadres in een website-URL mag niet naar WordPress komen. Ondersteun voor de publieke websiteverwijzing uitsluitend geldige HTTP- en HTTPS-URL’s. Pas deze controles toe op de publieke uitvoer, zodat de brongegevens behouden blijven.
+- Laat een contracttest per route de volledige set JSON-veldnamen vergelijken. Gebruik synthetische koor- en contactgegevens die nadrukkelijk e-mailadressen bevatten. Controleer zowel de ruwe respons als de gerenderde WordPress-pagina, ook bij lege velden en fouten. De respons en publieke pagina bevatten geen van de synthetische adressen.
+- Verifieer met hetzelfde proefkoor de publieksnaam, plaats, genre, website, beschrijving en foto. Controleer huidige en historische edities, lege lijsten, sortering en de grens tussen een gepubliceerde en een ongepubliceerde planning.
+
+Voor deze voorbereiding volstaat de referentieplugin. Voor de installatievergelijking kan de externe beheerder de geïnstalleerde pluginmap, activatiestatus en API-basis-URL aanleveren. Een account in WordPress is voor die vergelijking daarmee optioneel. Gebruik de actieve configuratie later voor de vergelijkingsproef. Bouw en omschakeling vallen onder het vervolgbesluit in KAN-27.
