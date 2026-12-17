@@ -16,6 +16,7 @@ public class UserService( GenericDataService dataService )
                 UserId = Convert.ToUInt32( reader [ "UserId" ] ),
                 Username = reader [ "UserName" ].ToString() ?? string.Empty,
                 RecoveryEmail = reader["RecoveryEmail"].ToString() ?? "",
+                GreetingName = reader["GreetingName"].ToString() ?? "",
                 DisplayName = reader["DisplayName"].ToString() ?? "",
                 Password = "",
                 Role = reader [ "Role" ].ToString() ?? string.Empty,
@@ -32,6 +33,7 @@ public class UserService( GenericDataService dataService )
             { "@UserId", model.UserId },
             { "@UserName", model.Username },
             { "@DisplayName", model.DisplayName.Trim() },
+            { "@GreetingName", model.GreetingName.Trim() },
             { "@RecoveryEmail", model.RecoveryEmail.Trim() },
             { "@Role", model.Role }
             };
@@ -57,6 +59,7 @@ public class UserService( GenericDataService dataService )
     {
         { "@UserName", model.Username },
             { "@DisplayName", model.DisplayName.Trim() },
+            { "@GreetingName", model.GreetingName.Trim() },
             { "@RecoveryEmail", model.RecoveryEmail.Trim() },
         { "@Password", model.Password },
         { "@Role", model.Role }

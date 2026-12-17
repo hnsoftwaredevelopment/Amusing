@@ -23,7 +23,7 @@
                 };
             }
             <div class="greeting fw-semibold text-center my-2">
-                @greeting <br />@context.User.Identity?.Name
+                @greeting <br />@(context.User.FindFirst("beheer:greeting-name")?.Value ?? context.User.Identity?.Name)
             </div>
         </Authorized>
     </AuthorizeView>
@@ -250,6 +250,11 @@
         </NavLink>
     </div>
 
+    <div class="nav-item px-3">
+        <a href="/profiel" class="nav-link" data-enhance-nav="false">
+            <span class="fa-solid fa-circle-user me-3 fs-5" aria-hidden="true"></span>Profiel
+        </a>
+    </div>
     <div class="nav-item px-3">
         <a href="Logout" class="nav-link">
            <span class="fa-solid fa-right-from-bracket me-3 fs-5" aria-hidden="true"></span> Uitloggen

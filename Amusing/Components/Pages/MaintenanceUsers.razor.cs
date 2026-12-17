@@ -53,6 +53,12 @@ public partial class MaintenanceUsers : ComponentBase
         set { if (SelectedUser != null) SelectedUser.RecoveryEmail = value; }
     }
 
+    public string UserGreetingName
+    {
+        get => SelectedUser?.GreetingName ?? "";
+        set { if (SelectedUser != null) SelectedUser.GreetingName = value; }
+    }
+
     public string UserDisplayName
     {
         get => SelectedUser?.DisplayName ?? "";
@@ -108,6 +114,7 @@ public partial class MaintenanceUsers : ComponentBase
             UserId = SelectedUser.UserId,
             Username = SelectedUser.Username,
             DisplayName = SelectedUser.DisplayName,
+            GreetingName = SelectedUser.GreetingName,
             RecoveryEmail = SelectedUser.RecoveryEmail,
             Password = SelectedUser.Password,
             PasswordHash = SelectedUser.PasswordHash,
@@ -139,8 +146,26 @@ public partial class MaintenanceUsers : ComponentBase
 
     protected async Task Save()
     {
+        try
+        {
+            await SaveUserAsync();
+        }
+        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+        {
+            await ToastService.ShowErrorAsync("Deze gebruikersnaam is al in gebruik.");
+        }
+    }
+
+    private async Task SaveUserAsync()
+    {
         if ( SelectedUser is null )
             return;
+
+        if (SelectedUser.GreetingName.Trim().Length > 100)
+        {
+            await ToastService.ShowErrorAsync("Naam mag maximaal 100 tekens bevatten.");
+            return;
+        }
 
         if ( SelectedUser.UserId != 0 )
         {
@@ -229,9 +254,10 @@ public partial class MaintenanceUsers : ComponentBase
             Role =  ""
         };
 
-        await GridRef.AddRecordAsync( newUser, 0 );
-        await GridRef.SelectRowAsync( 0 );
+        if (GridRef is not null)
+            await GridRef.ClearSelectionAsync();
 
+        SelectedUserOriginal = null;
         SelectedUser = newUser;
         editContext = new EditContext( SelectedUser );
         StateHasChanged();

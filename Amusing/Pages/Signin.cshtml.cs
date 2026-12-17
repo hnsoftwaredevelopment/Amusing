@@ -34,6 +34,9 @@ public sealed class BeheerSigninModel(CustomAuthenticationService authentication
             new("UserId", id),
             new("user_id", id)
         };
+        if (!string.IsNullOrWhiteSpace(user.GreetingName))
+            claims.Add(new("beheer:greeting-name", user.GreetingName.Trim()));
+
         foreach (var role in user.Role.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             claims.Add(new(ClaimTypes.Role, role));
 

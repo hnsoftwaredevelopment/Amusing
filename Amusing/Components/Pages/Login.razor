@@ -2,6 +2,7 @@
 
 @inject Amusing.Services.BeheerPasswordRecoveryService Recovery
 <h3>Login</h3>
+
 @if(PasswordStatus=="changed"){<p role="status" class="text-success">Uw wachtwoord is gewijzigd. Log in met uw nieuwe wachtwoord.</p>}
 
 <form id="beheer-login-form" method="post" action="/signin">
@@ -30,6 +31,7 @@
 @code {
     [SupplyParameterFromQuery(Name = "failed")] public string? Failed { get; set; }
     [SupplyParameterFromQuery(Name="password")] public string? PasswordStatus{get;set;}
+
     private bool IsPasswordVisible;
     private string PasswordToggleTitle => IsPasswordVisible ? "Wachtwoord verbergen" : "Wachtwoord tonen";
 }

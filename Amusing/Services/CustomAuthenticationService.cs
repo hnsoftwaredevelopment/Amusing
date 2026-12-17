@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -37,7 +37,7 @@ public class CustomAuthenticationService
 
         // 1️⃣ Probeer PasswordHash (bcrypt)
         using var cmd = new MySqlCommand(
-            "SELECT user_id, username, role, password, PasswordHash FROM ah_beheer WHERE username = @username",
+            "SELECT user_id, username, role, password, PasswordHash, begroetingsnaam FROM ah_beheer WHERE username = @username",
             connection);
         cmd.Parameters.AddWithValue( "@username", username );
 
@@ -51,6 +51,8 @@ public class CustomAuthenticationService
         int userId = reader.GetInt32( "user_id" );
         string storedUsername = reader.GetString( "username" );
         string role = reader.GetString( "role" ).Trim().ToLowerInvariant();
+
+        string? greetingName = reader["begroetingsnaam"] as string;
 
         bool valid = false;
 
@@ -91,6 +93,7 @@ public class CustomAuthenticationService
         {
             UserId = userId,
             Username = storedUsername,
+            GreetingName = greetingName,
             Role = role
         };
     }
