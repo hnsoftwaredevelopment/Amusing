@@ -1705,89 +1705,50 @@ public static class QueryDefinitions
         WHERE id = @QueryId;";
 
     #region Dashboard queries
-    public static readonly string DashboardStatisticsTotal = @"
-        WITH counts AS (
-            SELECT 
-                COUNT(*) AS Total,
-                SUM(CASE WHEN wachtlijst <> 0 THEN 1 ELSE 0 END) AS InQueue,
-                SUM(CASE WHEN betaald IS NOT NULL THEN 1 ELSE 0 END) AS Paid,
-                SUM(CASE WHEN afgehaakt IS NOT NULL THEN 1 ELSE 0 END) AS DroppedOut
-            FROM amusing.ah_inschrijvingen
-            WHERE festival_id = @FestivalId
-        )
-        SELECT 
-            Total - DroppedOut AS Total,
-            InQueue,
-            Paid,
-            DroppedOut
-        FROM counts;";
+    private const string DashboardActiveRegistration =
+        "(i.afgehaakt IS NULL OR CAST(i.afgehaakt AS CHAR) LIKE '0000-%')";
 
-    public static readonly string DashboardStatisticsGenre = @"
-        WITH counts AS (
-            SELECT 
-                g.nl AS Genre,
-                COUNT(*) AS Total,
-                SUM(CASE WHEN i.wachtlijst <> 0 THEN 1 ELSE 0 END) AS InQueue,
-                SUM(CASE WHEN i.betaald IS NOT NULL THEN 1 ELSE 0 END) AS Paid,
-                SUM(CASE WHEN i.afgehaakt IS NOT NULL THEN 1 ELSE 0 END) AS DroppedOut
-            FROM amusing.ah_inschrijvingen i
-            JOIN amusing.ah_zanggroepen zg ON i.zanggroep_id = zg.zanggroep_id
-            JOIN amusing.ah_genres g ON zg.genre_id = g.genre_id
-            WHERE i.festival_id = @FestivalId
-            GROUP BY g.nl
-        )
-        SELECT 
-            Genre,
-            Total - DroppedOut AS Total,
-            InQueue,
-            Paid,
-            DroppedOut
-        FROM counts
-        ORDER BY Genre;";
+    private static readonly string DashboardRegistrationCounts = $"""
+        COUNT(CASE WHEN {DashboardActiveRegistration} THEN 1 END) AS Total,
+        COUNT(CASE WHEN {DashboardActiveRegistration} AND i.wachtlijst <> 0 THEN 1 END) AS InQueue,
+        COUNT(CASE WHEN {DashboardActiveRegistration} AND i.betaald IS NOT NULL
+                      AND CAST(i.betaald AS CHAR) NOT LIKE '0000-%' THEN 1 END) AS Paid,
+        COUNT(CASE WHEN NOT {DashboardActiveRegistration} THEN 1 END) AS DroppedOut
+        """;
 
-    public static readonly string DashboardStatisticsCountry = @"
-        WITH counts AS (
-            SELECT 
-                l.naam AS Country,
-                COUNT(*) AS Total,
-                SUM(CASE WHEN i.wachtlijst <> 0 THEN 1 ELSE 0 END) AS InQueue,
-                SUM(CASE WHEN i.betaald IS NOT NULL THEN 1 ELSE 0 END) AS Paid,
-                SUM(CASE WHEN i.afgehaakt IS NOT NULL THEN 1 ELSE 0 END) AS DroppedOut
-            FROM amusing.ah_inschrijvingen i
-            JOIN amusing.ah_zanggroepen zg ON i.zanggroep_id = zg.zanggroep_id
-            JOIN amusing.ah_landen l ON zg.land COLLATE utf8mb3_unicode_ci = l.code
-            WHERE i.festival_id = @FestivalId
-            GROUP BY l.naam
-        )
-        SELECT 
-            Country,
-            Total - DroppedOut AS Total,
-            InQueue,
-            Paid,
-            DroppedOut
-        FROM counts
-        ORDER BY Country;";
+    public static readonly string DashboardStatisticsTotal = $"""
+        SELECT {DashboardRegistrationCounts}
+        FROM amusing.ah_inschrijvingen i
+        WHERE i.festival_id = @FestivalId;
+        """;
 
-    public static readonly string DashboardStatisticsStagetype = @"
-        WITH counts AS (
-            SELECT 
-                i.podiumsoort AS Stagetype,
-                COUNT(*) AS Total,
-                SUM(CASE WHEN i.wachtlijst <> 0 THEN 1 ELSE 0 END) AS InQueue,
-                SUM(CASE WHEN i.betaald IS NOT NULL THEN 1 ELSE 0 END) AS Paid,
-                SUM(CASE WHEN i.afgehaakt IS NOT NULL THEN 1 ELSE 0 END) AS DroppedOut
-            FROM amusing.ah_inschrijvingen i
-            WHERE i.festival_id = @FestivalId
-            GROUP BY i.podiumsoort
-        )
-        SELECT 
-            Stagetype,
-            Total - DroppedOut AS Total,
-            InQueue,
-            Paid,
-            DroppedOut
-        FROM counts
-        ORDER BY Stagetype;";
+    public static readonly string DashboardStatisticsGenre = $"""
+        SELECT g.nl AS Genre, {DashboardRegistrationCounts}
+        FROM amusing.ah_inschrijvingen i
+        JOIN amusing.ah_zanggroepen zg ON i.zanggroep_id = zg.zanggroep_id
+        JOIN amusing.ah_genres g ON zg.genre_id = g.genre_id
+        WHERE i.festival_id = @FestivalId
+        GROUP BY g.nl
+        ORDER BY Genre;
+        """;
+
+    public static readonly string DashboardStatisticsCountry = $"""
+        SELECT l.naam AS Country, {DashboardRegistrationCounts}
+        FROM amusing.ah_inschrijvingen i
+        JOIN amusing.ah_zanggroepen zg ON i.zanggroep_id = zg.zanggroep_id
+        JOIN amusing.ah_landen l ON zg.land COLLATE utf8mb3_unicode_ci = l.code
+        WHERE i.festival_id = @FestivalId
+        GROUP BY l.naam
+        ORDER BY Country;
+        """;
+
+    public static readonly string DashboardStatisticsStagetype = $"""
+        SELECT i.podiumsoort AS Stagetype, {DashboardRegistrationCounts}
+        FROM amusing.ah_inschrijvingen i
+        WHERE i.festival_id = @FestivalId
+        GROUP BY i.podiumsoort
+        ORDER BY Stagetype;
+        """;
 
     public static readonly string DashboardStatistictsSubscritionsByNumber = @"
         SELECT 
