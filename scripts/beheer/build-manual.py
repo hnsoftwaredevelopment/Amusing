@@ -41,7 +41,7 @@ def decorate(canvas, doc):
     canvas.setStrokeColor(colors.HexColor('#d4dce3'))
     canvas.line(44, 39, A4[0] - 44, 39)
     canvas.setFont('Manual', 8)
-    canvas.drawString(44, 25, 'Beheer en Mijn  |  28 november 2026')
+    canvas.drawString(44, 25, 'Beheer en Mijn  |  17 december 2026')
     canvas.drawRightString(A4[0] - 44, 25, str(doc.page))
     canvas.restoreState()
 
