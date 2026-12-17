@@ -38,7 +38,7 @@ public sealed class BeheerPasswordRecoveryService(BeheerPasswordRecoveryStore st
   try
   {
    // Reserved invalid addresses are synthetic tests: never send these through a real relay.
-   if(IsTest && (!configuration.GetValue<bool>("BeheerPasswordRecovery:TestSmtpEnabled") || request.Recipient.EndsWith(".invalid",StringComparison.OrdinalIgnoreCase)))
+   if(IsTest && (configuration.GetValue<bool>("Amusing:BlockOutboundMail") || !configuration.GetValue<bool>("BeheerPasswordRecovery:TestSmtpEnabled") || request.Recipient.EndsWith(".invalid",StringComparison.OrdinalIgnoreCase)))
    {
     var directory=configuration["BeheerPasswordRecovery:PickupDirectory"]??throw new InvalidOperationException("Configure recovery pickup directory.");
     Directory.CreateDirectory(directory);

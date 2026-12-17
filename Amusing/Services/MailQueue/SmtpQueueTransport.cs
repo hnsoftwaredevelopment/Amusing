@@ -6,10 +6,14 @@ using MimeKit;
 
 namespace Amusing.Services.MailQueue;
 
-public sealed class SmtpQueueTransport(EmailSettings settings, SharedMailBudget? budget = null, bool account = false) : IQueueMailTransport
+public sealed class SmtpQueueTransport(EmailSettings settings, SharedMailBudget? budget = null, bool account = false,
+    IConfiguration? configuration = null) : IQueueMailTransport
 {
     public async Task<MailAttempt> SendAsync(byte[] mime, CancellationToken cancellationToken)
     {
+        if (configuration?.GetValue<bool>("Amusing:BlockOutboundMail") == true)
+            return new MailAttempt(MailOutcome.PermanentFailure, "Uitgaande e-mail is geblokkeerd in deze omgeving.");
+
         bool sending = false;
         string? sender = null;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

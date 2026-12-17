@@ -26,6 +26,8 @@
     <EmbeddedResource Include="..\Amusing.Mobile\Resources\Fonts\OpenSans-Regular.ttf" LogicalName="Amusing.Mijn.OpenSans-Regular.ttf" />
   </ItemGroup>
 
+  <ItemGroup><InternalsVisibleTo Include="Amusing.Mijn.Tests" /></ItemGroup>
+
   <ItemGroup><Compile Include="..\Shared\FestivalAvailability.cs" Link="Shared\FestivalAvailability.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\Shared\SharedMailBudget.cs" Link="Shared\SharedMailBudget.cs" /></ItemGroup>
   <ItemGroup><Compile Include="..\Amusing\Services\PlanningWarnings.cs" Link="Shared\PlanningWarnings.cs" /></ItemGroup>

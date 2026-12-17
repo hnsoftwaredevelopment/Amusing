@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh amusingdev every Friday at 03:00 Amsterdam time
+
+[Timer]
+OnCalendar=Fri *-*-* 03:00:00 Europe/Amsterdam
+AccuracySec=1s
+Persistent=false
+Unit=amusing-dev-refresh.service
+
+[Install]
+WantedBy=timers.target

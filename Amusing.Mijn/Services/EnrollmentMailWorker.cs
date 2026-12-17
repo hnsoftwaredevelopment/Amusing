@@ -152,16 +152,19 @@ internal static class MijnMail
         var from = configuration["EnrollmentMail:From"] ?? "koren@amusing-hengelo.nl";
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
-        var test = configuration.GetValue<bool>("Mijn:IsTestEnvironment");
+        var blockOutbound = configuration.GetValue<bool>("Amusing:BlockOutboundMail");
+        var test = configuration.GetValue<bool>("Mijn:IsTestEnvironment") || blockOutbound;
         if (test)
         {
             if (anonymousAccountMail) testRecipient = configuration["EnrollmentMail:AnonymousTestRecipient"];
-            if (!forceTestPickup)
+            if (blockOutbound)
+                recipient = "mailopvang@example.invalid";
+            else if (!forceTestPickup)
                 recipient = testRecipient ?? (configuration.GetValue<bool>("EnrollmentMail:TestSmtpEnabled") ? "mailopvang@example.invalid" : recipient);
             subject = "[DEV Mijn] " + subject;
         }
 
-        if (test && (forceTestPickup || !configuration.GetValue<bool>("EnrollmentMail:TestSmtpEnabled") ||
+        if (test && (blockOutbound || forceTestPickup || !configuration.GetValue<bool>("EnrollmentMail:TestSmtpEnabled") ||
             !MailAddress.TryCreate(testRecipient, out var mailbox) ||
             mailbox.Host.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)))
         {
