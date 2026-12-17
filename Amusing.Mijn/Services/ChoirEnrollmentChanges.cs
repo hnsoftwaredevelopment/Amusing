@@ -58,7 +58,7 @@ public sealed partial class ChoirEnrollments
         else
         {
             edit.PodiumType = edit.PodiumType?.Trim().ToUpperInvariant() ?? "";
-            if (!Validator.TryValidateObject(edit, new ValidationContext(edit), new List<ValidationResult>(), true))
+            if (edit.Headcount is not int headcount || !Validator.TryValidateObject(edit, new ValidationContext(edit), new List<ValidationResult>(), true))
                 return EnrollmentResult.Invalid;
             if (edit.PodiumType != current.PodiumType &&
                 (current.ForcedStage || !(await StagesAsync(connection, tx, festivalId, ct)).Any(stage => stage.Id == edit.PodiumType)))
@@ -71,7 +71,7 @@ public sealed partial class ChoirEnrollments
             var changes = new List<string>();
             if (from != current.AvailableFrom) changes.Add("AvailableFrom");
             if (until != current.AvailableUntil) changes.Add("AvailableUntil");
-            if (edit.Headcount != current.Headcount) changes.Add("Headcount");
+            if (headcount != current.Headcount) changes.Add("Headcount");
             if (edit.PodiumType != current.PodiumType) changes.Add("PodiumType");
             if (review != current.Review) changes.Add("Review");
             int indoors = edit.Preference[0] - '0', outdoors = edit.Preference[1] - '0';
@@ -85,7 +85,7 @@ public sealed partial class ChoirEnrollments
                 """);
             Add(update,"@custom",from!=festival.FirstPerformance || until!=festival.LastPerformance);
             Add(update,"@from",from);Add(update,"@until",until);
-            Add(update, "@count", edit.Headcount);
+            Add(update, "@count", headcount);
             Add(update, "@stage", edit.PodiumType);
             Add(update, "@review", review ? "ja" : "nee");
             Add(update, "@inside", indoors);
@@ -95,7 +95,7 @@ public sealed partial class ChoirEnrollments
             await update.ExecuteNonQueryAsync(ct);
             if (changes.Contains("Headcount") || changes.Contains("PodiumType"))
             {
-                var updated = current with { Headcount = (uint)edit.Headcount, PodiumType = edit.PodiumType,
+                var updated = current with { Headcount = (uint)headcount, PodiumType = edit.PodiumType,
                     Review = review, Indoors = indoors, Outdoors = outdoors };
                 await QueueEnrollmentMailAsync(connection,tx,festival,group,choir.Name,updated,ct,noteOnly:true);
             }
