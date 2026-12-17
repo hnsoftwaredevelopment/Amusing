@@ -37,7 +37,7 @@ Werk toe naar een kleine C#-lees-API voor de vijf publieke leesroutes. De onderb
 
 ## Voorbereiding voor de sessie met de websitebeheerder
 
-Verzamel in WordPress eerst de installatiemap, pluginnaam, weergegeven versie en activatiestatus. Noteer in de plugininstellingen de API-basis-URL en het patroon voor de koordetailpagina. Deel uitsluitend de basis-URL, zonder queryparameters of inloggegevens, en laat het API-token uit exports en screenshots. Een export van de geïnstalleerde pluginmap is voldoende voor bestandsvergelijking buiten WordPress. Neem geen WordPress-configuratie, database-export of logbestanden mee.
+Zoek onder **Plugins** specifiek naar **Amusing Hengelo**, met de beschrijving **Amusing WordPress Plugin** en in de referentieversie als auteur Robin Elfrink. De referentieplugin heeft als hoofdbestand amusing.php en als WordPress-versie 0.4.1. Vraag een ZIP van uitsluitend de geïnstalleerde map van deze plugin en laat de beheerder bevestigen welke versie WordPress toont en of de plugin actief is. Noteer in de plugininstellingen de API-basis-URL en het patroon voor de koordetailpagina. Deel uitsluitend de basis-URL, zonder queryparameters of inloggegevens, en laat het API-token uit exports en screenshots. Een export van de geïnstalleerde pluginmap is voldoende voor bestandsvergelijking buiten WordPress. Neem geen WordPress-configuratie, database-export of logbestanden mee.
 
 Controleer in de pagina-editor de inhoudstags voor de huidige deelnemerspagina, een historische deelnemerspagina, een koordetail en de planning. Noteer per pagina de titel, openbare URL, inhoudstag, jaarparameter of `next`, en beschikbare talen. Vergelijk de resultaten met deze proefgevallen:
 
