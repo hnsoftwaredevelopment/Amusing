@@ -28,7 +28,7 @@
 }
 else
 {
-    <div class="page-container mailing-recipients-page">
+    <div class="page-container split-maintenance mailing-recipients-page">
         <!-- Static detail fields-->
         <div class="fixed-header">
             <SfRadioButton Label="Groepen" Name="source" Value="groups" TChecked="string" @onchange="OnSourceChange" @bind-Checked="SourceChecked"></SfRadioButton>
@@ -163,76 +163,35 @@ else
                     </QueryBuilderColumn>
                 </QueryBuilderColumns>
              </SfQueryBuilder>
-
-            <!-- Toolbar -->
-            <div style="overflow-x:auto; padding-left: 2px; padding-right: 2px">
-                <SfToolbar Width="870px">
-                    <ToolbarItems>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn"
-                                        @onclick="Save"
-                                        title="Bewaar de gebruiker">
-                                    <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw gebruiker toe">
-                                    <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="Delete" title="verwijder de geselecteerde gebruiker">
-                                    <img src="icons/button-del.svg" class="icon" alt="DELETE" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Separator"/>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="ExportToExcel" title="Exporteer naar een Excel bestand">
-                                    <img src="icons/excel.svg" class="icon" alt="Excel" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="ExportToCsv" title="Exporteer naar een CSV bestand">
-                                    <img src="icons/csv.svg" class="icon" alt="CSV" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="ExportToPdf" title="Maak een PDF bestand">
-                                    <img src="icons/pdf.svg" class="icon" alt="PDF" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                            <Template>
-                                <span class="toolbar-count">@PageName: @VisibleRowCount</span>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                            <Template>
-                                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                            </Template>
-                        </ToolbarItem>
-                    </ToolbarItems>
-                </SfToolbar>
-            </div>
         </div>
 
-        <div class="spacer-small"></div>
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn"
+                    @onclick="Save"
+                    title="Bewaar de gebruiker">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw gebruiker toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="Delete" title="verwijder de geselecteerde gebruiker">
+                <img src="icons/button-del.svg" class="icon" alt="DELETE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="ExportToExcel" title="Exporteer naar een Excel bestand">
+                <img src="icons/excel.svg" class="icon" alt="Excel" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="ExportToCsv" title="Exporteer naar een CSV bestand">
+                <img src="icons/csv.svg" class="icon" alt="CSV" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="ExportToPdf" title="Maak een PDF bestand">
+                <img src="icons/pdf.svg" class="icon" alt="PDF" />
+            </button>
+            <span class="toolbar-count">@PageName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
 
-        <!-- Scrollable area for main datagrid -->
         <div class="scrollable-content">
             <div class="selected-list-grid-header">
                 <h5>Selecteer een Ontvangerslijst</h5>

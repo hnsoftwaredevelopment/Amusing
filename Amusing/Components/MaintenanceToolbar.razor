@@ -1,0 +1,70 @@
+<div class="maintenance-actions" role="group" aria-label="Acties en zoeken">
+    @ChildContent
+</div>
+
+<style>
+    .main-content:has(.split-maintenance),
+    .main-content > .content:has(.split-maintenance) {
+        min-width: 0;
+    }
+
+    .page-container.split-maintenance {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 5rem);
+        min-height: 0;
+        gap: 6px;
+        overflow: hidden;
+        padding-bottom: 0;
+    }
+
+    .split-maintenance > .fixed-header {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: 52%;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .split-maintenance > .maintenance-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        flex: none;
+        gap: 4px 10px;
+        padding: 5px 8px;
+        background: #f7fafc;
+        border-block: 1px solid #ced9e1;
+    }
+
+    .maintenance-actions .maintenance-search {
+        flex: 0 1 15rem;
+        min-width: 0;
+        margin-left: auto;
+    }
+
+    .maintenance-actions .icon {
+        width: 26px;
+        height: 26px;
+        object-fit: contain;
+    }
+
+    .maintenance-actions .custom-toolbar-btn:focus-visible {
+        outline: 2px solid #004a80;
+        outline-offset: 1px;
+    }
+
+    .split-maintenance > .scrollable-content {
+        flex: 1 0 min(28%, 14rem);
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .split-maintenance .maintenance-grid-shell {
+        min-height: 0;
+    }
+</style>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

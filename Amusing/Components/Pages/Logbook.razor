@@ -13,35 +13,24 @@
         }
         else
         {
-            <div class="page-container maintenance-page">
+            <div class="page-container split-maintenance maintenance-page">
                 <div class="fixed-header maintenance-page__header">
                     <h3>Logboek, toont alle wijzigingen van het afgelopen jaar</h3>
                     <p>Bij mailings betekent ‘verzonden’ dat de mailserver het bericht accepteerde. De omschrijving toont eventuele niet-verzonden adressen met de foutreden.</p>
 
-                    <SfToolbar Width="100%">
-                        <ToolbarItems>
-                            <ToolbarItem Type="ItemType.Button" Width="130px">
-                                <Template>
-                                    <SfButton CssClass="e-outline" OnClick="ExpandAllGroupsAsync">
-                                        Alles openklappen
-                                    </SfButton>
-                                </Template>
-                            </ToolbarItem>
-                            <ToolbarItem Type="ItemType.Button" Width="130px">
-                                <Template>
-                                    <SfButton CssClass="e-outline" OnClick="CollapseAllGroupsAsync">
-                                        Alles dichtklappen
-                                    </SfButton>
-                                </Template>
-                            </ToolbarItem>
-                            <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right" Width="240px">
-                                <Template>
-                                    <SfTextBox Placeholder="Zoek in het logboek" Input="OnInput" />
-                                </Template>
-                            </ToolbarItem>
-                        </ToolbarItems>
-                    </SfToolbar>
                 </div>
+
+                <Amusing.Components.MaintenanceToolbar>
+                    <SfButton CssClass="e-outline" OnClick="ExpandAllGroupsAsync">
+                        Alles openklappen
+                    </SfButton>
+                    <SfButton CssClass="e-outline" OnClick="CollapseAllGroupsAsync">
+                        Alles dichtklappen
+                    </SfButton>
+                    <div class="maintenance-search">
+                        <SfTextBox Placeholder="Zoek in het logboek" Input="OnInput" />
+                    </div>
+                </Amusing.Components.MaintenanceToolbar>
 
                 <div class="scrollable-content maintenance-page__content">
                     <div class="maintenance-grid-shell maintenance-grid-shell--fit">

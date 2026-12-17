@@ -22,7 +22,7 @@
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <!-- Static detail fields-->
         <div class="fixed-header maintenance-page__header">
             <h3>Onderhoud @FileName</h3>
@@ -82,45 +82,23 @@ else
 
                 <div class="spacer-medium"/>
             </EditForm>
-
-            <!-- Toolbar -->
-            <div class="maintenance-toolbar-shell">
-                <SfToolbar Width="870px">
-                    <ToolbarItems>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn"
-                                        @onclick="Save"
-                                        title="Bewaar de taak">
-                                    <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Button">
-                            <Template>
-                                <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw taak toe">
-                                    <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                </button>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                            <Template>
-                                <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                            <Template>
-                                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                            </Template>
-                        </ToolbarItem>
-                    </ToolbarItems>
-                </SfToolbar>
-            </div>
         </div>
 
-        <div class="spacer-small"></div>
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn"
+                    @onclick="Save"
+                    title="Bewaar de taak">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNew" title="Voeg een nieuw taak toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
 
-        <!-- Scrollable area for main datagrid -->
         <div class="scrollable-content maintenance-page__content">
             <div class="maintenance-grid-shell maintenance-grid-shell--fit">
                 <SfGrid @ref="GridRef"

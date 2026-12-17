@@ -30,6 +30,14 @@ else
                 <SfButton CssClass="e-outline" Disabled="@QueueInputsLocked" OnClick="ResetQueueRequest">Nieuwe mailing voorbereiden</SfButton>
             </div>
         }
+    <style>
+        .mail-template-page .mail-template-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #e9f0f6;
+        }
+    </style>
     <div class="page-container mail-template-page">
 		<div class="groupbox top-info">
 			<div class="groupbox-header">Template informatie</div>

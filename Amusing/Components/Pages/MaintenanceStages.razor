@@ -16,7 +16,7 @@
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
 
         <!-- HEADER / EDIT SECTION -->
         <div class="fixed-header maintenance-page__header">
@@ -76,69 +76,35 @@ else
                         <SfNumericTextBox class="col-span-2" @bind-Value="StageVrijwilligers" Placeholder="Vrijwilligers" FloatLabelType="FloatLabelType.Always" />
                     </div>
                 </div>
-
-                <!-- TOOLBAR -->
-                <div class="toolbar-row">
-                    <SfToolbar Width="800px">
-                        <ToolbarItems>
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn" @onclick="SaveStage" title="Sla het podium op">
-                                        <img src="icons/button-save.svg" class="icon" alt="SAVE" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn" @onclick="AddNewStage" title="Voeg een nieuw podium toe">
-                                        <img src="icons/button-add.svg" class="icon" alt="ADD" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Button">
-                                <Template>
-                                    <button class="custom-toolbar-btn @(SelectedStage?.Aktief == 1 ? "disabled" : "")" @onclick="DeleteStage" title="Verwijder geselecteerde podium" disabled="@(SelectedStage?.Aktief == 1)">
-                                        <img src="icons/button-del.svg" class="icon" alt="DEL" />
-                                    </button>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                                <Template>
-                                    <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                                <Template>
-                                    <label class="stage-active-filter">
-                                        <input type="checkbox"
-                                               checked="@ShowOnlyActiveStages"
-                                               @onchange="OnShowOnlyActiveStagesChanged" />
-                                        <span>Alleen actieve podia</span>
-                                    </label>
-                                </Template>
-                            </ToolbarItem>
-
-                            <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                                <Template>
-                                    <SfTextBox
-                                        Placeholder="Zoek" 
-                                        Input="OnSearchInput">
-                                    </SfTextBox>
-                                </Template>
-                            </ToolbarItem>
-                        </ToolbarItems>
-                    </SfToolbar>
-                </div>
             </EditForm>
         </div>
 
-        <!-- GRID -->
-        <div class="scrollable-content maintenance-page__content">
+        <Amusing.Components.MaintenanceToolbar>
+            <button class="custom-toolbar-btn" @onclick="SaveStage" title="Sla het podium op">
+                <img src="icons/button-save.svg" class="icon" alt="SAVE" />
+            </button>
+            <button class="custom-toolbar-btn" @onclick="AddNewStage" title="Voeg een nieuw podium toe">
+                <img src="icons/button-add.svg" class="icon" alt="ADD" />
+            </button>
+            <button class="custom-toolbar-btn @(SelectedStage?.Aktief == 1 ? "disabled" : "")" @onclick="DeleteStage" title="Verwijder geselecteerde podium" disabled="@(SelectedStage?.Aktief == 1)">
+                <img src="icons/button-del.svg" class="icon" alt="DEL" />
+            </button>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <label class="stage-active-filter">
+                <input type="checkbox"
+                       checked="@ShowOnlyActiveStages"
+                       @onchange="OnShowOnlyActiveStagesChanged" />
+                <span>Alleen actieve podia</span>
+            </label>
+            <div class="maintenance-search">
+                <SfTextBox
+                    Placeholder="Zoek"
+                    Input="OnSearchInput">
+                </SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
 
+        <div class="scrollable-content maintenance-page__content">
             <SfGrid @ref="GridRef" 
                     TValue="StageModel"
                     DataSource="@FilteredStages"

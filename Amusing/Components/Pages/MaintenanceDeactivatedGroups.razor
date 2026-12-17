@@ -28,7 +28,7 @@
 }
 else
 {
-    <div class="page-container maintenance-page">
+    <div class="page-container split-maintenance maintenance-page">
         <div class="fixed-header maintenance-page__header">
             <h3>Onderhoud @FileName</h3>
             <div>Koren kunnen niet uit de database worden verwijderd, want een deel van de koorinformatie is nodig voor historische data.</div>
@@ -37,28 +37,16 @@ else
             <div>- Koor heractiveren: Het koor wordt hiermee terug geplaatst naar de active koren.</div>
 
             <div class="spacer-large" />
-
-            <!-- Toolbar -->
-            <div class="maintenance-toolbar-shell">
-                <SfToolbar Width="800px">
-                    <ToolbarItems>
-                        <ToolbarItem Type="ItemType.Input" Align="ItemAlign.Center">
-                            <Template>
-                                <span class="toolbar-count">@FileName: @VisibleRowCount</span>
-                            </Template>
-                        </ToolbarItem>
-                        <ToolbarItem Type="ItemType.Input" Align="Syncfusion.Blazor.Navigations.ItemAlign.Right">
-                            <Template>
-                                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
-                            </Template>
-                        </ToolbarItem>
-                    </ToolbarItems>
-                </SfToolbar>
-            </div>
         </div>
 
+        <Amusing.Components.MaintenanceToolbar>
+            <span class="toolbar-count">@FileName: @VisibleRowCount</span>
+            <div class="maintenance-search">
+                <SfTextBox Placeholder="Zoek" Input="OnInput"></SfTextBox>
+            </div>
+        </Amusing.Components.MaintenanceToolbar>
+
         <div class="scrollable-content maintenance-page__content">
-            <div class="spacer-small"></div>
             <div class="maintenance-grid-shell maintenance-grid-shell--fit">
                 <SfGrid @ref="GridRef"
                         TValue="GroupModel"
