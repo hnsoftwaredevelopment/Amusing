@@ -4,7 +4,7 @@
 
 Werken met Beheer en koren helpen via Mijn Amusing
 
-Versie 28 november 2026
+Versie 17 december 2026
 
 Deze handleiding helpt je bij de dagelijkse werkzaamheden: een koor opzoeken, een inschrijving controleren, een betaling vastleggen, koren plaatsen vanaf de wachtlijst en berichten verzorgen.
 
@@ -12,7 +12,7 @@ De voorbeelden gebruiken een fictief Demonstratiekoor. De screenshots tonen de p
 
 ### Wegwijzer
 
-- Pagina 2: starten en de juiste omgeving kiezen.
+- Pagina 2: starten, je profiel aanpassen en de juiste omgeving kiezen.
 - Pagina 3: inschrijvingen zoeken en exporteren.
 - Pagina 4: betaling, bevestiging en afmelding.
 - Pagina 5: wachtlijst en plaatsing.
@@ -50,11 +50,20 @@ Hier kun je als beheerder een koor helpen in dezelfde omgeving die het koor gebr
 
 Een herstelverzoek vermeldt bewust niet of een account bestaat. Controleer daarom zelf je invoer. Gebruik voor een echte wachtwoordwijziging de productieomgeving.
 
+## Je profiel aanpassen in Beheer
+
+1. Kies linksonder in het menu **Profiel**, bij het gebruikersicoon.
+2. Pas je gebruikersnaam, **E-mail adres voor herstel** of een van de weergavenamen aan. **Weergavenaam voor koren** is de naam die koren zien. **Weergavenaam** is de naam in je eigen begroeting. Laat je die leeg, dan gebruikt Beheer je gebruikersnaam.
+3. Vul je **Huidig wachtwoord** in. Wil je ook je wachtwoord wijzigen, open dan **Wachtwoord wijzigen** en vul het nieuwe wachtwoord twee keer in.
+4. Kies **Opslaan**. Beheer brengt je direct terug naar het startscherm.
+
+Je rol wordt beheerd door een administrator via **Beheer > Gebruikers**.
+
 ## Productie en oefenen
 
-De adressen **dev.beheer.amusing-hengelo.nl** en **dev.mijn.amusing-hengelo.nl** zijn oefenomgevingen met een eigen database. Aanpassingen daar wijzigen productie niet. De gegevens kunnen na een verversing weer veranderen.
+Oefen op **dev.beheer.amusing-hengelo.nl** en **dev.mijn.amusing-hengelo.nl**. Bij een verversing kunnen je oefengegevens verdwijnen.
 
-Dev.Mijn leidt testmail om naar het adres van de ingelogde gebruiker. Als niemand is ingelogd, gaat registratie- en herstelmail naar beheer@amusing-hengelo.nl. Ga bij een oefenmailing vanuit Beheer niet zelf uit van dezelfde omleiding: stem mailtests af met de beheerder.
+In de oefenomgevingen is uitgaande mail geblokkeerd.
 
 Sluit je werk af met **Uitloggen**, vooral op een gedeelde computer.
 
