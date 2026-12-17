@@ -10,6 +10,9 @@ public partial class UserModel
     public string Username { get; set; } = null!;
 
     public string RecoveryEmail { get; set; } = "";
+    [Display(Name = "Naam")]
+    public string GreetingName { get; set; } = "";
+
     public string DisplayName { get; set; } = "";
 
     [Display( Name = "Wachtwoord" )]

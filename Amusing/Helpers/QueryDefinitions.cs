@@ -1327,17 +1327,18 @@ public static class QueryDefinitions
             usr.user_id AS UserId,
             usr.username AS UserName,
             usr.weergavenaam AS DisplayName,
+            usr.begroetingsnaam AS GreetingName,
             usr.herstel_email AS RecoveryEmail,
             usr.role AS ROLE,
             DATE(MAX(log.date)) AS LastLoginDate
         FROM amusing.ah_beheer usr
         LEFT JOIN amusing.ah_beheer_log log 
             ON usr.user_id = log.user_id
-        GROUP BY usr.user_id, usr.username, usr.password, usr.role, usr.weergavenaam, usr.herstel_email;";
+        GROUP BY usr.user_id, usr.username, usr.password, usr.role, usr.weergavenaam, usr.begroetingsnaam, usr.herstel_email;";
     public static readonly string AddNewUser = @"
         INSERT INTO amusing.ah_beheer
-            (username, password, role, weergavenaam, herstel_email)
-        VALUES (@UserName, @Password, @Role, NULLIF(@DisplayName, ''), NULLIF(@RecoveryEmail, ''));
+            (username, password, role, weergavenaam, begroetingsnaam, herstel_email)
+        VALUES (@UserName, @Password, @Role, NULLIF(@DisplayName, ''), NULLIF(@GreetingName, ''), NULLIF(@RecoveryEmail, ''));
         SELECT LAST_INSERT_ID();
         ";
     public static readonly string ModifyUserByUserId = @"
@@ -1345,6 +1346,7 @@ public static class QueryDefinitions
         SET 
             username = @UserName,
             weergavenaam = NULLIF(@DisplayName, ''),
+            begroetingsnaam = NULLIF(@GreetingName, ''),
             herstel_email = NULLIF(@RecoveryEmail, ''),
             role = @Role
         WHERE user_id = @UserId;";

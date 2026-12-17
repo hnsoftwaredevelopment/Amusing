@@ -48,6 +48,7 @@ else
                         </div>
 
                         <div class="form-row" style="display:flex; align-items:flex-end; gap:8px;">
+                            <label>Naam <input maxlength="100" @bind="UserGreetingName" /></label>
                             <SfTextBox Placeholder="Wachtwoord" FloatLabelType="FloatLabelType.Always" Width="200px" @bind-Value="UserPassword"/>
                             @if (UserId != 0)
                             {

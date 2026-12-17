@@ -23,7 +23,7 @@
                 };
             }
             <div class="greeting fw-semibold text-center my-2">
-                @greeting <br />@context.User.Identity?.Name
+                @greeting <br />@(context.User.FindFirst("beheer:greeting-name")?.Value ?? context.User.Identity?.Name)
             </div>
         </Authorized>
     </AuthorizeView>

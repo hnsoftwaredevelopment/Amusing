@@ -1,0 +1,2 @@
+ALTER TABLE ah_beheer
+    ADD COLUMN IF NOT EXISTS begroetingsnaam VARCHAR(100) CHARACTER SET utf8mb4 NULL;

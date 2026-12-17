@@ -53,6 +53,12 @@ public partial class MaintenanceUsers : ComponentBase
         set { if (SelectedUser != null) SelectedUser.RecoveryEmail = value; }
     }
 
+    public string UserGreetingName
+    {
+        get => SelectedUser?.GreetingName ?? "";
+        set { if (SelectedUser != null) SelectedUser.GreetingName = value; }
+    }
+
     public string UserDisplayName
     {
         get => SelectedUser?.DisplayName ?? "";
@@ -108,6 +114,7 @@ public partial class MaintenanceUsers : ComponentBase
             UserId = SelectedUser.UserId,
             Username = SelectedUser.Username,
             DisplayName = SelectedUser.DisplayName,
+            GreetingName = SelectedUser.GreetingName,
             RecoveryEmail = SelectedUser.RecoveryEmail,
             Password = SelectedUser.Password,
             PasswordHash = SelectedUser.PasswordHash,
@@ -141,6 +148,12 @@ public partial class MaintenanceUsers : ComponentBase
     {
         if ( SelectedUser is null )
             return;
+
+        if (SelectedUser.GreetingName.Trim().Length > 100)
+        {
+            await ToastService.ShowErrorAsync("Naam mag maximaal 100 tekens bevatten.");
+            return;
+        }
 
         if ( SelectedUser.UserId != 0 )
         {
