@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Security.Claims;
 
 using Amusing.Helpers;
@@ -164,15 +164,15 @@ public class LoggingService
         return;
     }
 
-    public async Task WriteUserActionAsync( string _area, string _action, string _status, string _report )
+    public async Task WriteUserActionAsync(string _area, string _action, string _status, string _report,
+        ClaimsPrincipal? actor = null)
     {
         if ( _report == "" )
         {
             return;
         }
 
-        var authState = await _authProvider.GetAuthenticationStateAsync();
-        var claimUser = authState.User;
+        var claimUser = actor ?? (await _authProvider.GetAuthenticationStateAsync()).User;
         string? _userId = claimUser.FindFirst("UserId")?.Value;
         string? userName = ((System.Security.Claims.ClaimsIdentity?)claimUser.Identity)?.Name;
         userName = string.IsNullOrWhiteSpace( userName ) ? "Een onbekende gebruiker" : userName;

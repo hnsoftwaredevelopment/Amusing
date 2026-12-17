@@ -254,9 +254,10 @@ public partial class MaintenanceUsers : ComponentBase
             Role =  ""
         };
 
-        await GridRef.AddRecordAsync( newUser, 0 );
-        await GridRef.SelectRowAsync( 0 );
+        if (GridRef is not null)
+            await GridRef.ClearSelectionAsync();
 
+        SelectedUserOriginal = null;
         SelectedUser = newUser;
         editContext = new EditContext( SelectedUser );
         StateHasChanged();

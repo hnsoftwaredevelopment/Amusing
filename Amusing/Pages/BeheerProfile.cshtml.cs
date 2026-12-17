@@ -118,7 +118,7 @@ public sealed class BeheerProfileModel(IConfiguration configuration, CustomAuthe
 
         try
         {
-            await audit.WriteUserActionAsync("Beheer", "Gebruikers", "updated", "<_userName> heeft het eigen profiel bijgewerkt.");
+            await audit.WriteUserActionAsync("Beheer", "Gebruikers", "updated", "<_userName> heeft het eigen profiel bijgewerkt.", User);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
