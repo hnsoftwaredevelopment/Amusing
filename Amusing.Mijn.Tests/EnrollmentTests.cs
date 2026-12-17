@@ -132,6 +132,7 @@ public partial class LoginTests
         await Execute("UPDATE ah_festivals SET beoordeling_beschikbaar=0 WHERE festival_id=2027");
         var html=await client.GetStringAsync("/koor/1/inschrijven");
         Assert.DoesNotContain("Input.Review", html);
+        Assert.Matches("<option\\s+value=\"02\"\\s+selected(?:=\"[^\"]*\")?>Twee buiten</option>", html);
         Assert.DoesNotMatch("<input[^>]*id=\"headcount\"[^>]*value=\"[0-9]+\"", html);
         var token=System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(html,"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
         var fields=new Dictionary<string,string>{["_handler"]="festival-enrollment",["Input.FestivalId"]="2027",["Input.Headcount"]="35",["Input.PodiumType"]="A",["Input.Preference"]="02",["Input.Review"]="true"};
